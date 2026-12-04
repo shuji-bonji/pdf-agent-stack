@@ -7,7 +7,7 @@ description: PDF の中身と位置を観測する MCP（18 ツール） — テ
 **PDF に何が書かれていて、それがページのどこにあるかを返すサーバーです。**  
 テキスト・表・構造ツリー・フォント・注釈・署名フィールドを取り出し、各要素の描画位置（座標）も返します。返すのは観測した事実だけで、正しいかどうかの判定はしません。
 
-- npm: [`@shuji-bonji/pdf-reader-mcp`](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) / 現行 v0.26.1 / [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp)
+- npm: [`@shuji-bonji/pdf-reader-mcp`](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) / 現行 v0.27.0 / [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp)
 - このページは責務と使いどころの解説です。全ツールの引数・戻り値は[ツールリファレンス](/ja/reference/mcp/pdf-reader)（`tools/list` から自動生成）へ
 - 環境変数なしで動作します
 
@@ -99,10 +99,10 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 大きさの上限は、サーバーを起動する設定の環境変数で変えられます（0.24.0 以降）。
 
-| 環境変数                          | 決めるもの                                                         | 既定 |
-| --------------------------------- | ------------------------------------------------------------------ | ---- |
-| `PDF_READER_MAX_FILE_SIZE_MB`     | ローカルの PDF ファイルの大きさの上限（MiB）                       | `50` |
-| `PDF_READER_MAX_DOWNLOAD_SIZE_MB` | `read_url` がダウンロードする大きさの上限（MiB）。上の上限とは別   | `50` |
+| 環境変数                          | 決めるもの                                                         | 既定                        |
+| --------------------------------- | ------------------------------------------------------------------ | --------------------------- |
+| `PDF_READER_MAX_FILE_SIZE_MB`     | ローカルの PDF ファイルの大きさの上限（MiB）                       | `200`（0.26.1 までは `50`） |
+| `PDF_READER_MAX_DOWNLOAD_SIZE_MB` | `read_url` がダウンロードする大きさの上限（MiB）。上の上限とは別   | `50`                        |
 
 ```jsonc
 {
@@ -110,7 +110,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
     "pdf-reader": {
       "command": "npx",
       "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"],
-      "env": { "PDF_READER_MAX_FILE_SIZE_MB": "100" },
+      "env": { "PDF_READER_MAX_FILE_SIZE_MB": "400" },
     },
   },
 }
@@ -118,7 +118,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。
 
-上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ほとんどのツールは、呼び出しのたびにファイル全体をメモリーに読みます。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
+上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ローカルのファイルの既定は 0.27.0 から 200 MiB です。800 MiB の詰め物のファイルを測ったとき、ファイル全体を読むツールがファイルの大きさの約 1.2〜2.2 倍のメモリーを使ったことから決めました。200 MiB 前後の実際の文書では測っていません。`read_url` の既定は 50 MiB のままです。ほとんどのツールは、呼び出しのたびにファイル全体をメモリーに読みます。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
 
 ## 共通引数
 
