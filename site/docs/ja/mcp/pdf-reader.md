@@ -93,6 +93,31 @@ pdf-verify の `verify_integrity` が返したオブジェクト番号を `locat
 }
 ```
 
+## 環境変数
+
+大きさの上限は、サーバーを起動する設定の環境変数で変えられます（0.24.0 以降）。
+
+| 環境変数                          | 決めるもの                                                         | 既定 |
+| --------------------------------- | ------------------------------------------------------------------ | ---- |
+| `PDF_READER_MAX_FILE_SIZE_MB`     | ローカルの PDF ファイルの大きさの上限（MiB）                       | `50` |
+| `PDF_READER_MAX_DOWNLOAD_SIZE_MB` | `read_url` がダウンロードする大きさの上限（MiB）。上の上限とは別   | `50` |
+
+```jsonc
+{
+  "mcpServers": {
+    "pdf-reader": {
+      "command": "npx",
+      "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"],
+      "env": { "PDF_READER_MAX_FILE_SIZE_MB": "100" },
+    },
+  },
+}
+```
+
+上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。
+
+上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。どのツールも、1 ページだけを指定したときでも、呼び出しのたびにファイル全体をメモリーに読みます。53.5 MiB・3,700 ページの仕様書を上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
+
 ## 共通引数
 
 ほぼ全ツールが以下を受け取ります。
