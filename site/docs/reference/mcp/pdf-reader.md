@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.25.0 — parameters, types, defaults and returns of all 18 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.26.0 — parameters, types, defaults and returns of all 18 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.25.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.25.0** (18 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.26.0** (18 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -384,7 +384,9 @@ Rendering uses PDFium compiled to WebAssembly (optional dependency `@hyzyla/pdfi
 
 A text block that starts with "## Scope of this reading" (the pages requested, the pages rendered, and each page not rendered with the reason — present even when every page was rendered), then per-page metadata (point size, pixel size, effective dpi, bytes) and any omissions, then one image content block per rendered page.
 
-Rasterising a page can take unbounded time — a tiling pattern (ISO 32000-2 §8.7.3.1) whose `/XStep` or `/YStep` is a near-zero magnitude asks for an astronomical number of tiles, and the clause forbids only zero. Each page therefore gets 20 seconds (`PDF_READER_RENDER_TIMEOUT_MS` overrides it); the rendering runs off the main thread, so a page that does not finish is stopped and named in the omissions rather than taking the server down with it. The pages rendered before it are still returned, and the pages after it are reported separately as not attempted — "could not be rendered" and "never started" are different answers.
+Rasterising a page can take unbounded time — a function-based shading (ISO 32000-2 §8.7.4.5.2) evaluates its function for every pixel, and a PostScript calculator function (§7.10.5) has no length limit in the clause. Each page therefore gets 20 seconds (`PDF_READER_RENDER_TIMEOUT_MS` overrides it); the rendering runs off the main thread, so a page that does not finish is stopped and named in the omissions rather than taking the server down with it. The pages rendered before it are still returned, and the pages after it are reported separately as not attempted — "could not be rendered" and "never started" are different answers.
+
+A rendered page is not proof that everything on it was drawn. The renderer may skip a tiling pattern (ISO 32000-2 §8.7.3.1) whose cell is so small that filling the area would take an extremely large number of tiles: the page is returned as rendered, with that area left unpainted, and nothing in the response says so. Measured: a pattern with `/YStep` 0.01 over a 500-point square was drawn, one with 0.001 or smaller was not. When a page looks emptier than its content suggests, inspect its resources with `inspect_structure` or `locate_objects`.
 
 Examples:
 - A scanned page: { file_path: "/path/to/scan.pdf", pages: "1", format: "jpeg" }

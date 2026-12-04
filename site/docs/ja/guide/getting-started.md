@@ -4,7 +4,7 @@ description: npx での導入手順 — 各 MCP サーバーの設定例、必�
 
 # 導入手順
 
-前提: Node.js 20+。全サーバー `npx` で起動できるためグローバルインストールは不要です。
+前提: Node.js 22 以降。pdf-reader-mcp は 0.25.0 から 22 以降が必要です（pdf-spec・pdf-verify・pdf-writer は 20 でも動きます）。全サーバー `npx` で起動できるためグローバルインストールは不要です。
 
 ## Step 1 — 最小構成（pdf-reader）
 

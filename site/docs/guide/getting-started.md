@@ -4,7 +4,7 @@ description: Setup with npx — configuration examples for each MCP server, requ
 
 # Getting Started
 
-Prerequisite: Node.js 20+. Every server starts via `npx`, so no global install is needed.
+Prerequisite: Node.js 22 or later. pdf-reader-mcp needs 22 from 0.25.0 on; pdf-spec, pdf-verify and pdf-writer still run on 20. Every server starts via `npx`, so no global install is needed.
 
 ## Step 1 — Minimal setup (pdf-reader)
 
