@@ -52,6 +52,7 @@ Fetch Standard が接続を断るポート（9 など）を指す URL は、`SOU
 | `code` | 使う状況・対処 | `retryable` |
 |---|---|---|
 | `RENDERER_NOT_AVAILABLE` | `render_page` で、任意の部品 `@hyzyla/pdfium` を読み込めない。入れてからもう一度呼ぶ（サーバーの再起動は要らない） | `true` |
+| `RENDERER_LIMIT_EXCEEDED` | `render_page` に 4 GiB 以上のファイルを渡した。描画の部品はファイルの位置を 32 ビットで扱うので描けない。大きさの上限を上げても通らず、ほかのツールには当たらない。`detail` に `size_bytes`・`limit_bytes`。0.26.0 から | `false` |
 
 ### pdf-writer-mcp
 

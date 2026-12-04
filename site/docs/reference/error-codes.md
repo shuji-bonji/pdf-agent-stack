@@ -58,6 +58,7 @@ Used only where no common code fits.
 | `code` | When / what to do | `retryable` |
 |---|---|---|
 | `RENDERER_NOT_AVAILABLE` | `render_page`: the optional `@hyzyla/pdfium` could not be loaded. Install it and call again — no restart is needed | `true` |
+| `RENDERER_LIMIT_EXCEEDED` | `render_page`: the file is 4 GiB or larger, which the renderer cannot address (its file offsets are 32-bit). Raising the size limit does not help; the other tools are not affected. `detail` carries `size_bytes` and `limit_bytes`. Since 0.26.0 | `false` |
 
 ### pdf-writer-mcp
 
