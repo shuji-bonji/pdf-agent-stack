@@ -118,7 +118,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。
 
-上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。どのツールも、1 ページだけを指定したときでも、呼び出しのたびにファイル全体をメモリーに読みます。53.5 MiB・3,700 ページの仕様書を上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
+上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ほとんどのツールは、呼び出しのたびにファイル全体をメモリーに読みます。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
 
 ## 共通引数
 

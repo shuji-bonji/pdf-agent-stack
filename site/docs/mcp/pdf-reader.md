@@ -112,7 +112,7 @@ The size limits are set with environment variables in the configuration that sta
 
 A file over the limit is refused with `FILE_TOO_LARGE`. Its `next_actions` is `raise_size_limit`, which names the variable to set and a value that is enough for that file.
 
-The limit is this server's own setting, not a limit of the PDF format (ISO 32000-2 Annex C). Every tool reads the whole file into memory on every call, even when you ask for one page. Measured with a 53.5 MiB, 3,700-page specification and the limit raised to 54 (a Linux VM with 3.9 GiB of memory, one run each): `read_text` and `render_page` of one page took 0.5 s or less, `search_text` over the whole document 6.1 s and `summarize` 8.3 s, with a peak server memory of 217 to 891 MiB. The per-tool figures are in the [README](https://github.com/shuji-bonji/pdf-reader-mcp#environment-variables).
+The limit is this server's own setting, not a limit of the PDF format (ISO 32000-2 Annex C). Most tools read the whole file into memory on every call. Since 0.25.0, `get_page_count`, `render_page`, and `read_images` / `inspect_annotations` given `pages` read only the byte ranges they need. Measured with 0.24.0 (before that change) and a 53.5 MiB, 3,700-page specification and the limit raised to 54 (a Linux VM with 3.9 GiB of memory, one run each): `read_text` and `render_page` of one page took 0.5 s or less, `search_text` over the whole document 6.1 s and `summarize` 8.3 s, with a peak server memory of 217 to 891 MiB. The per-tool figures are in the [README](https://github.com/shuji-bonji/pdf-reader-mcp#environment-variables).
 
 ## Common parameters
 
