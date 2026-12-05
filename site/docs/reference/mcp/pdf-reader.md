@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.31.1 — parameters, types, defaults and returns of all 18 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.32.0 — parameters, types, defaults and returns of all 18 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.31.1 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.31.1** (18 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.32.0** (18 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -546,6 +546,7 @@ List the document-level components hanging off the catalog dictionary (ISO 32000
 |---|---|---|---|---|
 | `file_path` | string (minLength 1) | **yes** |  | Absolute path to a local PDF file (e.g., "/path/to/document.pdf") |
 | `max_outline_items` | integer (1–500) | no | `50` | How many outline (bookmark) items to list. The count and depth are always computed over the whole tree. |
+| `outline_start` | integer (1–10000) | no | `1` | Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list. |
 | `include_xmp` | boolean | no | `false` | Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way. |
 | `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
@@ -963,6 +964,11 @@ reported in boxNote rather than smoothed over.
 An element with no rectangle has no boxes and carries boxNote saying why — a Figure
 holding one image is the usual case (§14.8.4.8.5: such an element "should have a BBox
 attribute"). Absent is not zero-sized, and neither is guessed at.
+
+With pages as well, boxes cover the pages of the range only, measured from the content on
+those pages. An element that reaches past the range (a Document or Sect spanning the whole
+document, a paragraph continuing on the next page) lists the pages it was not measured on in
+boxesOmittedPages, in the form pages takes; pass them as pages to get those rectangles.
 
 Untagged PDFs return isTagged: false with a reason and no elements. Nothing is guessed
 from coordinates — §14.8.2.5 NOTE 1 is explicit that page order need not match logical
