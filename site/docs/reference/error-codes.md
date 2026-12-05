@@ -49,6 +49,8 @@ The same situation gets the same code on every server. `—` means the server do
 
 A URL on a port the Fetch Standard blocks (such as 9) is `INVALID_ARGUMENT`, not a `SOURCE_*` code.
 
+In pdf-reader-mcp 0.28.0 and later, a file that changes while a tool is reading it by range is `INVALID_ARGUMENT` with `detail.reason: "FILE_CHANGED"` (`retryable: true`: call again once nothing is writing to the file). Until 0.27.0 a file that became shorter was `INTERNAL_ERROR`.
+
 ## Server-specific codes
 
 Used only where no common code fits.

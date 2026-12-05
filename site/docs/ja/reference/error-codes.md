@@ -43,6 +43,8 @@ description: PDF family の 4 つの MCP サーバー（pdf-reader・pdf-writer�
 
 Fetch Standard が接続を断るポート（9 など）を指す URL は、`SOURCE_*` ではなく `INVALID_ARGUMENT` です。
 
+pdf-reader-mcp 0.28.0 から、ツールが範囲ごとに読んでいる途中でファイルが書き換わったときは、`INVALID_ARGUMENT`（`detail.reason: "FILE_CHANGED"`）で返します。`retryable` は `true` で、書き換えが終わってから呼び直せば通ります。0.27.0 までは、短くなったファイルは `INTERNAL_ERROR` になっていました。
+
 ## サーバーごとのコード
 
 共通のコードのどれにも当たらないときだけ使います。
