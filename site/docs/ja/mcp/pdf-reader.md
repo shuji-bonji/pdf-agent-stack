@@ -138,8 +138,9 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 - **JSON は、切っても JSON として読めます。** 値の途中では切りません。いちばん長いリストを要素の境目で切り、応答の先頭の `truncation` に、切った場所（`path`）、全体（`total`）のうち返した要素の数（`returned`）、次に取れる手（`hint`）を書きます。ページ番号のような単純な値の配列は、先に 1 行に詰めて書きます。それで収まる応答は切りません
 - **ページごとに中身を返すツール**（`read_text`・`read_url`・`extract_structured_text` など）は、読んだのに返さなかったページも、`pages` に渡せる形で `truncation.omittedPages` と `scope.notReturnedPages` に書きます。残りは、その値を次の呼び出しの `pages` に渡せば取れます
+- **ページ番号をキーに持つオブジェクト**（`inspect_annotations` の `byPage`）も、列と同じくキーの境目で切り、返さなかったキーを `omittedPages` に書きます（0.32.0 から）。それでも収まらない応答は、短い項目（数・文字列・真偽値・`null`・空の配列とオブジェクト）を残し、外した項目の名前を `truncation.droppedKeys` に書きます
 - **Markdown** は 25,000 文字で切り、末尾に注記を付けます
-- JSON の `hint` も Markdown の注記も、そのツールで取れる手を書きます。ページを読むツールでは `pages` を狭めること、`inspect_catalog` では `max_outline_items` を小さくすること（またはもう一方の形式）、`locate_objects` では `object_numbers` を減らすことです。`inspect_structure`・`inspect_fonts`・`inspect_signatures`・`inspect_tags`・`compare_structure` では、出力を絞る引数が無いことを書きます
+- JSON の `hint` も Markdown の注記も、そのツールで取れる手を書きます。ページを読むツールでは `pages` を狭めること、`inspect_catalog` では続きを取る `outline_start`（0.32.0 から。JSON の `hint` はその値を書きます）か `max_outline_items` を小さくすること、`locate_objects` では `object_numbers` を減らすことです。`inspect_structure`・`inspect_fonts`・`inspect_signatures`・`inspect_tags`・`compare_structure` では、出力を絞る引数が無いことを書きます
 
 0.31.0 より前は、JSON も含めてすべての応答を 25,000 文字で切り、Markdown の注記を付けていました。そのため、長い JSON の応答は JSON として読めませんでした。
 
@@ -206,7 +207,7 @@ flowchart LR
   C["inspect_catalog<br/>しおり → ページ"] --> R["read_text / extract_structured_text<br/>pages: その範囲"]
 ```
 
-0.31.0 からは、名前付きの行き先（ISO 32000-2 §12.3.2.4）を指すしおりも、ページ番号に解決します。それより前は `page` が `null` でした。S1000D Issue 4.2 と Issue 7 は、しおりをすべてこの形で書いています。`named` には名前が残り、`namedResolution` に、解決できたこと（`resolved` と、`via` に `catalog-dests` か `name-tree`）か、`page` が `null` になった理由（`not_found`・`not_a_page`・`unreadable`）が入ります。`/OpenAction` と `/AA` の GoTo の行き先も同じです。しおりは `max_outline_items` 件（既定 50、最大 500）で打ち切ります。`count` と深さは、いつも木全体で数えます。
+0.31.0 からは、名前付きの行き先（ISO 32000-2 §12.3.2.4）を指すしおりも、ページ番号に解決します。それより前は `page` が `null` でした。S1000D Issue 4.2 と Issue 7 は、しおりをすべてこの形で書いています。`named` には名前が残り、`namedResolution` に、解決できたこと（`resolved` と、`via` に `catalog-dests` か `name-tree`）か、`page` が `null` になった理由（`not_found`・`not_a_page`・`unreadable`）が入ります。`/OpenAction` と `/AA` の GoTo の行き先も同じです。しおりは `max_outline_items` 件（既定 50、最大 500）で打ち切ります。`count` と深さは、いつも木全体で数えます。0.32.0 からは、`outline_start` で、しおりを途中の項目から返せます（文書順に 1 から数えます）。返した項目が何番目から始まるかは `outlines.start` に入ります。それより前は、500 項目を超えるしおりの 501 項目目より後ろは取れませんでした。S1000D Issue 4.2 を `max_outline_items: 500` の JSON で読むと 69 項目で切られ、`hint` は `outline_start: 70` を書きます。
 
 ### 本文を取得する
 
@@ -231,6 +232,7 @@ flowchart LR
 - 要素は `role` / `depth` / `text` / `pages` を持つ、平坦なリストです。深さ優先の並びと `depth` の組で、木の形をそのまま表せます
 - ページをまたぐ要素は、**1 つの要素のまま**です。段落は分割しません
 - `pages` を渡すと、範囲にかかる要素は、範囲の外のページの文字も含めて丸ごと返します。0.31.0 からは、全ページではなく、返す要素の文字が載るページだけを読みます（S1000D Issue 4.2、タグ付き 3,547 ページ、`pages: "1"` で 20.0 秒・800 MiB → 6.5 秒・533 MiB）。構造木は、いまも全体を歩きます
+- `pages` と `include_bbox` を渡すと、矩形は範囲のページの分だけ返します（0.32.0 から）。範囲の外にも続く要素（文書全体にわたる `Document`、次のページに続く段落など）は、矩形を測らなかったページを `boxesOmittedPages` に `pages` の形で書きます。Issue 4.2 で `pages: "1500-1502"` と `include_bbox` を渡すと、35.4 秒・1,372 MiB が 6.2 秒・562 MiB になりました
 - `alt` は `text` に混ぜず、別の項目で返します（§14.9.3）。`Lbl`（箇条書きの記号）も `label` に分けます
 - Artifact（ページ番号や柱）は除きます
 

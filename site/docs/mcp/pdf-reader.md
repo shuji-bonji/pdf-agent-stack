@@ -132,8 +132,9 @@ A response over 25,000 characters is cut. How it is cut depends on `response_for
 
 - **JSON stays valid JSON.** The response is never cut in the middle of a value. The longest list is cut at an element boundary, and `truncation` at the top of the response says where (`path`), how many elements were returned (`returned`) out of how many (`total`), and what to do next (`hint`). Arrays of plain values such as page numbers are first written on one line, and a response that fits that way is not cut at all
 - **Tools that return content per page** (`read_text`, `read_url`, `extract_structured_text` and others) also list the pages they read but did not return, in the form `pages` takes: `truncation.omittedPages` and `scope.notReturnedPages`. Pass that value as `pages` in the next call to get the rest
+- **An object keyed by page number** (`byPage` of `inspect_annotations`) is cut at a key boundary like a list, and its keys not returned go to `omittedPages` (since 0.32.0). A response that still does not fit keeps its short fields (numbers, strings, booleans, `null`, empty lists and objects) and names the fields it dropped in `truncation.droppedKeys`
 - **Markdown** is cut at 25,000 characters and ends with a note
-- Both the JSON `hint` and the Markdown note name what that tool can do: a narrower `pages` for the page tools, a smaller `max_outline_items` (or the other format) for `inspect_catalog`, fewer `object_numbers` for `locate_objects`. For `inspect_structure`, `inspect_fonts`, `inspect_signatures`, `inspect_tags` and `compare_structure` they say that no argument narrows the output
+- Both the JSON `hint` and the Markdown note name what that tool can do: a narrower `pages` for the page tools, `outline_start` to continue the list (since 0.32.0; the JSON `hint` gives the value) or a smaller `max_outline_items` for `inspect_catalog`, fewer `object_numbers` for `locate_objects`. For `inspect_structure`, `inspect_fonts`, `inspect_signatures`, `inspect_tags` and `compare_structure` they say that no argument narrows the output
 
 Before 0.31.0 every response, JSON included, was cut at 25,000 characters with a Markdown note appended, so a long JSON response could not be parsed.
 
@@ -200,7 +201,7 @@ flowchart LR
   C["inspect_catalog<br/>bookmark → page"] --> R["read_text / extract_structured_text<br/>pages: that range"]
 ```
 
-Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.2.4) is resolved to its page too. Before that its `page` was `null`; S1000D Issue 4.2 and Issue 7 write every bookmark that way. `named` keeps the name, and `namedResolution` says whether it was resolved (`resolved`, with `via`: `catalog-dests` or `name-tree`) or why `page` is `null` (`not_found`, `not_a_page`, `unreadable`). The same applies to the GoTo targets of `/OpenAction` and `/AA`. The bookmark list is cut after `max_outline_items` items (default 50, at most 500); `count` and depth always cover the whole tree.
+Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.2.4) is resolved to its page too. Before that its `page` was `null`; S1000D Issue 4.2 and Issue 7 write every bookmark that way. `named` keeps the name, and `namedResolution` says whether it was resolved (`resolved`, with `via`: `catalog-dests` or `name-tree`) or why `page` is `null` (`not_found`, `not_a_page`, `unreadable`). The same applies to the GoTo targets of `/OpenAction` and `/AA`. The bookmark list is cut after `max_outline_items` items (default 50, at most 500); `count` and depth always cover the whole tree. Since 0.32.0, `outline_start` lists the bookmarks from a later item (counted from 1 in document order), and `outlines.start` says where the returned items begin. Before that, a document with more than 500 bookmarks could not be listed past item 500. On S1000D Issue 4.2 a JSON response with `max_outline_items: 500` is cut after 69 items, and its `hint` says `outline_start: 70`.
 
 ### Get the body text
 
@@ -220,11 +221,12 @@ Three things to know about `read_text`:
 
 [`read_images`](/reference/mcp/pdf-reader#read-images) only pulls out the image XObjects a page embeds. `render_page` draws **everything on the page**. Rendering uses PDFium compiled to WebAssembly, **a different engine** from the pdf.js this server reads text with. When the two behave differently on a broken file, neither output is evidence for the other. `pages` is required. Rendering every page never happens implicitly.
 
-Five things to know about `extract_structured_text` output:
+Six things to know about `extract_structured_text` output:
 
 - Elements form a flat list with `role` / `depth` / `text` / `pages`. Pre-order plus `depth` encodes the tree exactly
 - An element spanning pages stays **one element**; paragraphs are not split
 - With `pages`, an element that touches the range is returned whole, with its text from pages outside the range. Since 0.31.0 the server reads the text of only the pages the returned elements carry text on, instead of every page (S1000D Issue 4.2, 3,547 tagged pages, `pages: "1"`: 20.0 s and 800 MiB → 6.5 s and 533 MiB). The structure tree is still walked whole
+- With `pages` and `include_bbox`, rectangles cover the pages of the range only (since 0.32.0). An element that reaches past the range (a `Document` spanning the whole document, a paragraph continuing on the next page) lists the pages it was not measured on in `boxesOmittedPages`, in the form `pages` takes. On Issue 4.2, `pages: "1500-1502"` with `include_bbox` went from 35.4 s and 1,372 MiB to 6.2 s and 562 MiB
 - `alt` is returned separately rather than mixed into `text` (§14.9.3), and `Lbl` (list bullets) goes to `label`
 - Artifacts (page numbers, running heads) are excluded
 
