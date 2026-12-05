@@ -145,9 +145,13 @@ graph TD
 
 ### ページを抜き出す・結合する
 
-::: warning 文書レベルの情報は引き継がれません
-`merge_pdfs` / `split_pdf` / `extract_pages` / `delete_pages` / `reorder_pages` は、ページを新しい文書へ複製します。タグ付きの構造、XMP、添付、AcroForm、しおりなどは引き継がれません。失ったものは warnings で報告します。必要なら、出力したファイルに `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を続けてください。
+::: warning 文書レベルの情報の一部は引き継がれません
+`merge_pdfs` / `split_pdf` / `extract_pages` / `delete_pages` / `reorder_pages` は、ページを新しい文書へ複製します。タグ付きの構造（`/StructTreeRoot`・`/MarkInfo`）、AcroForm、オプショナルコンテンツ（`/OCProperties`）、しおり、ページラベル、`/OpenAction` は引き継がれません。XMP は、PDF/UA や PDF/A への準拠を宣言していないときだけ引き継ぎます。構造木の無い出力は、その宣言を満たせないからです。失ったものは warnings で報告します。必要なら、出力したファイルに `ensure_tagged` / `add_bookmarks` / `set_metadata` を続けてください。
 :::
+
+引き継ぐのは、カタログの `/Names`（`/EmbeddedFiles` の添付と、ほかの名前の木）、`/AF`、`/Lang`、`/ViewerPreferences`、`/OutputIntents` です（0.13.0 から）。`merge_pdfs` では、その項目を持つ最初の入力が採られ、採らなかった後ろの入力の項目は報告されます。
+
+ページへの参照は、出力のページへ付け替えます（0.30.0 から）。2 ページ目から 4 ページ目へのリンクは、`merge_pdfs` の後も働きます。出力に無いページへの参照（リンクの `/Dest`、ウィジェットの `/P` など）は `null` にし（ISO 32000-2 R-7.3.10-13 は、定義されていないオブジェクトへの参照を null として扱う）、その数を warnings に書きます。名前付きの行き先（`/Names /Dests`、§12.3.2.4）と名前付きのページ（`/Names /Pages`）は、出力にあるページを指す項目だけを残し、何件のうち何件を残したかを warnings に書きます。0.30.0 より前は、数ページを抜き出すと文書全体を複製していました。S1000D Issue 7（56 MB、3,700 ページ）の 1 ページを `extract_pages` で抜き出すと 65,750,567 バイトになっていたのが、いまは 222,193 バイトです。この文書の 3,700 ページすべてを複製するには、いまも 1,536 MiB を超える V8 のヒープが要ります。
 
 `extract_pages` は、指定した順が出力の順になります。抜き出しながら並べ替えることもできます。`add_bookmarks` は、すでにあるしおりを置き換えます。追加ではありません。PDF/UA-2 の入力では、構造の行き先（`/SD`。ISO 14289-2 §8.8 の要求）を書き、`/SD` を読まないビューアのためにページの行き先（`/D`）も残します。
 

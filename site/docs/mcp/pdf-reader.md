@@ -110,9 +110,9 @@ The size limits are set with environment variables in the configuration that sta
 }
 ```
 
-Since 0.29.0 the limit applies only to reads whose memory grows with the file: `read_text`, `search_text`, `read_images` and `inspect_annotations` without `pages`; `summarize`, `extract_tables` and `extract_structured_text`; `inspect_structure` and `compare_structure`; and rebuilding a damaged cross-reference table. Tools that read only the byte ranges they need read a file over the limit. Measured on 0.28.0 with files of 1 GiB and 2.5 GiB of filler data, those tools used about 150 MiB at both sizes, a whole-file read about 1.1 times the file, and `inspect_structure` about 2.1 times.
+Since 0.29.0 the limit applies only to reads whose memory grows with the file: `read_text`, `search_text`, `read_images`, `inspect_annotations` and `extract_structured_text` without `pages` (`extract_structured_text` since 0.31.0; before that, with or without `pages`); `summarize` and `extract_tables`; `inspect_structure` and `compare_structure`; and rebuilding a damaged cross-reference table. Tools that read only the byte ranges they need read a file over the limit. Measured on 0.28.0 with files of 1 GiB and 2.5 GiB of filler data, those tools used about 150 MiB at both sizes, a whole-file read about 1.1 times the file, and `inspect_structure` about 2.1 times.
 
-A file over the limit is refused with `FILE_TOO_LARGE`. Its `next_actions` is `raise_size_limit`, which names the variable to set and a value that is enough for that file. When one of the four page tools was called without `pages`, the same call with `pages` comes first. A file over 2 GiB cannot be read whole whatever the limit (a limit of the runtime), so its `next_actions` has only the call with `pages`.
+A file over the limit is refused with `FILE_TOO_LARGE`. Its `next_actions` is `raise_size_limit`, which names the variable to set and a value that is enough for that file. When one of the five tools above that take `pages` was called without it, the same call with `pages` comes first. A file over 2 GiB cannot be read whole whatever the limit (a limit of the runtime), so its `next_actions` has only the call with `pages`.
 
 The limit is this server's own setting, not a limit of the PDF format (ISO 32000-2 Annex C). The default of a local file is 200 MiB since 0.27.0; it was chosen from a measurement with an 800 MiB file of filler data, where a tool that reads the whole file used about 1.2 to 2.2 times the file size. It has not been measured on a real document of about 200 MiB. The default of `read_url` stays at 50 MiB. Since 0.25.0, `get_page_count`, `render_page`, and `read_images` / `inspect_annotations` given `pages` read only the byte ranges they need. Since 0.28.0, so do the tools that read the object structure (`inspect_catalog`, `inspect_tags`, `inspect_fonts`, `inspect_signatures`, `locate_objects`, and the structural part of every other tool): on an 800 MiB file of filler data they use about 140–155 MiB instead of about 950 MiB. The tools that go through every page without `pages`, and `inspect_structure` (which counts every object), still read the whole file, and since 0.29.0 the limit applies only to them. A file that changes while it is being read is refused with `INVALID_ARGUMENT` and `detail.reason: "FILE_CHANGED"`. Measured with 0.24.0 (before that change) and a 53.5 MiB, 3,700-page specification and the limit raised to 54 (a Linux VM with 3.9 GiB of memory, one run each): `read_text` and `render_page` of one page took 0.5 s or less, `search_text` over the whole document 6.1 s and `summarize` 8.3 s, with a peak server memory of 217 to 891 MiB. The per-tool figures are in the [README](https://github.com/shuji-bonji/pdf-reader-mcp#environment-variables).
 
@@ -125,6 +125,17 @@ Almost every tool accepts these.
 | `file_path` **required** | string | Absolute path to a local PDF |
 | `response_format` | `markdown` / `json` | Output format. Default markdown |
 | `pages` | string | Page range `"1-5"` / `"3"` / `"1,3,5-7"`. All pages when omitted (where supported) |
+
+### When a response is too long
+
+A response over 25,000 characters is cut. How it is cut depends on `response_format` (since 0.31.0).
+
+- **JSON stays valid JSON.** The response is never cut in the middle of a value. The longest list is cut at an element boundary, and `truncation` at the top of the response says where (`path`), how many elements were returned (`returned`) out of how many (`total`), and what to do next (`hint`). Arrays of plain values such as page numbers are first written on one line, and a response that fits that way is not cut at all
+- **Tools that return content per page** (`read_text`, `read_url`, `extract_structured_text` and others) also list the pages they read but did not return, in the form `pages` takes: `truncation.omittedPages` and `scope.notReturnedPages`. Pass that value as `pages` in the next call to get the rest
+- **Markdown** is cut at 25,000 characters and ends with a note
+- Both the JSON `hint` and the Markdown note name what that tool can do: a narrower `pages` for the page tools, a smaller `max_outline_items` (or the other format) for `inspect_catalog`, fewer `object_numbers` for `locate_objects`. For `inspect_structure`, `inspect_fonts`, `inspect_signatures`, `inspect_tags` and `compare_structure` they say that no argument narrows the output
+
+Before 0.31.0 every response, JSON included, was cut at 25,000 characters with a Markdown note appended, so a long JSON response could not be parsed.
 
 ## Tools
 
@@ -180,6 +191,17 @@ flowchart TD
   Q -->|object number| LOC["locate_objects"]
 ```
 
+### Use the bookmarks as a table of contents
+
+In a long document, read the bookmarks before the body. [`inspect_catalog`](/reference/mcp/pdf-reader#inspect-catalog) lists each bookmark with its title, depth and `page`, and that `page` can go straight into `pages` of the tool that reads the body.
+
+```mermaid
+flowchart LR
+  C["inspect_catalog<br/>bookmark → page"] --> R["read_text / extract_structured_text<br/>pages: that range"]
+```
+
+Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.2.4) is resolved to its page too. Before that its `page` was `null`; S1000D Issue 4.2 and Issue 7 write every bookmark that way. `named` keeps the name, and `namedResolution` says whether it was resolved (`resolved`, with `via`: `catalog-dests` or `name-tree`) or why `page` is `null` (`not_found`, `not_a_page`, `unreadable`). The same applies to the GoTo targets of `/OpenAction` and `/AA`. The bookmark list is cut after `max_outline_items` items (default 50, at most 500); `count` and depth always cover the whole tree.
+
 ### Get the body text
 
 | Document | Tool | Why |
@@ -198,10 +220,11 @@ Three things to know about `read_text`:
 
 [`read_images`](/reference/mcp/pdf-reader#read-images) only pulls out the image XObjects a page embeds. `render_page` draws **everything on the page**. Rendering uses PDFium compiled to WebAssembly, **a different engine** from the pdf.js this server reads text with. When the two behave differently on a broken file, neither output is evidence for the other. `pages` is required. Rendering every page never happens implicitly.
 
-Four things to know about `extract_structured_text` output:
+Five things to know about `extract_structured_text` output:
 
 - Elements form a flat list with `role` / `depth` / `text` / `pages`. Pre-order plus `depth` encodes the tree exactly
 - An element spanning pages stays **one element**; paragraphs are not split
+- With `pages`, an element that touches the range is returned whole, with its text from pages outside the range. Since 0.31.0 the server reads the text of only the pages the returned elements carry text on, instead of every page (S1000D Issue 4.2, 3,547 tagged pages, `pages: "1"`: 20.0 s and 800 MiB → 6.5 s and 533 MiB). The structure tree is still walked whole
 - `alt` is returned separately rather than mixed into `text` (§14.9.3), and `Lbl` (list bullets) goes to `label`
 - Artifacts (page numbers, running heads) are excluded
 

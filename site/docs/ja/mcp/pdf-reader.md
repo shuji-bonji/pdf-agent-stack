@@ -116,9 +116,9 @@ Node.js 22 以降が必要です（0.25.0 から）。
 }
 ```
 
-0.29.0 からは、上限をメモリーがファイルの大きさとともに増える読みにだけ当てます。対象は、`pages` を渡さない `read_text`・`search_text`・`read_images`・`inspect_annotations`、`summarize`・`extract_tables`・`extract_structured_text`、`inspect_structure`・`compare_structure`、壊れた相互参照表の組み直しです。要る範囲だけを読むツールは、上限を超えるファイルも読みます。0.28.0 で 1 GiB と 2.5 GiB の詰め物を測ると、要る範囲だけを読むツールはどちらの大きさでも約 150 MiB、全体を読む読みはファイルの約 1.1 倍、`inspect_structure` は約 2.1 倍のメモリーを使いました。
+0.29.0 からは、上限をメモリーがファイルの大きさとともに増える読みにだけ当てます。対象は、`pages` を渡さない `read_text`・`search_text`・`read_images`・`inspect_annotations`・`extract_structured_text`（`extract_structured_text` は 0.31.0 から。それより前は `pages` の有無にかかわらず）、`summarize`・`extract_tables`、`inspect_structure`・`compare_structure`、壊れた相互参照表の組み直しです。要る範囲だけを読むツールは、上限を超えるファイルも読みます。0.28.0 で 1 GiB と 2.5 GiB の詰め物を測ると、要る範囲だけを読むツールはどちらの大きさでも約 150 MiB、全体を読む読みはファイルの約 1.1 倍、`inspect_structure` は約 2.1 倍のメモリーを使いました。
 
-上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。上の 4 つのツールを `pages` 無しで呼んだときは、その前に、同じツールに `pages` を渡す手が入っています。2 GiB を超えるファイルは、上限にかかわらず全体を読めません（実行環境の限界）。このときの `next_actions` は `pages` を渡す手だけです。
+上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。上で `pages` を受け取る 5 つのツールを `pages` 無しで呼んだときは、その前に、同じツールに `pages` を渡す手が入っています。2 GiB を超えるファイルは、上限にかかわらず全体を読めません（実行環境の限界）。このときの `next_actions` は `pages` を渡す手だけです。
 
 上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ローカルのファイルの既定は 0.27.0 から 200 MiB です。800 MiB の詰め物のファイルを測ったとき、ファイル全体を読むツールがファイルの大きさの約 1.2〜2.2 倍のメモリーを使ったことから決めました。200 MiB 前後の実際の文書では測っていません。`read_url` の既定は 50 MiB のままです。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。0.28.0 からは、オブジェクトの構造を読むツール（`inspect_catalog`・`inspect_tags`・`inspect_fonts`・`inspect_signatures`・`locate_objects` と、ほかのツールの構造を読む部分）も要る範囲だけを読み、800 MiB の詰め物のファイルで約 950 MiB だったメモリーが約 140〜155 MiB になりました。`pages` を渡さずに全ページを回るツールと、全オブジェクトを数える `inspect_structure` は、これまでどおりファイル全体を読みます。0.29.0 からは、上限はこれらの読みにだけ当たります。読んでいる途中でファイルが書き換わったときは、`INVALID_ARGUMENT`（`detail.reason: "FILE_CHANGED"`）で断ります。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
 
@@ -131,6 +131,17 @@ Node.js 22 以降が必要です（0.25.0 から）。
 | `file_path` **必須** | string              | ローカル PDF の絶対パス                                                      |
 | `response_format`    | `markdown` / `json` | 出力形式。既定 markdown                                                      |
 | `pages`              | string              | ページ範囲 `"1-5"` / `"3"` / `"1,3,5-7"`。省略時は全ページ（対応ツールのみ） |
+
+### 応答が長すぎるとき
+
+25,000 文字を超える応答は切られます。切り方は `response_format` によって違います（0.31.0 から）。
+
+- **JSON は、切っても JSON として読めます。** 値の途中では切りません。いちばん長いリストを要素の境目で切り、応答の先頭の `truncation` に、切った場所（`path`）、全体（`total`）のうち返した要素の数（`returned`）、次に取れる手（`hint`）を書きます。ページ番号のような単純な値の配列は、先に 1 行に詰めて書きます。それで収まる応答は切りません
+- **ページごとに中身を返すツール**（`read_text`・`read_url`・`extract_structured_text` など）は、読んだのに返さなかったページも、`pages` に渡せる形で `truncation.omittedPages` と `scope.notReturnedPages` に書きます。残りは、その値を次の呼び出しの `pages` に渡せば取れます
+- **Markdown** は 25,000 文字で切り、末尾に注記を付けます
+- JSON の `hint` も Markdown の注記も、そのツールで取れる手を書きます。ページを読むツールでは `pages` を狭めること、`inspect_catalog` では `max_outline_items` を小さくすること（またはもう一方の形式）、`locate_objects` では `object_numbers` を減らすことです。`inspect_structure`・`inspect_fonts`・`inspect_signatures`・`inspect_tags`・`compare_structure` では、出力を絞る引数が無いことを書きます
+
+0.31.0 より前は、JSON も含めてすべての応答を 25,000 文字で切り、Markdown の注記を付けていました。そのため、長い JSON の応答は JSON として読めませんでした。
 
 ## ツール一覧
 
@@ -186,6 +197,17 @@ flowchart TD
   Q -->|オブジェクト番号| LOC["locate_objects"]
 ```
 
+### しおりを目次として使う
+
+長い文書では、本文より先にしおりを読みます。[`inspect_catalog`](/ja/reference/mcp/pdf-reader#inspect-catalog) は、しおりの項目ごとに題・深さ・`page` を返します。この `page` を、本文を読むツールの `pages` にそのまま渡せます。
+
+```mermaid
+flowchart LR
+  C["inspect_catalog<br/>しおり → ページ"] --> R["read_text / extract_structured_text<br/>pages: その範囲"]
+```
+
+0.31.0 からは、名前付きの行き先（ISO 32000-2 §12.3.2.4）を指すしおりも、ページ番号に解決します。それより前は `page` が `null` でした。S1000D Issue 4.2 と Issue 7 は、しおりをすべてこの形で書いています。`named` には名前が残り、`namedResolution` に、解決できたこと（`resolved` と、`via` に `catalog-dests` か `name-tree`）か、`page` が `null` になった理由（`not_found`・`not_a_page`・`unreadable`）が入ります。`/OpenAction` と `/AA` の GoTo の行き先も同じです。しおりは `max_outline_items` 件（既定 50、最大 500）で打ち切ります。`count` と深さは、いつも木全体で数えます。
+
 ### 本文を取得する
 
 | 文書 | ツール | 理由 |
@@ -208,6 +230,7 @@ flowchart TD
 
 - 要素は `role` / `depth` / `text` / `pages` を持つ、平坦なリストです。深さ優先の並びと `depth` の組で、木の形をそのまま表せます
 - ページをまたぐ要素は、**1 つの要素のまま**です。段落は分割しません
+- `pages` を渡すと、範囲にかかる要素は、範囲の外のページの文字も含めて丸ごと返します。0.31.0 からは、全ページではなく、返す要素の文字が載るページだけを読みます（S1000D Issue 4.2、タグ付き 3,547 ページ、`pages: "1"` で 20.0 秒・800 MiB → 6.5 秒・533 MiB）。構造木は、いまも全体を歩きます
 - `alt` は `text` に混ぜず、別の項目で返します（§14.9.3）。`Lbl`（箇条書きの記号）も `label` に分けます
 - Artifact（ページ番号や柱）は除きます
 

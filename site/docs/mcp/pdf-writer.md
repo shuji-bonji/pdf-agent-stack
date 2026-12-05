@@ -145,9 +145,13 @@ An edit keeps the PDF version of its input. Only an explicit conversion changes 
 
 ### Extract or merge pages
 
-::: warning Document-level information is not carried over
-`merge_pdfs` / `split_pdf` / `extract_pages` / `delete_pages` / `reorder_pages` copy pages into a new document. Tagged structure, XMP, attachments, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata`.
+::: warning Part of the document-level information is not carried over
+`merge_pdfs` / `split_pdf` / `extract_pages` / `delete_pages` / `reorder_pages` copy pages into a new document. Tagged structure (`/StructTreeRoot`, `/MarkInfo`), AcroForm, optional content (`/OCProperties`), bookmarks, page labels and `/OpenAction` are not carried over. XMP is carried over only when it declares no PDF/UA or PDF/A conformance, because the output without its structure tree could not meet that claim. What was lost is reported in warnings — follow up on the output with `ensure_tagged` / `add_bookmarks` / `set_metadata`.
 :::
+
+What is carried over: the catalog's `/Names` (attachments in `/EmbeddedFiles` and the other name trees), `/AF`, `/Lang`, `/ViewerPreferences` and `/OutputIntents` (since 0.13.0). In `merge_pdfs` the first input that has an entry wins, and the entries of the later inputs that were not taken are reported.
+
+References to pages are rewritten to the output's pages (since 0.30.0). A link from page 2 to page 4 still works after `merge_pdfs`. A reference to a page that is not in the output (a link's `/Dest`, a widget's `/P`) is written as `null` (ISO 32000-2 R-7.3.10-13 treats a reference to an undefined object as null), and warnings give the count. The named destinations (`/Names /Dests`, §12.3.2.4) and named pages (`/Names /Pages`) keep only the entries that point at a page in the output, and warnings say how many of how many were kept. Before 0.30.0, taking a few pages out copied the whole document: `extract_pages` of one page of S1000D Issue 7 (56 MB, 3,700 pages) wrote 65,750,567 bytes; it now writes 222,193 bytes. Copying all 3,700 pages of that document still needs a V8 heap above 1,536 MiB.
 
 `extract_pages` outputs in the order you list the pages, so it can reorder while extracting. `add_bookmarks` replaces the existing outline. It does not append. On a PDF/UA-2 input it writes structure destinations (`/SD`, required by ISO 14289-2 §8.8) together with a page destination (`/D`) for viewers that do not read `/SD`.
 

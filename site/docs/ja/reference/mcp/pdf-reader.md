@@ -377,15 +377,15 @@ PDF のページを PNG または JPEG 画像にラスタライズし、MCP の 
 
 ### 戻り値
 
-A text block that starts with "## Scope of this reading" (the pages requested, the pages rendered, and each page not rendered with the reason — present even when every page was rendered), then per-page metadata (point size, pixel size, effective dpi, bytes) and any omissions, then one image content block per rendered page.
+text ブロック 1 つ。先頭は "## Scope of this reading"（求められたページ・描画したページ・描画しなかった各ページとその理由。すべてのページを描画したときも出す）で、続いてページごとのメタ情報（pt 寸法・ピクセル寸法・実効 dpi・バイト数）と省略の一覧を載せる。その後に、描画したページ 1 つにつき 1 つの image コンテンツブロック。
 
-Rasterising a page can take unbounded time — a function-based shading (ISO 32000-2 §8.7.4.5.2) evaluates its function for every pixel, and a PostScript calculator function (§7.10.5) has no length limit in the clause. Each page therefore gets 20 seconds (`PDF_READER_RENDER_TIMEOUT_MS` overrides it); the rendering runs off the main thread, so a page that does not finish is stopped and named in the omissions rather than taking the server down with it. The pages rendered before it are still returned, and the pages after it are reported separately as not attempted — "could not be rendered" and "never started" are different answers.
+ページのラスタライズには上限のない時間がかかることがある。関数型シェーディング（ISO 32000-2 §8.7.4.5.2）はピクセルごとに関数を評価し、PostScript 計算機関数（§7.10.5）の長さには条文の上限がない。そのため 1 ページにつき 20 秒の予算を置いてある（`PDF_READER_RENDER_TIMEOUT_MS` で変えられる）。描画は主スレッドの外で走るので、終わらないページがあってもサーバは応答を返し続ける。そのページはそこで止めて、省略の一覧に理由とともに出す。その前に描けたページはそのまま返り、後ろのページは「始めなかった」として別に報告される —— 「描けなかった」と「始めなかった」は別の答えである。
 
-A rendered page is not proof that everything on it was drawn. The renderer may skip a tiling pattern (ISO 32000-2 §8.7.3.1) whose cell is so small that filling the area would take an extremely large number of tiles: the page is returned as rendered, with that area left unpainted, and nothing in the response says so. Measured: a pattern with `/YStep` 0.01 over a 500-point square was drawn, one with 0.001 or smaller was not. When a page looks emptier than its content suggests, inspect its resources with `inspect_structure` or `locate_objects`.
+描画したページが返っても、ページ上のものがすべて描かれたとは限らない。タイリングパターン（ISO 32000-2 §8.7.3.1）のセルが極端に小さく、領域を埋めるのに非常に多くのタイルが要る場合、レンダラーはそのパターンを描かずに飛ばすことがある。ページは描画済みとして返り、その領域は塗られないまま残り、応答にはそのことが何も書かれない。実測では、500 ポイント四方に `/YStep` 0.01 のパターンは描かれ、0.001 以下は描かれなかった。中身に比べてページが空に見えるときは、`inspect_structure` か `locate_objects` でリソースを調べること。
 
-Examples:
-- A scanned page: { file_path: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
-- A diagram at high detail: { file_path: "/path/to/doc.pdf", pages: "3", dpi: 300 }
+例:
+- スキャンページ: { file_path: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
+- 図面を高精細で: { file_path: "/path/to/doc.pdf", pages: "3", dpi: 300 }
 
 ## summarize
 
