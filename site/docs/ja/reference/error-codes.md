@@ -35,7 +35,7 @@ description: PDF family の 4 つの MCP サーバー（pdf-reader・pdf-writer�
 | `INVALID_PDF` | ファイルが ISO 32000 の構造の条文に反していて（0 バイト・PDF でない・途中で切れている）、書かれたとおりに読めない。**文書についての所見で、サーバーの故障ではない。** 「確かめられなかった」ではなく、構造の違反として記録する | `false` | `false` | `false` | — |
 | `ENCRYPTED_PDF` | 暗号化されているので、そのツールの仕事をしない。**何をしないかはサーバーで違う**。reader は読めない（`password` 引数が無い）、writer は編集しない、verify は veraPDF に渡さない（`password` を渡せば進む） | `false` | `false` | `true` | — |
 | `UNSUPPORTED_PDF_FEATURE` | 文書は正しいが、そのサーバーが扱わない機能を使っている（XFA フォームなど） | `false` | `false` | — | — |
-| `FILE_TOO_LARGE` | サイズの上限を超えた。**上限を変えられるかはサーバーで違う**。reader は環境変数で変えられるので `true`（`next_actions` の `raise_size_limit` が、変数の名前と足りる値を示す。pdf-reader-mcp 0.24.0 以降）。writer と verify の上限（100 MB）は変えられない | `true` | `false` | `false` | — |
+| `FILE_TOO_LARGE` | サイズの上限を超えた。**上限を変えられるかはサーバーで違う**。reader は環境変数で変えられるので `true`（`next_actions` の `raise_size_limit` が、変数の名前と足りる値を示す。pdf-reader-mcp 0.24.0 以降）。pdf-reader-mcp 0.29.0 からは、reader の上限はファイル全体を読む読みにだけ当たり、`pages` を渡さずにページを回るツールで断るときは、先に `pages` を渡す手を示す。2 GiB を超えるファイルは上限にかかわらず全体を読めないので、`next_actions` に `raise_size_limit` を置かず、`pages` を渡す手だけを示す。writer と verify の上限（100 MB）は変えられない | `true` | `false` | `false` | — |
 | `SOURCE_API_ERROR` | `read_url` で、相手が成功以外の HTTP の状態を返したか、TLS の接続が成り立たなかった（証明書の期限切れ・名前の不一致・中間証明書の欠落・信頼されていない CA や自己署名・TLS の版や暗号スイートの不一致・取得する側の端末の日時のずれ）。同じ URL を呼び直しても直らない | `false` | — | — | — |
 | `SOURCE_TIMEOUT` | `read_url` の取得が時間切れになった | `true` | — | — | — |
 | `SOURCE_UNAVAILABLE` | `read_url` の取得が相手に届かなかった（接続を拒まれた・切られた・ホスト名を引けない） | `true` | — | — | — |

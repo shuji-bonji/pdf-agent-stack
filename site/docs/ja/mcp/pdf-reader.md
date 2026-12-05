@@ -101,7 +101,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 | 環境変数                          | 決めるもの                                                         | 既定                        |
 | --------------------------------- | ------------------------------------------------------------------ | --------------------------- |
-| `PDF_READER_MAX_FILE_SIZE_MB`     | ローカルの PDF ファイルの大きさの上限（MiB）                       | `200`（0.26.1 までは `50`） |
+| `PDF_READER_MAX_FILE_SIZE_MB`     | ツールが全体を読むローカルの PDF ファイルの大きさの上限（MiB）。0.28.0 まではローカルのすべてのファイル | `200`（0.26.1 までは `50`） |
 | `PDF_READER_MAX_DOWNLOAD_SIZE_MB` | `read_url` がダウンロードする大きさの上限（MiB）。上の上限とは別   | `50`                        |
 
 ```jsonc
@@ -116,9 +116,11 @@ Node.js 22 以降が必要です（0.25.0 から）。
 }
 ```
 
-上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。
+0.29.0 からは、上限をメモリーがファイルの大きさとともに増える読みにだけ当てます。対象は、`pages` を渡さない `read_text`・`search_text`・`read_images`・`inspect_annotations`、`summarize`・`extract_tables`・`extract_structured_text`、`inspect_structure`・`compare_structure`、壊れた相互参照表の組み直しです。要る範囲だけを読むツールは、上限を超えるファイルも読みます。0.28.0 で 1 GiB と 2.5 GiB の詰め物を測ると、要る範囲だけを読むツールはどちらの大きさでも約 150 MiB、全体を読む読みはファイルの約 1.1 倍、`inspect_structure` は約 2.1 倍のメモリーを使いました。
 
-上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ローカルのファイルの既定は 0.27.0 から 200 MiB です。800 MiB の詰め物のファイルを測ったとき、ファイル全体を読むツールがファイルの大きさの約 1.2〜2.2 倍のメモリーを使ったことから決めました。200 MiB 前後の実際の文書では測っていません。`read_url` の既定は 50 MiB のままです。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。0.28.0 からは、オブジェクトの構造を読むツール（`inspect_catalog`・`inspect_tags`・`inspect_fonts`・`inspect_signatures`・`locate_objects` と、ほかのツールの構造を読む部分）も要る範囲だけを読み、800 MiB の詰め物のファイルで約 950 MiB だったメモリーが約 140〜155 MiB になりました。`pages` を渡さずに全ページを回るツールと、全オブジェクトを数える `inspect_structure` は、これまでどおりファイル全体を読みます。読んでいる途中でファイルが書き換わったときは、`INVALID_ARGUMENT`（`detail.reason: "FILE_CHANGED"`）で断ります。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
+上限を超えるファイルを渡すと、`FILE_TOO_LARGE` が返ります。その `next_actions` の `raise_size_limit` に、変える環境変数の名前と、そのファイルが通る値が入っています。上の 4 つのツールを `pages` 無しで呼んだときは、その前に、同じツールに `pages` を渡す手が入っています。2 GiB を超えるファイルは、上限にかかわらず全体を読めません（実行環境の限界）。このときの `next_actions` は `pages` を渡す手だけです。
+
+上限はこのサーバーが決めた値で、PDF の形式の制限ではありません（ISO 32000-2 Annex C）。ローカルのファイルの既定は 0.27.0 から 200 MiB です。800 MiB の詰め物のファイルを測ったとき、ファイル全体を読むツールがファイルの大きさの約 1.2〜2.2 倍のメモリーを使ったことから決めました。200 MiB 前後の実際の文書では測っていません。`read_url` の既定は 50 MiB のままです。0.25.0 からは、`get_page_count`・`render_page` と、`pages` を渡した `read_images`・`inspect_annotations` が、要る範囲だけを読みます。0.28.0 からは、オブジェクトの構造を読むツール（`inspect_catalog`・`inspect_tags`・`inspect_fonts`・`inspect_signatures`・`locate_objects` と、ほかのツールの構造を読む部分）も要る範囲だけを読み、800 MiB の詰め物のファイルで約 950 MiB だったメモリーが約 140〜155 MiB になりました。`pages` を渡さずに全ページを回るツールと、全オブジェクトを数える `inspect_structure` は、これまでどおりファイル全体を読みます。0.29.0 からは、上限はこれらの読みにだけ当たります。読んでいる途中でファイルが書き換わったときは、`INVALID_ARGUMENT`（`detail.reason: "FILE_CHANGED"`）で断ります。53.5 MiB・3,700 ページの仕様書を、その変更の前の 0.24.0 で、上限 54 で読んだときの実測（メモリー 3.9 GiB の Linux の VM、各 1 回）は、1 ページの `read_text` と `render_page` が 0.5 秒以下、文書全体の `search_text` が 6.1 秒、`summarize` が 8.3 秒で、サーバーのプロセスのメモリーの最大は 217〜891 MiB でした。ツールごとの値は [README](https://github.com/shuji-bonji/pdf-reader-mcp/blob/main/README.ja.md) にあります。
 
 ## 共通引数
 
