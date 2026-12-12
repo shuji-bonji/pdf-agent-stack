@@ -6,7 +6,7 @@
     "layer = 役割 / form = 配布形態（誰が起動するか）。2 軸で見ると、同じ役割を違う形態で",
     "実装したもの（pdf-specialist = plugin / pdf-agent-pipeline = app）が並べて見える。"
   ],
-  "generatedAt": "2026-12-12T21:44:45.966Z",
+  "generatedAt": "2026-12-12T23:48:37.410Z",
   "generatedBy": "scripts/generate-stack.mjs",
   "npmScope": "@shuji-bonji",
   "repos": [
@@ -134,8 +134,8 @@
       "public": true,
       "published": null,
       "local": {
-        "version": "0.8.4",
-        "tag": "v0.8.4",
+        "version": "0.8.5",
+        "tag": "v0.8.5",
         "dirty": false,
         "unpushedCommits": 0
       },
@@ -173,10 +173,10 @@
       "note": "読み取り。前提 = pdf-reader-mcp（v0.14.0+ 推奨。scope で「行われなかった読み」を読み分ける）",
       "published": null,
       "local": {
-        "version": "0.2.4",
-        "tag": "v0.2.4",
+        "version": "0.2.5",
+        "tag": "v0.2.5",
         "dirty": false,
-        "unpushedCommits": null
+        "unpushedCommits": 0
       },
       "consistency": {
         "status": "not_published",
@@ -234,8 +234,8 @@
       "local": {
         "version": null,
         "tag": null,
-        "dirty": true,
-        "unpushedCommits": 0
+        "dirty": false,
+        "unpushedCommits": 2
       },
       "consistency": {
         "status": "not_published",
