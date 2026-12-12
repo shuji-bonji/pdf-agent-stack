@@ -50,16 +50,16 @@ sequenceDiagram
 ## Prompt examples
 
 - "Can I trust this PDF? Run an incoming audit: `/path/to/kanpo-20260810.pdf`"
-- "Audit this contract from a counterparty. Their CA certificate is `/path/to/partner-ca.pem`" (→ profile: contract + trust_anchors)
+- "Audit this contract from a counterparty. Their CA certificate is `/path/to/partner-ca.pem`" (→ profile: contract; the user sets the CA certificate in `PDF_VERIFY_TRUST_ANCHORS` or `trustAnchors` of the configuration file — it cannot be passed as an argument)
 - "Check whether anything was written into it after signing" (→ the Phase 2.5 deep dive)
 
 ## Measured example — the official gazette (profile: government)
 
-`evaluate_policy` returned **use_with_caution**. Two rules fired:
+`evaluate_policy` returned **use_with_caution**. Two rules fired, on a server with no trust anchor set. On a server that has another CA set as an anchor, the first one becomes `POL-CAUTION-TRUST-UNTRUSTED` (checked with pdf-verify-mcp v0.36.2):
 
 | Fired rule | Meaning |
 |---|---|
-| POL-CAUTION-TRUST-NOT-EVALUATED | Cryptographic integrity confirmed; **signer identity not evaluated** (no trust anchors) |
+| POL-CAUTION-TRUST-NOT-EVALUATED | Cryptographic integrity confirmed; **signer identity not evaluated** (no trust anchor is set) |
 | POL-CAUTION-REVOCATION-UNKNOWN | No revocation data in the document — "not revoked" cannot be claimed |
 
 Facts: `Signature1` (Cabinet Office) = **valid** / `e-timing EVIDENCE3161_1` (document timestamp) = **valid** / PAdES structure = B-B (T3 observation). The government profile's PDF/A check is recorded as "not performed" (the file is encrypted, so veraPDF cannot be given it).
@@ -171,7 +171,7 @@ Full report: [eval/hosts/grok-build/reports/UC10.md](https://github.com/shuji-bo
 ## How to read the results
 
 - **Code decides the verdict.** `use_with_caution` does not mean "suspicious" — integrity is
-  confirmed; identity evaluation and revocation are simply not done yet. Supply the CA as a
+  confirmed; identity evaluation and revocation are simply not done yet. Set the CA on the server as a
   trust anchor and get revocation to good, and the verdict rises to `trust_and_use`
   ([measured: a pair of specimens differing only in a CRL](/skills/pdf-trust))
 - **Never mix "absent" with "unknown".** revocation: unknown is not "not revoked". A check that

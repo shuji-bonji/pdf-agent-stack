@@ -29,7 +29,7 @@ sequenceDiagram
 
   U->>S: Audit every PDF in this folder
   loop every file
-    S->>V: evaluate_policy(profile, trust_anchors?)
+    S->>V: evaluate_policy(profile)
     V-->>S: verdict + firedRules
   end
   S-->>U: summary table (all files)
@@ -48,30 +48,40 @@ sequenceDiagram
 
 | Specimen | Profile | Verdict |
 |---|---|---|
-| `selfmade-pades-crl.pdf` + `selfmade-ca2.pem` | general | `trust_and_use` (no rules fired; revocation `good`; structure B-LTA) |
-| `kanpo-20260810-h01765-p1.pdf` | government | `use_with_caution` |
-| `selfmade-pades-lta.pdf` + `selfmade-ca.pem` | general | `use_with_caution` (`POL-CAUTION-REVOCATION-UNKNOWN`; structure B-T) |
+| `selfmade-pades-crl.pdf` | general | `trust_and_use` (no rules fired; revocation `good`; structure B-LTA) |
+| `kanpo-20260810-h01765-p1.pdf` | government | `use_with_caution` (`POL-CAUTION-TRUST-UNTRUSTED`, `POL-CAUTION-REVOCATION-UNKNOWN`; its chain reaches neither of the two anchors that were set) |
+| `selfmade-pades-lta.pdf` | general | `use_with_caution` (`POL-CAUTION-REVOCATION-UNKNOWN`; structure B-T) |
 | `publish-demo-invoice.pdf` (unsigned) | contract | `human_review_required` (`POL-REVIEW-UNSIGNED-REQUIRED`) |
 | `selfmade-tampered.pdf` | general | `reject` (`POL-REJECT-INVALID`; both Sig1 and the document timestamp `invalid`) |
 
-The CRL specimen stays `untrusted` with `selfmade-ca.pem`. `trust_and_use` needs `selfmade-ca2.pem`.
+This table was measured again with pdf-verify-mcp v0.36.2 (2026-12-13), with `PDF_VERIFY_TRUST_ANCHORS` set to a folder holding `selfmade-ca.pem` and `selfmade-ca2.pem`. Trust anchors are not a tool argument: the person who starts the server sets them (pdf-verify-mcp 0.36.0 or later; the environment variable `PDF_VERIFY_TRUST_ANCHORS`, or `trustAnchors` in the configuration file). The `trust_anchors` argument of 0.35.1 and earlier is not accepted (passing it returns `Unrecognized key: "trust_anchors"`). **The anchors that are set apply to every call of that server.** With no anchor at all, every document is `trust: "not_evaluated"`. With even one, a document whose chain does not reach it becomes `"untrusted"`, and `POL-CAUTION-TRUST-UNTRUSTED` fires in place of `POL-CAUTION-TRUST-NOT-EVALUATED`.
+
+With other settings the same five specimens give:
+
+| Specimen | No anchors | `selfmade-ca2.pem` only | `selfmade-ca.pem` only |
+|---|---|---|---|
+| `selfmade-pades-crl.pdf` | `use_with_caution` (TRUST-NOT-EVALUATED) | `trust_and_use` | `use_with_caution` (TRUST-UNTRUSTED, REVOCATION-UNKNOWN) |
+| `kanpo-20260810-h01765-p1.pdf` | `use_with_caution` (TRUST-NOT-EVALUATED, REVOCATION-UNKNOWN) | `use_with_caution` (TRUST-UNTRUSTED, REVOCATION-UNKNOWN) | same |
+| `selfmade-pades-lta.pdf` | `use_with_caution` (TRUST-NOT-EVALUATED, REVOCATION-UNKNOWN) | `use_with_caution` (TRUST-UNTRUSTED, REVOCATION-UNKNOWN) | `use_with_caution` (REVOCATION-UNKNOWN) |
+| `publish-demo-invoice.pdf` | `human_review_required` | same | same |
+| `selfmade-tampered.pdf` | `reject` | same | same |
+
+The CRL specimen reaches `trust_and_use` only when `selfmade-ca2.pem` is among the anchors.
 
 Only 2 of 5 files need a deep dive (review / reject). On reject, facts show both Sig1 and the document timestamp as `invalid`.
 
 ::: details Call — evaluate_policy × 5
-Specimens under `docs/specimens/` (pass absolute paths). `response_format`: `"json"`.
+Specimens under `docs/specimens/` (pass absolute paths). `response_format`: `"json"`. The server was started with `PDF_VERIFY_TRUST_ANCHORS` set to a folder holding the two CA certificates; no call carries an anchor argument.
 
 ```jsonc
 // trust_and_use
-{ "file_path": "…/selfmade-pades-crl.pdf", "profile": "general",
-  "trust_anchors": ["…/selfmade-ca2.pem"], "response_format": "json" }
+{ "file_path": "…/selfmade-pades-crl.pdf", "profile": "general", "response_format": "json" }
 
 // use_with_caution (gazette)
 { "file_path": "…/kanpo-20260810-h01765-p1.pdf", "profile": "government", "response_format": "json" }
 
 // use_with_caution (no CRL)
-{ "file_path": "…/selfmade-pades-lta.pdf", "profile": "general",
-  "trust_anchors": ["…/selfmade-ca.pem"], "response_format": "json" }
+{ "file_path": "…/selfmade-pades-lta.pdf", "profile": "general", "response_format": "json" }
 
 // human_review_required
 { "file_path": "…/publish-demo-invoice.pdf", "profile": "contract", "response_format": "json" }
@@ -80,7 +90,7 @@ Specimens under `docs/specimens/` (pass absolute paths). `response_format`: `"js
 { "file_path": "…/selfmade-tampered.pdf", "profile": "general", "response_format": "json" }
 ```
 
-Returned `verdict` values match the table. The same file and the same `profile` (and anchors) always yield the same verdict.
+Returned `verdict` values match the table. The same file, the same `profile` and the same anchor setting always yield the same verdict.
 :::
 
 ## How to read the results
@@ -89,8 +99,10 @@ Returned `verdict` values match the table. The same file and the same `profile` 
   reproducibility lives in the rule engine
 - Sort by the summary verdicts; **attach per-file sheets only to problems** (kinder to the reader too)
 - Profiles can vary per file type (invoices = financial, contracts = contract)
-- When everything clusters at `use_with_caution`, missing trust anchors are the usual cause —
-  obtain the CA certificate once and the whole batch gains identity evaluation
+- When everything clusters at `use_with_caution`, the usual cause is that no trust anchor is set —
+  obtain the CA certificate and set it on the server, and documents whose chain reaches it gain
+  identity evaluation. Documents whose chain does not reach it become `untrusted`, which is a
+  different answer from "not evaluated"
 
 ## Re-run on a second host (2026-09-15, Grok Build 1.0.30)
 

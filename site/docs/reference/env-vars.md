@@ -17,7 +17,9 @@ pdf-spec requires `PDF_SPEC_DIR`. pdf-reader (0.35.0 or later), pdf-verify (0.36
 | `PDF_READER_CONCURRENCY` | pdf-reader | Optional | Cap on concurrent remote fetches in `read_url`. Default `4` |
 | `PDF_READER_RENDER_TIMEOUT_MS` | pdf-reader | Optional | Per-page budget for `render_page`. Default 20,000 ms; a page that overruns is named in the omissions instead of taking the server down |
 | `PDF_VERIFY_VERAPDF` | pdf-verify | Optional | veraPDF executable path (falls back to PATH lookup → built-in rules) |
-| `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | Optional | Directory of trust anchor certificates (PEM/DER) |
+| `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | Optional | Trust anchor certificates: certificate files (`*.pem` `*.crt` `*.cer` `*.der`) or folders of them, several separated by `:` (`;` on Windows). `trustAnchors` in the configuration file. Since 0.36.0 they cannot be passed as a tool argument |
+| `PDF_VERIFY_TRUSTED_OCSP_RESPONDERS` | pdf-verify | Optional | Certificates of OCSP responders to trust; same format. `trustedOcspResponders` in the configuration file |
+| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | Optional | Non-public hosts that `check_revocation: "online"` may contact (comma-separated). `privateHosts` in the configuration file |
 | `PDF_WRITER_FONT` | pdf-writer | Effectively required for CJK output | Default font (single-face .ttf/.otf) |
 
 Development only: `TEST_FONT_PATH` (enables pdf-writer's font-dependent tests)

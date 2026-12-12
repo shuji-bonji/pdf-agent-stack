@@ -62,13 +62,15 @@ v0.7.0 が下限なのは、そこで初めて `evaluate_policy` が入るから
 
 | 検体 | プロファイル | 判定 | 該当ルール |
 |---|---|---|---|
-| 自作 CA 署名 + **CRL を DSS に同梱** + trust_anchors 指定 | general | `trust_and_use` | なし（valid + trusted + revocation good） |
+| 自作 CA 署名 + **CRL を DSS に同梱** + 信頼アンカーあり | general | `trust_and_use` | なし（valid + trusted + revocation good） |
 | インターネット官報 2026-08-10 号本紙（内閣府署名 + AMANO タイムスタンプ） | government | `use_with_caution` | TRUST-NOT-EVALUATED / REVOCATION-UNKNOWN |
 | 同上の自作検体で **CRL なし** | general | `use_with_caution` | REVOCATION-UNKNOWN |
 | 未署名の請求書 PDF | contract | `human_review_required` | UNSIGNED-REQUIRED（署名の画像は電子署名ではない） |
 | 署名対象範囲を 1 バイト改変した検体 | general | `reject` | POL-REJECT-INVALID（digest 不一致） |
 
-1 行目と 3 行目の差分は **CRL の有無だけ**です（trust_anchors はどちらも指定済み）。アンカーを渡すだけでは最良判定に届かず、失効確認が
+この表は 2026-08-11 に、信頼アンカーを呼び出しごとに引数で渡して測ったものです。pdf-verify-mcp 0.36.0 からは引数で渡せず、利用者がサーバーに設定します。設定したアンカーはすべての呼び出しに効くので、1 行目・3 行目と同じ設定のサーバーでは、2 行目の官報は TRUST-NOT-EVALUATED ではなく TRUST-UNTRUSTED になります（[0.36.2 で測り直した表](/ja/use-cases/batch-audit)）。
+
+1 行目と 3 行目の差分は **CRL の有無だけ**です（信頼アンカーはどちらもあり）。アンカーがあるだけでは最良判定に届かず、失効確認が
 good になって初めて `trust_and_use` に到達します。CRL が署名者をカバーしたことで PAdES の構造観測も
 B-T → **B-LTA** に上がります（この検体には文書タイムスタンプが最初から入っているため、CRL で B-LT の
 条件が満たされると同時に B-LTA の構造が揃います）— 4 値判定と LTV の関係が 1 対の検体で見えます。

@@ -48,16 +48,16 @@ sequenceDiagram
 ## プロンプト例
 
 - 「この PDF は信用できる？受入監査して: `/path/to/kanpo-20260810.pdf`」
-- 「取引先から届いた契約書を監査して。CA 証明書は `/path/to/partner-ca.pem`」（→ profile: contract + trust_anchors）
+- 「取引先から届いた契約書を監査して。CA 証明書は `/path/to/partner-ca.pem`」（→ profile: contract。CA 証明書は、利用者が `PDF_VERIFY_TRUST_ANCHORS` か設定ファイルの `trustAnchors` に設定する。引数では渡せない）
 - 「署名のあと誰かが何か書き足していないか調べて」（→ Phase 2.5 の深掘り）
 
 ## 実測例 — インターネット官報（profile: government）
 
-`evaluate_policy` の判定は **use_with_caution** です。該当したのは 2 ルールです。
+`evaluate_policy` の判定は **use_with_caution** です。該当したのは 2 ルールです。信頼アンカーを 1 つも設定していないサーバーでの値です。別の CA をアンカーに設定したサーバーでは、1 つ目が `POL-CAUTION-TRUST-UNTRUSTED` に変わります（pdf-verify-mcp v0.36.2 で確かめた）。
 
 | 該当ルール | 意味 |
 |---|---|
-| POL-CAUTION-TRUST-NOT-EVALUATED | 暗号学的完全性は確認。**署名者の身元は未評価**（trust_anchors 未指定） |
+| POL-CAUTION-TRUST-NOT-EVALUATED | 暗号学的完全性は確認。**署名者の身元は未評価**（信頼アンカーが 1 つも設定されていない） |
 | POL-CAUTION-REVOCATION-UNKNOWN | 失効情報が文書内に無く「失効していない」とは言えない |
 
 facts: `Signature1`（内閣府）= **valid** / `e-timing EVIDENCE3161_1`（文書タイムスタンプ）= **valid** / PAdES 構造 = B-B（T3 の観測）。政府プロファイル向けの PDF/A 検査は「未実施」と記録されます（暗号化のため veraPDF に渡せない）。
@@ -169,7 +169,7 @@ housekeeping の 3 行は、認められた変更が必然的に引きずるも�
 ## 結果の読み方
 
 - **判定はコードが下します。** `use_with_caution` は「疑わしい」ではありません — 完全性は確認済みで、
-  身元評価と失効確認が未達というだけです。CA 証明書を trust_anchors で渡し、失効確認が good になれば
+  身元評価と失効確認が未達というだけです。CA 証明書を信頼アンカーとしてサーバーに設定し、失効確認が good になれば
   `trust_and_use` に上がります（[実測: CRL の有無だけで判定が分かれた対検体](/ja/skills/pdf-trust)）
 - **「無い」と「分からない」を混ぜないでください。** revocation: unknown は「失効していない」ではありません。
   PDF/A が測れなかった検査は「未実施」と明記されます — passed ではありません

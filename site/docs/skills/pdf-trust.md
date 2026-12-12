@@ -62,13 +62,15 @@ References like "Phase 2.5" in this site point at this table.
 
 | Specimen | Profile | Verdict | Fired rules |
 |---|---|---|---|
-| Self-made CA signature + **CRL embedded in the DSS**, trust anchor supplied | general | `trust_and_use` | None (valid + trusted + revocation good) |
+| Self-made CA signature + **CRL embedded in the DSS**, with the trust anchor | general | `trust_and_use` | None (valid + trusted + revocation good) |
 | Japanese official gazette, 2026-08-10 issue (Cabinet Office signature + AMANO timestamp) | government | `use_with_caution` | TRUST-NOT-EVALUATED / REVOCATION-UNKNOWN |
 | Same self-made specimen **without the CRL** | general | `use_with_caution` | REVOCATION-UNKNOWN |
 | Unsigned invoice PDF | contract | `human_review_required` | UNSIGNED-REQUIRED (an image of a signature is not an electronic signature) |
 | Specimen with one byte flipped inside the signed range | general | `reject` | POL-REJECT-INVALID (digest mismatch) |
 
-Rows 1 and 3 differ **only in the presence of a CRL** (both had the trust anchor supplied). Supplying a trust anchor is not enough —
+This table was measured on 2026-08-11 with the trust anchor passed as an argument on each call. Since pdf-verify-mcp 0.36.0 it cannot be passed as an argument; the user sets it on the server, and the anchors that are set apply to every call. On a server set up as for rows 1 and 3, the gazette in row 2 gets TRUST-UNTRUSTED, not TRUST-NOT-EVALUATED ([the table measured again with 0.36.2](/use-cases/batch-audit)).
+
+Rows 1 and 3 differ **only in the presence of a CRL** (both had the trust anchor). Having a trust anchor is not enough —
 the best verdict is reached only once revocation is confirmed good. With the CRL covering the
 signer, the PAdES structural observation also rises from B-T to **B-LTA** (the specimen carries a
 document timestamp from the start, so satisfying the B-LT condition with the CRL completes the

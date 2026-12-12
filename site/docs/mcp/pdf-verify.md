@@ -18,7 +18,7 @@ description: The MCP that judges authenticity and conformance (7 tools) — sign
 | Question | What is measured | Tool | [Assertion strength](/guide/architecture#assertion-strength-t1-t2-t3) |
 |---|---|---|---|
 | Is the signature cryptographically valid? | ByteRange digest recomputation, CMS messageDigest comparison, signature value verification, RFC 3161 timestamps | `verify_signatures` | T1 |
-| Is the signer trustworthy? | Certificate chain against trust anchors, revocation (OCSP / CRL) | `verify_signatures` (needs `trust_anchors`) | T1 |
+| Is the signer trustworthy? | Certificate chain against trust anchors, revocation (OCSP / CRL) | `verify_signatures` (needs trust anchors to be set) | T1 |
 | Was it changed after signing? | Incremental revisions, signed-range coverage, DocMDP permissions and violations, **which objects changed** | `verify_integrity` | T1 |
 | Does it breach the ISO 32000 body? | The constraint tables of [pdf-constraints](/reference/pdf-constraints) (where veraPDF does not look) | `validate_clauses` | T1 |
 | Does it conform to PDF/UA (accessibility)? | ISO 14289, via veraPDF or 12 built-in rules | `validate_conformance` | T1 |
@@ -63,7 +63,7 @@ Use the returned `firedRules` / `advisories` **to explain the outcome, never to 
 ## What it cannot do
 
 - **It never proves conformance.** What it does is look for demonstrable errors. Finding one lets you state that the file does not meet the standard; finding none does not prove that it does
-- **Without trust anchors it cannot speak to identity.** Without `trust_anchors` (or the env var), `valid` means only that **the cryptography checks out** (`trust: not_evaluated`). Likewise for revocation: if it could not be checked, you may not say "not revoked"
+- **Without trust anchors it cannot speak to identity.** With no trust anchor set, `valid` means only that **the cryptography checks out** (`trust: not_evaluated`). Likewise for revocation: if it could not be checked, you may not say "not revoked"
 - **PDF/UA cannot be fully decided by machine.** Whether alt text *exists* is checkable; whether it is *meaningful* is not
 - **PAdES never becomes a conformance verdict.** ETSI EN 319 142 is not in the spec corpus and there is no third-party validator, so the result is "the structure matches B-LT", never "conforms to PAdES B-LT" (every report carries `normativeBasis: "T3"`)
 
@@ -129,7 +129,9 @@ Per-tool cautions and prompt → parameters → returned JSON are at the end of 
 | `trust` | `trusted` / `untrusted` / `not_evaluated` | the certificate chain |
 | revocation | `good` / `revoked` / `revoked_after_validation_time` / `unknown` / `not_checked` | OCSP / CRL |
 
-Without trust anchors (`trust_anchors` or `PDF_VERIFY_TRUST_ANCHORS`), `trust` stays `not_evaluated`. That `valid` means the digest matched; it does not prove the signer is who they claim to be. `evaluate_policy` then stops at `use_with_caution`.
+With no trust anchor set, `trust` stays `not_evaluated`. That `valid` means the digest matched; it does not prove the signer is who they claim to be. `evaluate_policy` then stops at `use_with_caution`.
+
+Trust anchors are not a tool argument: the person who starts the server sets them (pdf-verify-mcp 0.36.0 or later; the environment variable `PDF_VERIFY_TRUST_ANCHORS`, or `trustAnchors` in the configuration file). The `trust_anchors` argument of 0.35.1 and earlier is not accepted (passing it returns `Unrecognized key: "trust_anchors"`). **The anchors that are set apply to every call of that server.** With no anchor at all, every document is `trust: "not_evaluated"`. With even one, a document whose chain does not reach it becomes `"untrusted"`, and `POL-CAUTION-TRUST-UNTRUSTED` fires in place of `POL-CAUTION-TRUST-NOT-EVALUATED`. `untrusted` is the observation that the chain does not reach an anchor that was set; it is not a verdict that the signer cannot be trusted.
 
 `signatureCount` counts signed signature dictionaries other than `/Type /DocTimeStamp`, and means the same in every tool (since 0.35.0). Document timestamps are counted separately in `documentTimestampCount` (`verify_integrity` and the `facts` of `evaluate_policy`). Until 0.34.0, `verify_integrity` reported `signatureCount: 2` for a file with one signature and one document timestamp, while `evaluate_policy` reported `1`.
 

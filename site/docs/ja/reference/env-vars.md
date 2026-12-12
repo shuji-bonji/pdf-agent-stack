@@ -17,7 +17,9 @@ pdf-spec には `PDF_SPEC_DIR` が必須です。pdf-reader（0.35.0 以降）�
 | `PDF_READER_CONCURRENCY` | pdf-reader | 任意 | `read_url` のリモート取得の同時実行数の上限。既定 `4` |
 | `PDF_READER_RENDER_TIMEOUT_MS` | pdf-reader | 任意 | `render_page` の 1 ページあたりの制限時間。既定 20,000 ms。超えたページはサーバーを落とさず「描画できなかったページ」として申告される |
 | `PDF_VERIFY_VERAPDF` | pdf-verify | 任意 | veraPDF 実行パス（無ければ PATH 探索 → 内蔵ルール） |
-| `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | 任意 | 信頼アンカー証明書（PEM/DER）のディレクトリ |
+| `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | 任意 | 信頼アンカーの証明書。証明書のファイル（`*.pem` `*.crt` `*.cer` `*.der`）か、それを置いたフォルダー。`:`（Windows は `;`）で区切って複数書けます。設定ファイルでは `trustAnchors`。0.36.0 から、ツールの引数では渡せません |
+| `PDF_VERIFY_TRUSTED_OCSP_RESPONDERS` | pdf-verify | 任意 | 信頼する OCSP 応答者の証明書。書き方は上と同じ。設定ファイルでは `trustedOcspResponders` |
+| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | 任意 | `check_revocation: "online"` が接続してよい、公開されていないホスト（カンマ区切り）。設定ファイルでは `privateHosts` |
 | `PDF_WRITER_FONT` | pdf-writer | CJK 出力に実質必須 | 既定フォント（単一フェイス .ttf/.otf） |
 
 開発用に `TEST_FONT_PATH` があります（pdf-writer のフォント依存テストを有効にします）。

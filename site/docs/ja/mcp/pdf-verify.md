@@ -19,7 +19,7 @@ description: 真正性・準拠性を判定する MCP（7 ツール） — 署�
 | 問い                                       | 何を測るか                                                                                          | ツール                                      | [言い切り強度](/ja/guide/architecture#言い切り強度-t1-t2-t3) |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
 | 電子署名は暗号学的に有効か                 | ByteRange ダイジェストの再計算・CMS messageDigest の照合・署名値の検証・RFC 3161 タイムスタンプ     | `verify_signatures`                         | T1                                                           |
-| 署名者は信頼できるか                       | 信頼アンカーに対する証明書チェーン評価・失効確認（OCSP / CRL）                                      | `verify_signatures`（`trust_anchors` 必須） | T1                                                           |
+| 署名者は信頼できるか                       | 信頼アンカーに対する証明書チェーン評価・失効確認（OCSP / CRL）                                      | `verify_signatures`（信頼アンカーの設定が必要） | T1                                                           |
 | 署名の後に書き換えられたか                 | 増分更新のリビジョン・署名済み範囲のカバレッジ・DocMDP の許可と違反・**変更されたオブジェクト番号** | `verify_integrity`                          | T1                                                           |
 | ISO 32000 本体の条文に違反していないか     | [pdf-constraints](/ja/reference/pdf-constraints) の制約表（veraPDF が見ない領域）                   | `validate_clauses`                          | T1                                                           |
 | PDF/UA（アクセシビリティ）に適合しているか | ISO 14289。veraPDF 委譲、または内蔵 12 ルール                                                       | `validate_conformance`                      | T1                                                           |
@@ -70,7 +70,7 @@ graph LR
 - **規格どおりであることは証明できません。**  
   このサーバーがするのは「示せる誤りを探すこと」です。誤りが見つかれば「規格に適っていない」と断定できますが、誤りが見つからなくても「完全に適合している」と証明したことにはなりません
 - **署名者が本人であることは、信頼アンカー無しでは言えません。**  
-  `trust_anchors`（または env）なしの `valid` は**暗号計算の一致**のみを意味します（`trust: not_evaluated`）。失効も、確認できなかったなら「失効していない」とは言えません
+  信頼アンカーを設定していないときの `valid` は**暗号計算の一致**のみを意味します（`trust: not_evaluated`）。失効も、確認できなかったなら「失効していない」とは言えません
 - **PDF/UA は機械だけでは決められません。**  
   代替テキストが「存在するか」は検査できますが、「意味があるか」はできません
 - **PAdES は準拠判定になりません。**  
@@ -138,7 +138,9 @@ graph LR
 | `trust` | `trusted` / `untrusted` / `not_evaluated` | 証明書チェーン |
 | 失効 | `good` / `revoked` / `revoked_after_validation_time` / `unknown` / `not_checked` | OCSP / CRL |
 
-信頼アンカー（`trust_anchors` または `PDF_VERIFY_TRUST_ANCHORS`）を渡さないと、`trust` は `not_evaluated` のままです。そのときの `valid` は、ダイジェストが一致したという意味であって、署名者が本人であることの証明ではありません。`evaluate_policy` の判定も `use_with_caution` までです。
+信頼アンカーを設定しないと、`trust` は `not_evaluated` のままです。そのときの `valid` は、ダイジェストが一致したという意味であって、署名者が本人であることの証明ではありません。`evaluate_policy` の判定も `use_with_caution` までです。
+
+信頼アンカーは、ツールの引数ではなく、利用者がサーバーの起動時に設定します（pdf-verify-mcp 0.36.0 以降。環境変数 `PDF_VERIFY_TRUST_ANCHORS` か、設定ファイルの `trustAnchors`）。0.35.1 までの引数 `trust_anchors` は受け付けません（渡すと `Unrecognized key: "trust_anchors"`）。**設定したアンカーは、そのサーバーのすべての呼び出しに効きます。** アンカーが 1 つも無ければ、どの文書も `trust: "not_evaluated"` です。1 つでもあると、そのアンカーに行き着かない文書は `"untrusted"` になり、`POL-CAUTION-TRUST-NOT-EVALUATED` の代わりに `POL-CAUTION-TRUST-UNTRUSTED` が発火します。 `untrusted` は「設定されたアンカーに行き着かない」という観測で、署名者が信頼できないという判定ではありません。
 
 `signatureCount` が数えるのは、署名済みの署名辞書のうち `/Type /DocTimeStamp` 以外のものです。どのツールでも同じ意味です（0.35.0 から）。文書タイムスタンプは `documentTimestampCount`（`verify_integrity` と `evaluate_policy` の `facts`）で別に数えます。0.34.0 までは、署名 1 つと文書タイムスタンプ 1 つのファイルに対して、`verify_integrity` は `signatureCount: 2`、`evaluate_policy` は `1` を返していました。
 
