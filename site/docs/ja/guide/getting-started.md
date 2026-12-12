@@ -6,6 +6,28 @@ description: npx での導入手順 — 各 MCP サーバーの設定例、必�
 
 前提: Node.js 22 以降。pdf-reader-mcp は 0.25.0 から 22 以降が必要です（pdf-spec・pdf-verify・pdf-writer は 20 でも動きます）。全サーバー `npx` で起動できるためグローバルインストールは不要です。
 
+## 先に決めること — 読み書きするフォルダー
+
+pdf-reader（0.35.0 以降）・pdf-verify（0.36.0 以降）・pdf-writer（0.35.0 以降）は、**設定したフォルダーの中だけ**を読み書きします。設定が無いと、ファイルのパスを取る呼び出しはすべて断られます（`INVALID_ARGUMENT`、`detail.reason` は `LOCATIONS_NOT_SET`）。pdf-spec はファイルのパスを取らないので、この設定は要りません。
+
+決めるのは 2 つです。
+
+| 設定 | 環境変数 | 設定ファイルのキー | 中身 |
+| --- | --- | --- | --- |
+| 読むフォルダー | `PDF_INPUT_DIRS` | `inputDirs` | 入力の PDF・添付するファイルを置くフォルダー。絶対パス。環境変数では `:`（Windows は `;`）で区切って複数書けます |
+| 書くフォルダー | `PDF_OUTPUT_DIR` | `outputDir` | pdf-writer が書くフォルダー。絶対パスで 1 つ。pdf-reader と pdf-verify は、このフォルダーも読めます |
+
+3 サーバーに同じ設定を渡すなら、設定ファイルを 1 つ書くのが簡単です。`~/.config/pdf-agent-stack/config.json` は 3 サーバーが共通で読みます。プラグインで入れた場合も、この設定ファイルを使います。
+
+```json
+{
+  "inputDirs": ["/absolute/path/to/pdf-in"],
+  "outputDir": "/absolute/path/to/pdf-out"
+}
+```
+
+設定した後は、クライアントを再起動してください。ファイルは、フォルダーの中の絶対パスか、フォルダーからの相対パス（`contracts/draft.pdf`）で渡します。フォルダーの外のパスは断られます（`detail.reason` は `OUTSIDE_LOCATIONS`）。
+
 ## Step 1 — 最小構成（pdf-reader）
 
 ```jsonc
@@ -14,12 +36,16 @@ description: npx での導入手順 — 各 MCP サーバーの設定例、必�
     "pdf-reader": {
       "command": "npx",
       "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"],
+      "env": {
+        "PDF_INPUT_DIRS": "/absolute/path/to/pdf-in",
+        "PDF_OUTPUT_DIR": "/absolute/path/to/pdf-out",
+      },
     },
   },
 }
 ```
 
-環境変数なしで動きます。まず PDF を 1 つ読んで動作確認してください。
+上の設定ファイル（`~/.config/pdf-agent-stack/config.json`）を書いた場合、`env` は要りません。以降の設定例では、フォルダーの設定を省いています。まず、読むフォルダーに置いた PDF を 1 つ読んで動作確認してください。
 
 ## Step 2 — pdf-spec
 
@@ -57,7 +83,7 @@ sponsored 版は、Adobe・Apryse・Foxit などスポンサー企業の拠出�
 
 ### `/plugin` とホストごとの書き場所
 
-`/plugin install pdf-spec-mcp@shuji-bonji` で入れた場合も、`PDF_SPEC_DIR` はホストの設定に絶対パスで書きます。プラグインの `plugin.json` は `"PDF_SPEC_DIR": "${PDF_SPEC_DIR}"` です。
+Claude Code の `/plugin install pdf-spec-mcp@shuji-bonji` で入れた場合も、`PDF_SPEC_DIR` はホストの設定に絶対パスで書きます。プラグインの `plugin.json` は `"PDF_SPEC_DIR": "${PDF_SPEC_DIR}"` です。
 
 | ホスト | `${PDF_SPEC_DIR}` | 書く場所 |
 | --- | --- | --- |
@@ -104,7 +130,7 @@ env = { PDF_SPEC_DIR = "/absolute/path/to/pdf-specs" }
 
 ## Step 4 — pdf-writer（日本語フォント）
 
-標準フォント（Helvetica）は **ASCII のみ**です。日本語を出すには埋め込み可能な単一フェイスフォント（`.ttf` / `.otf`、Variable font 不可）が必要です。[Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) の static 版を推奨します。
+標準フォント（Helvetica）で書けるのは、**WinAnsiEncoding の 218 字**（ASCII と、`é` `ü` `€` `“` `—` などの欧文の字）です。日本語を出すには埋め込み可能な単一フェイスフォント（`.ttf` / `.otf`、Variable font 不可）が必要です。[Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) の static 版を推奨します。
 
 ```jsonc
 {
@@ -118,7 +144,7 @@ env = { PDF_SPEC_DIR = "/absolute/path/to/pdf-specs" }
 }
 ```
 
-`PDF_WRITER_FONT` を設定すると各ツールの `fontPath` を省略できます。出力は必ず `outputPath`（絶対パス）を指定してください — 省略すると PDF 全体が base64 で返り、応答が溢れます。
+`PDF_WRITER_FONT` を設定すると各ツールの `fontPath` を省略できます。出力は必ず `outputFile` を指定してください — 省略すると PDF 全体が base64 で返り、応答が溢れます。`outputFile` は、書くフォルダーからの相対のファイル名（`report.pdf`・`2026/report.pdf`）です。絶対パスは断られます（0.35.0 以降。それまでの `outputPath` は受け付けません）。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 
 ## Step 5 — スモークテスト
 
@@ -129,7 +155,7 @@ env = { PDF_SPEC_DIR = "/absolute/path/to/pdf-specs" }
 | pdf-reader | 「この PDF のページ数とメタデータを見せて」                |
 | pdf-spec   | 「ISO 32000-2 で注釈の /Contents は何を要求されている？」  |
 | pdf-verify | 「この PDF の完全性を検証して」                            |
-| pdf-writer | 「"Hello 日本語" と書いた PDF を ~/tmp/test.pdf に作って」 |
+| pdf-writer | 「"Hello 日本語" と書いた PDF を test.pdf という名前で作って」 |
 
 ## Step 6 — Skill の導入
 
@@ -143,6 +169,8 @@ env = { PDF_SPEC_DIR = "/absolute/path/to/pdf-specs" }
 
 | 変数                       | サーバー   | 必須               | 用途                                                |
 | -------------------------- | ---------- | ------------------ | --------------------------------------------------- |
+| `PDF_INPUT_DIRS`          | pdf-reader・pdf-verify・pdf-writer | **必須**（設定ファイルでも可） | 読むフォルダー（絶対パス。`:` 区切り、Windows は `;`）。設定ファイルでは `inputDirs` |
+| `PDF_OUTPUT_DIR`          | pdf-reader・pdf-verify・pdf-writer | **必須**（設定ファイルでも可） | pdf-writer が書くフォルダー（絶対パスで 1 つ）。設定ファイルでは `outputDir` |
 | `PDF_SPEC_DIR`             | pdf-spec   | **必須**           | 仕様 PDF コーパスのディレクトリ                     |
 | `PDF_SPEC_CACHE_DIR`       | pdf-spec   | 任意               | 索引のディスクキャッシュ（v0.5.0+。既定 `${XDG_CACHE_HOME:-~/.cache}/pdf-spec-mcp`）。`PDF_SPEC_CACHE=off` で無効 |
 | `PDF_READER_CONCURRENCY`   | pdf-reader | 任意               | `read_url` のリモート取得の同時実行数。既定 `4` |

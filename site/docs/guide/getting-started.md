@@ -6,6 +6,28 @@ description: Setup with npx — configuration examples for each MCP server, requ
 
 Prerequisite: Node.js 22 or later. pdf-reader-mcp needs 22 from 0.25.0 on; pdf-spec, pdf-verify and pdf-writer still run on 20. Every server starts via `npx`, so no global install is needed.
 
+## Decide first — the folders to read and write
+
+pdf-reader (0.35.0 and later), pdf-verify (0.36.0 and later) and pdf-writer (0.35.0 and later) read and write **only inside the folders you set**. Without them, every tool call that takes a file path is refused (`INVALID_ARGUMENT`, with `detail.reason` `LOCATIONS_NOT_SET`). pdf-spec takes no file path and does not need this.
+
+There are two things to set.
+
+| Setting | Environment variable | Key in the config file | What it holds |
+| --- | --- | --- | --- |
+| Folders to read | `PDF_INPUT_DIRS` | `inputDirs` | Folders holding the input PDFs and the files to attach. Absolute paths; in the environment variable, separate several with `:` (`;` on Windows) |
+| Folder to write | `PDF_OUTPUT_DIR` | `outputDir` | The one folder pdf-writer writes to, as an absolute path. pdf-reader and pdf-verify can read this folder too |
+
+To give the three servers the same folders, write one config file. `~/.config/pdf-agent-stack/config.json` is read by all three. Use this file as well when the servers were installed as plugins.
+
+```json
+{
+  "inputDirs": ["/absolute/path/to/pdf-in"],
+  "outputDir": "/absolute/path/to/pdf-out"
+}
+```
+
+Restart the client after setting them. Pass a file as an absolute path inside the folders, or as a path relative to them (`contracts/draft.pdf`). A path outside the folders is refused (`detail.reason` `OUTSIDE_LOCATIONS`).
+
 ## Step 1 — Minimal setup (pdf-reader)
 
 ```jsonc
@@ -13,13 +35,17 @@ Prerequisite: Node.js 22 or later. pdf-reader-mcp needs 22 from 0.25.0 on; pdf-s
   "mcpServers": {
     "pdf-reader": {
       "command": "npx",
-      "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"]
+      "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"],
+      "env": {
+        "PDF_INPUT_DIRS": "/absolute/path/to/pdf-in",
+        "PDF_OUTPUT_DIR": "/absolute/path/to/pdf-out"
+      }
     }
   }
 }
 ```
 
-Works with no environment variables. Read one PDF first to confirm it is alive.
+With the config file above (`~/.config/pdf-agent-stack/config.json`) in place, `env` is not needed; the examples below leave the folders out. First read one PDF placed in a folder to read, to confirm the server is alive.
 
 ## Step 2 — pdf-spec
 
@@ -57,7 +83,7 @@ Put the downloaded PDFs in one directory and point `PDF_SPEC_DIR` at it in the p
 
 ### `/plugin` and where each host writes the path
 
-Even after `/plugin install pdf-spec-mcp@shuji-bonji`, write `PDF_SPEC_DIR` as an absolute path in the host's own config. The plugin's `plugin.json` has `"PDF_SPEC_DIR": "${PDF_SPEC_DIR}"`.
+Even after Claude Code's `/plugin install pdf-spec-mcp@shuji-bonji`, write `PDF_SPEC_DIR` as an absolute path in the host's own config. The plugin's `plugin.json` has `"PDF_SPEC_DIR": "${PDF_SPEC_DIR}"`.
 
 | Host | `${PDF_SPEC_DIR}` | Where to write it |
 | --- | --- | --- |
@@ -104,7 +130,7 @@ Setting `PDF_VERIFY_TRUST_ANCHORS` (a directory of PEM/DER certificates) enables
 
 ## Step 4 — pdf-writer (CJK fonts)
 
-The standard font (Helvetica) is **ASCII only**. To output Japanese or other CJK text you need an embeddable single-face font (`.ttf` / `.otf`; variable fonts are not supported). The static build of [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) is recommended.
+The standard font (Helvetica) can write **the 218 characters of WinAnsiEncoding** (ASCII plus Western characters such as `é` `ü` `€` `“` `—`). To output Japanese or other CJK text you need an embeddable single-face font (`.ttf` / `.otf`; variable fonts are not supported). The static build of [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) is recommended.
 
 ```jsonc
 {
@@ -118,7 +144,7 @@ The standard font (Helvetica) is **ASCII only**. To output Japanese or other CJK
 }
 ```
 
-With `PDF_WRITER_FONT` set, the per-tool `fontPath` can be omitted. Always pass `outputPath` (absolute) for output — omitting it returns the whole PDF as base64 and floods the response.
+With `PDF_WRITER_FONT` set, the per-tool `fontPath` can be omitted. Always pass `outputFile` for output — omitting it returns the whole PDF as base64 and floods the response. `outputFile` is a file name relative to the folder to write (`report.pdf`, `2026/report.pdf`); an absolute path is refused (0.35.0 and later, where the former `outputPath` is no longer accepted). An existing file of the same name is replaced only with `overwrite: true`.
 
 ## Step 5 — Smoke test
 
@@ -129,7 +155,7 @@ Hit one tool per server.
 | pdf-reader | "Show me this PDF's page count and metadata" |
 | pdf-spec | "What does ISO 32000-2 require for an annotation's /Contents?" |
 | pdf-verify | "Verify the integrity of this PDF" |
-| pdf-writer | "Create a PDF saying 'Hello 日本語' at ~/tmp/test.pdf" |
+| pdf-writer | "Create a PDF saying 'Hello 日本語' named test.pdf" |
 
 ## Step 6 — Adding the Skills
 
@@ -143,6 +169,8 @@ Adding [pdf-trust](/skills/pdf-trust) (incoming audit), [pdf-publish](/skills/pd
 
 | Variable | Server | Required | Purpose |
 |---|---|---|---|
+| `PDF_INPUT_DIRS` | pdf-reader, pdf-verify, pdf-writer | **Required** (or the config file) | Folders to read (absolute; separated by `:`, or `;` on Windows). `inputDirs` in the config file |
+| `PDF_OUTPUT_DIR` | pdf-reader, pdf-verify, pdf-writer | **Required** (or the config file) | The one folder pdf-writer writes to (absolute). `outputDir` in the config file |
 | `PDF_SPEC_DIR` | pdf-spec | **Required** | Directory of the specification PDF corpus |
 | `PDF_SPEC_CACHE_DIR` | pdf-spec | Optional | On-disk index cache (v0.5.0+; default `${XDG_CACHE_HOME:-~/.cache}/pdf-spec-mcp`). `PDF_SPEC_CACHE=off` disables it |
 | `PDF_READER_CONCURRENCY` | pdf-reader | Optional | Concurrent remote fetches in `read_url`. Default `4` |
