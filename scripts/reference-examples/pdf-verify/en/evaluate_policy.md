@@ -3,7 +3,7 @@ Use `firedRules` / `advisories` to explain the outcome, never to override it. Do
 :::
 
 ::: warning Without trust anchors the verdict stops at `use_with_caution`
-Without `trust_anchors`, signer identity stays `not_evaluated`. The verdict cannot be `trust_and_use`.
+With no trust anchor set on the server, signer identity stays `not_evaluated`. The verdict cannot be `trust_and_use`. Trust anchors cannot be passed as an argument (since 0.36.0); the user sets them in `PDF_VERIFY_TRUST_ANCHORS` or in `trustAnchors` of the configuration file.
 :::
 
 ::: details Worked example — "May it be used in the business process? (general, no anchors)"

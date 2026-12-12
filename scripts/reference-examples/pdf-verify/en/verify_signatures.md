@@ -1,11 +1,11 @@
 ::: warning `valid` is not identity
-`verdict` (cryptographic match), `trust` (certificate chain) and revocation are independent. Without `trust_anchors` (or `PDF_VERIFY_TRUST_ANCHORS`), `trust` stays `not_evaluated`. That `valid` means the digest matched; it does not prove the signer is who they claim to be.
+`verdict` (cryptographic match), `trust` (certificate chain) and revocation are independent. With no trust anchor set on the server (`PDF_VERIFY_TRUST_ANCHORS`, or `trustAnchors` in the configuration file; since 0.36.0 they cannot be passed as an argument), `trust` stays `not_evaluated`. That `valid` means the digest matched; it does not prove the signer is who they claim to be.
 :::
 
-::: details Worked example — "Is this signature cryptographically valid? Pass a trust anchor."
-- Measured: v0.26.0
+::: details Worked example — "Is this signature cryptographically valid?" (on a server with a trust anchor set)
+- Measured: v0.26.0 (the argument shape, and `trust`, `revocation` and `bytesAfterSignedRange` below, were checked with v0.36.2)
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- Trust anchor: `docs/specimens/selfmade-ca.pem`
+- Trust anchor: `docs/specimens/selfmade-ca.pem` (set with `PDF_VERIFY_TRUST_ANCHORS` when the server is started)
 - `response_format`: `"json"`
 - `check_revocation`: `"embedded"`
 
@@ -14,7 +14,6 @@
 ```jsonc
 {
   "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "trust_anchors": ["/absolute/path/to/docs/specimens/selfmade-ca.pem"],
   "check_revocation": "embedded",
   "response_format": "json"
 }

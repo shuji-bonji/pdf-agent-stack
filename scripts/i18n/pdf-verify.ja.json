@@ -39,10 +39,6 @@
     "src": "c7a8f32a1936716e2c56515f7cab88d9",
     "text": "出力形式: \"markdown\" は人が読む用、\"json\" は構造化データ"
   },
-  "verify_signatures|param:trust_anchors": {
-    "src": "82be1c8720bc4d32850f47857c636057",
-    "text": "信頼アンカー証明書（PEM または DER）への絶対パス。PDF_VERIFY_TRUST_ANCHORS 環境変数（*.pem/*.crt/*.cer/*.der のディレクトリ）とマージされる。両方とも無い場合、trust は not_evaluated と報告される。"
-  },
   "verify_signatures|param:check_revocation": {
     "src": "e84c1defe9be06805afa9389963610f4",
     "text": "失効確認: \"none\"、\"embedded\"（PDF/CMS 内の OCSP/CRL データ。既定）、\"online\"（さらに OCSP レスポンダと CRL 配布点へ HTTP で問い合わせる）。"
@@ -147,10 +143,6 @@
     "src": "151eea0cf3288c702ff17656cf0a953c",
     "text": "判定プロファイル: \"general\"（既定の閾値）、\"contract\"（署名必須・本人性重視）、\"financial\"（長期保存の検査）、\"legal\"、\"medical\"（最も保守的。caution は review に格上げ）、\"government\"（長期保存の検査・無署名は許容）。"
   },
-  "evaluate_policy|param:trust_anchors": {
-    "src": "6a27325319b0bf3030b08a987c1bf999",
-    "text": "信頼アンカー証明書（PEM または DER）への絶対パス。PDF_VERIFY_TRUST_ANCHORS 環境変数とマージされる。アンカーなしでは、有効な署名でも use_with_caution に頭打ちされる（本人性が未評価のため）。"
-  },
   "evaluate_policy|param:check_revocation": {
     "src": "b203a43a964903c6a0ae1152f9275f97",
     "text": "失効確認: \"none\"、\"embedded\"（既定）、\"online\"（OCSP/CRL エンドポイントへ HTTP で問い合わせる）。"
@@ -163,16 +155,8 @@
     "src": "3c861bb1f8ad0a16dfa48954274c3418",
     "text": "検証時刻からさかのぼって何秒前までに発行（thisUpdate）された CRL / OCSP 応答を「good」の根拠にするか。既定は 86400（24 時間）。0 にすると、検証時刻以降に発行された失効情報だけを使う。それより古い失効情報は「unknown」になる。"
   },
-  "verify_signatures|param:trusted_ocsp_responders": {
-    "src": "0078582d43026c635e3b1a496731e2d3",
-    "text": "ローカルで信頼する OCSP 応答者の証明書（PEM または DER）への絶対パス（RFC 6960 §4.2.2.2）。ここに渡した証明書で署名された OCSP 応答は、応答者が発行 CA でもその委任先でもなくても受け入れる。"
-  },
   "evaluate_policy|param:revocation_freshness": {
     "src": "3c861bb1f8ad0a16dfa48954274c3418",
     "text": "検証時刻からさかのぼって何秒前までに発行（thisUpdate）された CRL / OCSP 応答を「good」の根拠にするか。既定は 86400（24 時間）。0 にすると、検証時刻以降に発行された失効情報だけを使う。それより古い失効情報は「unknown」になる。"
-  },
-  "evaluate_policy|param:trusted_ocsp_responders": {
-    "src": "0078582d43026c635e3b1a496731e2d3",
-    "text": "ローカルで信頼する OCSP 応答者の証明書（PEM または DER）への絶対パス（RFC 6960 §4.2.2.2）。ここに渡した証明書で署名された OCSP 応答は、応答者が発行 CA でもその委任先でもなくても受け入れる。"
   }
 }

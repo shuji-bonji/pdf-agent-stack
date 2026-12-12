@@ -3,7 +3,7 @@
 :::
 
 ::: warning 信頼アンカー無しは `use_with_caution` 止まり
-`trust_anchors` を渡さないと署名者の本人性は `not_evaluated` のままです。`trust_and_use` にはなりません。
+信頼アンカーがサーバーに設定されていないと、署名者の本人性は `not_evaluated` のままです。`trust_and_use` にはなりません。信頼アンカーは引数では渡せません（0.36.0 から）。利用者が `PDF_VERIFY_TRUST_ANCHORS` か、設定ファイルの `trustAnchors` に設定します。
 :::
 
 ::: details 呼び出し例 — 「業務に載せてよいか（general、アンカー無し）」
