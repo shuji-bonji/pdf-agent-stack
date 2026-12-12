@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.35.2 — parameters, types, defaults and returns of all 18 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.36.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.35.2 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.35.2** (18 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.36.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -27,6 +27,7 @@ Auto-generated from the `tools/list` handshake of **v0.35.2** (18 tools). Do not
 | [`inspect_structure`](#inspect-structure) | Examine PDF internal object structure including catalog entries, page tree, and object statistics. |
 | [`inspect_catalog`](#inspect-catalog) | List the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) — the parts of a PDF that are not page content and that page-oriented readers drop: bookmarks, layers, attachments, the XMP packet, and the actions that run when the document is opened. |
 | [`inspect_tags`](#inspect-tags) | Analyze the Tagged PDF structure tree for accessibility assessment. |
+| [`inspect_struct_parents`](#inspect-struct-parents) | Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. |
 | [`inspect_fonts`](#inspect-fonts) | List all fonts used in a PDF document with their properties. |
 | [`inspect_annotations`](#inspect-annotations) | Extract and categorize all annotations in a PDF document. |
 | [`inspect_signatures`](#inspect-signatures) | Examine digital signature fields in a PDF document. |
@@ -613,6 +614,28 @@ The full tree is omitted; counts only.
 
 No pass/fail. PDF/UA judgment is pdf-verify-mcp's `validate_conformance`.
 :::
+
+## inspect_struct_parents
+
+**Inspect the Structural Parent Tree**
+
+Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. Use it after a tagged PDF has been edited (pages, annotations or form fields added or removed), to see whether those links are still there — the element counts of the structure tree do not change when they are lost.
+
+### Parameters
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+
+### Returns
+
+- parentTree: nodes, leaves, depth, entries, least and greatest key, /ParentTreeNextKey, and a record of places that depart from the number-tree rules.
+- holders: how many pages carry StructParents, how many annotations and XObjects carry StructParent / StructParents, and for each kind how many of those keys are not in the parent tree.
+- keysHeldByMoreThanOneObject, and up to 10 examples of objects whose key is not in the parent tree.
+- scope: what was walked (pages, annotations in /Annots, XObjects in page resources) and what was not (objects no page refers to, annotation appearance streams).
+Counts only. It does not say whether the file is correct: that judgement is pdf-verify-mcp's.
+When the structure tree could not be read (encrypted with a key that cannot be derived, or an unreadable catalog) structTreeRoot and the counts are null and a note says why; an untagged PDF has structTreeRoot false.
 
 ## inspect_fonts
 

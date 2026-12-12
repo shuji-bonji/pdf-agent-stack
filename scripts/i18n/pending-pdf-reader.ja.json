@@ -6,6 +6,12 @@
     "stale": true
   },
   {
+    "key": "inspect_struct_parents|prose",
+    "src": "749f8cc1bcfadda43f07550fdf1439aa",
+    "en": "Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. Use it after a tagged PDF has been edited (pages, annotations or form fields added or removed), to see whether those links are still there — the element counts of the structure tree do not change when they are lost.",
+    "stale": false
+  },
+  {
     "key": "get_page_count|param:file_path",
     "src": "6092380f26d46c3330d242e780a068dc",
     "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
@@ -64,6 +70,24 @@
     "src": "6092380f26d46c3330d242e780a068dc",
     "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
     "stale": true
+  },
+  {
+    "key": "inspect_struct_parents|returns",
+    "src": "96534f2b21e2933b63208adfe222a97c",
+    "en": "- parentTree: nodes, leaves, depth, entries, least and greatest key, /ParentTreeNextKey, and a record of places that depart from the number-tree rules.\n- holders: how many pages carry StructParents, how many annotations and XObjects carry StructParent / StructParents, and for each kind how many of those keys are not in the parent tree.\n- keysHeldByMoreThanOneObject, and up to 10 examples of objects whose key is not in the parent tree.\n- scope: what was walked (pages, annotations in /Annots, XObjects in page resources) and what was not (objects no page refers to, annotation appearance streams).\nCounts only. It does not say whether the file is correct: that judgement is pdf-verify-mcp's.\nWhen the structure tree could not be read (encrypted with a key that cannot be derived, or an unreadable catalog) structTreeRoot and the counts are null and a note says why; an untagged PDF has structTreeRoot false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_struct_parents|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_struct_parents|param:response_format",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
   },
   {
     "key": "inspect_fonts|param:file_path",
