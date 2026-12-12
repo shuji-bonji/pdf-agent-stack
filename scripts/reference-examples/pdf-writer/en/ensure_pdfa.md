@@ -6,8 +6,8 @@ It writes pdfaid into XMP. Unembedded fonts, encryption and JavaScript are not r
 Plain `"pdfa-4"` requires every attachment to be PDF/A itself (`6.9-3`). Bundling CSV or JSON means `"pdfa-4f"`. The PDF/A-4 flavours set the header to PDF 2.0 and delete the Info dictionary. Combining with `preserveSignatures` is refused unless the input is already PDF 2.0.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Put it onto the PDF/A-3b vessel"
@@ -21,7 +21,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfa-3b",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

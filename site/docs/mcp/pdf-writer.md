@@ -74,14 +74,15 @@ Whenever a job uses `ensure_pdfa` / `ensure_tagged`, pdf-publish requires pdf-ve
 
 ## Common parameters
 
-Most tools accept these.
+Most tools accept these. An argument that names a file can only point inside the folders set when the server is started (since 0.35.0; see [Getting Started](/guide/getting-started) for the setting). With no folder set the call is refused with `INVALID_ARGUMENT` (`detail.reason: "LOCATIONS_NOT_SET"`); a path outside the folders is refused with `detail.reason: "OUTSIDE_LOCATIONS"`.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `inputPath` **required** (editing tools) | string | Absolute path of the PDF to edit |
-| `outputPath` | string | Where to save (absolute). **Omitting it returns base64, which makes the response enormous and is likely to break the conversation — always set it** |
+| `inputPath` **required** (editing tools) | string | Path of the PDF to edit: relative to the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), e.g. `contracts/draft.pdf`, or an absolute path inside them |
+| `outputFile` | string | Name of the file to write, relative to the output folder (`PDF_OUTPUT_DIR`): `report.pdf`, `2026/report.pdf`. Missing subfolders are created; absolute paths and `..` are refused. **Omitting it returns the whole PDF as base64, which makes the response enormous — always set it.** `outputPath`, used before 0.35.0, is not accepted |
+| `overwrite` | boolean | Replace a file of the same name. Default false: when the file exists the call is refused with `INVALID_ARGUMENT`, `detail.reason: "OUTPUT_EXISTS"` |
 | `returnBase64` | boolean | Also return base64 in addition to saving. Default false |
-| `fontPath` | string | Font to embed (.ttf/.otf; .ttc unsupported). Required for CJK. Env `PDF_WRITER_FONT` works too |
+| `fontPath` | string | Font to embed (.ttf/.otf; .ttc unsupported). Same path rule as `inputPath`. Required for CJK. Env `PDF_WRITER_FONT` works too |
 | `allowBreakingSignatures` | boolean | A signed PDF (detected via /ByteRange) errors by default. true = proceed **knowing the signatures will be invalidated** |
 | `preserveSignatures` | boolean | Edit via **incremental update (appending)** without invalidating signatures. Original bytes are untouched, so /ByteRange holds. Changes beyond the DocMDP permission level are refused (supported tools only) |
 

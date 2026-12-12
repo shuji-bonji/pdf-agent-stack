@@ -6,8 +6,8 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
 新設するのは最小限の構造木（各ページ = 1 つの P 要素）です。見出し・表・リスト・読み順・図の代替テキストは作られません。最初から `tagged: true` で作れるなら、そちらを使ってください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「既存 PDF を PDF/UA-1 の器に載せて」
@@ -23,7 +23,7 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
   "inputPath": "/absolute/path/to/docs/specimens/selfmade-base.pdf",
   "title": "Selfmade base",
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

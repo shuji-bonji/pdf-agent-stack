@@ -2,8 +2,8 @@
 左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`include_bbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -26,7 +26,7 @@
   "rect": { "x1": 56, "y1": 766.306, "x2": 375.194, "y2": 792.37 },
   "contents": "H1",
   "alt": "Heading highlight",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

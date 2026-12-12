@@ -63,12 +63,12 @@ Create a PDF from plain text. Honours line breaks (\n) and treats blank lines as
 | `lang` | string | no |  | Natural language of the document (BCP 47, e.g. "ja" / "en-US"). When omitted with tagged, it is inferred from the text and the guess is reported in warnings. A wrong language declaration makes screen readers misread — state it explicitly when you know it. |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | no |  | PDF version to output. Default "1.7". "2.0" (ISO 32000-2) satisfies not just the version claim but the duties bound to it: a trailer /ID is added (Required per Table 15), and the Info dictionary is trimmed to CreationDate / ModDate with title, author and Producer moved to XMP (§14.3.3). With tagged: true, "2.0" declares PDF/UA-2 instead of PDF/UA-1 (PDF/UA-1 allows only PDF 1.0 to 1.7, ISO 14289-1 §6.1). |
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
-::: warning `tagged: true` cannot be combined with `pdfVersion: "2.0"`
-The only conformance declaration this server can write is PDF/UA-1 (built on PDF 1.7). Putting it on a PDF 2.0 document would make a declaration nobody can measure.
+::: info `tagged: true` with `pdfVersion: "2.0"` declares PDF/UA-2
+Without `pdfVersion` the document is PDF 1.7 and declares PDF/UA-1. With `pdfVersion: "2.0"` it declares PDF/UA-2. `output.declares.pdfua` in the result says which (`1` or `2`). Checked with pdf-writer-mcp 0.35.1.
 :::
 
 ::: tip If it should be tagged, tag it from the start
@@ -90,7 +90,7 @@ Building with `tagged: true` beats applying `ensure_tagged` afterwards. PDF/UA r
   "title": "Tagged sample",
   "tagged": true,
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -137,12 +137,12 @@ Create a PDF from Markdown. Supports headings, paragraphs, bullet/numbered lists
 | `lang` | string | no |  | Natural language of the document (BCP 47, e.g. "ja" / "en-US"). When omitted with tagged, it is inferred from the text and the guess is reported in warnings. A wrong language declaration makes screen readers misread — state it explicitly when you know it. |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | no |  | PDF version to output. Default "1.7". "2.0" (ISO 32000-2) satisfies not just the version claim but the duties bound to it: a trailer /ID is added (Required per Table 15), and the Info dictionary is trimmed to CreationDate / ModDate with title, author and Producer moved to XMP (§14.3.3). With tagged: true, "2.0" declares PDF/UA-2 instead of PDF/UA-1 (PDF/UA-1 allows only PDF 1.0 to 1.7, ISO 14289-1 §6.1). |
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
-::: warning `tagged: true` cannot be combined with `pdfVersion: "2.0"`
-The only conformance declaration this server can write is PDF/UA-1 (built on PDF 1.7). Putting it on a PDF 2.0 document would make a declaration nobody can measure.
+::: info `tagged: true` with `pdfVersion: "2.0"` declares PDF/UA-2
+Without `pdfVersion` the document is PDF 1.7 and declares PDF/UA-1. With `pdfVersion: "2.0"` it declares PDF/UA-2. `output.declares.pdfua` in the result says which (`1` or `2`). Checked with pdf-writer-mcp 0.35.1.
 :::
 
 ::: tip If it should be tagged, tag it from the start
@@ -178,12 +178,12 @@ Create a ruled table PDF from headers and row data. Column widths are computed f
 | `lang` | string | no |  | Natural language of the document (BCP 47, e.g. "ja" / "en-US"). When omitted with tagged, it is inferred from the text and the guess is reported in warnings. A wrong language declaration makes screen readers misread — state it explicitly when you know it. |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | no |  | PDF version to output. Default "1.7". "2.0" (ISO 32000-2) satisfies not just the version claim but the duties bound to it: a trailer /ID is added (Required per Table 15), and the Info dictionary is trimmed to CreationDate / ModDate with title, author and Producer moved to XMP (§14.3.3). With tagged: true, "2.0" declares PDF/UA-2 instead of PDF/UA-1 (PDF/UA-1 allows only PDF 1.0 to 1.7, ISO 14289-1 §6.1). |
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
-::: warning `tagged: true` cannot be combined with `pdfVersion: "2.0"`
-The only conformance declaration this server can write is PDF/UA-1 (built on PDF 1.7). Putting it on a PDF 2.0 document would make a declaration nobody can measure.
+::: info `tagged: true` with `pdfVersion: "2.0"` declares PDF/UA-2
+Without `pdfVersion` the document is PDF 1.7 and declares PDF/UA-1. With `pdfVersion: "2.0"` it declares PDF/UA-2. `output.declares.pdfua` in the result says which (`1` or `2`). Checked with pdf-writer-mcp 0.35.1.
 :::
 
 ::: tip If it should be tagged, tag it from the start
@@ -223,8 +223,8 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 Only the Info dictionary would otherwise diverge from XMP. At least one of `title` / `author` / `subject` / `keywords` / `creator` is required.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -252,8 +252,8 @@ Merge multiple PDFs into one, in the given order. Document metadata is carried o
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -272,7 +272,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
     "/absolute/path/to/docs/specimens/publish-demo.pdf",
     "/absolute/path/to/docs/specimens/selfmade-base.pdf"
   ],
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -340,8 +340,8 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: info `pages` is a string
@@ -359,7 +359,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -400,8 +400,8 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -429,8 +429,8 @@ Reorder pages. order must list every page exactly once, in the new order. Pages 
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -459,8 +459,8 @@ Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with
 This is a replace, not an append.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -502,8 +502,8 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 Origin bottom-left, pt. Pass the rectangles pdf-reader-mcp's `locate_objects` / `extract_structured_text` (`include_bbox`) return as-is. In tagged documents the annotation is enclosed in an Annot structure element (PDF/UA 7.18.1-1); alt text for assistive technology goes in `alt`.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -526,7 +526,7 @@ To keep signatures, pass `preserveSignatures: true` (incremental update; under D
   "rect": { "x1": 56, "y1": 766.306, "x2": 375.194, "y2": 792.37 },
   "contents": "H1",
   "alt": "Heading highlight",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -570,8 +570,8 @@ Stamp a page number on each page. In tagged PDFs the stamp is wrapped as an Arti
 The stamp is wrapped as an Artifact, preserving PDF/UA conformance. Formats containing CJK text need a font.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -607,8 +607,8 @@ Overlay a diagonal watermark across the middle of each page ("社外秘" / "DRAF
 The watermark is wrapped as an Artifact, preserving PDF/UA conformance. CJK strings need a font.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -626,7 +626,7 @@ To keep signatures, pass `preserveSignatures: true` (incremental update). Set `a
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "text": "DRAFT",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -673,8 +673,8 @@ Pass one nonexistent name — the error lists every field name and type. Branch 
 AcroForm only. `flatten: true` on a tagged PDF breaks PDF/UA conformance and additionally requires `allowBreakingTags: true`.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Fill the form" (specimen with no AcroForm)
@@ -688,7 +688,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "fields": { "dummy": "x" },
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -726,8 +726,8 @@ Flatten an existing PDF's interactive form (AcroForm), keeping the filled appear
 Widget annotations disappear and Form structure elements are left dangling. `allowBreakingTags: true` forces it, and the file is no longer PDF/UA-conformant.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -756,8 +756,8 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 This repairs a tagged PDF's form to PDF/UA-1 (Widgets enclosed in Form, `/Tabs S`, `/TU`). It is idempotent. For an untagged file, run `ensure_tagged` first or build with `tagged: true`.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default
@@ -791,8 +791,8 @@ It writes pdfuaid into XMP. Applied to a non-conforming document it produces a P
 The new tree is a scaffold (each page = one P element). Headings, tables, lists, reading order and figure alt text are not created. If you can build with `tagged: true` from the start, do that.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Put an existing PDF onto the PDF/UA-1 vessel"
@@ -808,7 +808,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
   "inputPath": "/absolute/path/to/docs/specimens/selfmade-base.pdf",
   "title": "Selfmade base",
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -881,8 +881,8 @@ It writes pdfaid into XMP. Unembedded fonts, encryption and JavaScript are not r
 Plain `"pdfa-4"` requires every attachment to be PDF/A itself (`6.9-3`). Bundling CSV or JSON means `"pdfa-4f"`. The PDF/A-4 flavours set the header to PDF 2.0 and delete the Info dictionary. Combining with `preserveSignatures` is refused unless the input is already PDF 2.0.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Put it onto the PDF/A-3b vessel"
@@ -896,7 +896,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfa-3b",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -951,8 +951,8 @@ Pass `Source` / `Data` / `Alternative` / `Supplement`. Omitting it warns and the
 Plain `"pdfa-4"` requires every attachment to be PDF/A itself. Bundling CSV or JSON means `ensure_pdfa` flavour `"pdfa-4f"`. Apply `ensure_pdfa` **after** the attachment.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Embed a CSV as Data"
@@ -971,7 +971,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
   "name": "invoice-data.csv",
   "description": "Machine-readable invoice data",
   "relationship": "Data",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -1013,8 +1013,8 @@ Rotate pages clockwise (90/180/270 degrees). All pages when pages is omitted.
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: warning A signed PDF errors by default

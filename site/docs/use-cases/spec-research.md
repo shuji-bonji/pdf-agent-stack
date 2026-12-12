@@ -100,6 +100,9 @@ timestamp application).
 
 - **No hits = "this corpus cannot answer", never "no such requirement exists."**
   ISO 19005 (PDF/A) and ETSI PAdES are outside the corpus (read coverage.gaps in `list_specs`)
+- **Searching for the name of a standard outside the corpus does not always return nothing.** Sections of
+  documents in the corpus that mention the name are hits. `search_spec` with `ISO 19005` returns six results
+  (pdf-spec-mcp 0.14.0), all of them sections of ISO 32000-2 — none is a clause of ISO 19005
 - shall / should / may in `get_requirements` is the strength of the requirement itself —
   implementation decisions start from not dropping a shall
 - Reading a clause tells you what the specification demands. Whether the file in front of you

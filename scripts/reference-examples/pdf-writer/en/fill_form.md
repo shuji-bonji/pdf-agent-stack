@@ -6,8 +6,8 @@ Pass one nonexistent name — the error lists every field name and type. Branch 
 AcroForm only. `flatten: true` on a tagged PDF breaks PDF/UA conformance and additionally requires `allowBreakingTags: true`.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Fill the form" (specimen with no AcroForm)
@@ -21,7 +21,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "fields": { "dummy": "x" },
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

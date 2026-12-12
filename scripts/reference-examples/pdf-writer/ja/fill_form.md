@@ -6,8 +6,8 @@
 AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 準拠でなくなり、さらに `allowBreakingTags: true` が必要です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「フォームに値を流し込む」（AcroForm が無い標本）
@@ -21,7 +21,7 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "fields": { "dummy": "x" },
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

@@ -71,18 +71,20 @@ sequenceDiagram
 | — | `detect_pades_level` | **not performed**: no signature, so not called. "Ten years" was not stretched into LTV |
 
 ::: details Calls — attach_file / ensure_pdfa / validate_conformance
+Paths are relative to the folders set when the servers are started (pdf-writer 0.35.0 and pdf-verify 0.36.0 or later). `invoice-detail.csv` is in an input folder (`PDF_INPUT_DIRS`); the intermediate and final PDFs are in the output folder (`PDF_OUTPUT_DIR`). That these three calls work with relative paths was checked with pdf-writer 0.35.1 and pdf-verify 0.36.2 (the figures in the table above were measured with earlier versions).
+
 ```jsonc
-{ "inputPath": "/absolute/path/to/denshi-step1.pdf", "attachmentPath": "/absolute/path/to/invoice-detail.csv",
-  "relationship": "Data", "outputPath": "/absolute/path/to/denshi-attached.pdf" }
+{ "inputPath": "denshi-step1.pdf", "attachmentPath": "invoice-detail.csv",
+  "relationship": "Data", "outputFile": "denshi-attached.pdf" }
 ```
 
 ```jsonc
-{ "inputPath": "/absolute/path/to/denshi-attached.pdf", "flavour": "pdfa-3b",
-  "outputPath": "/absolute/path/to/denshi-invoice.pdf" }
+{ "inputPath": "denshi-attached.pdf", "flavour": "pdfa-3b",
+  "outputFile": "denshi-invoice.pdf" }
 ```
 
 ```jsonc
-{ "file_path": "/absolute/path/to/denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
+{ "file_path": "denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
 ```
 
 ```jsonc

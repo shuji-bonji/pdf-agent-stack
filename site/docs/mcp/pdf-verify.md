@@ -97,7 +97,7 @@ Every tool accepts these.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `file_path` **required** | string | Absolute path to a local PDF |
+| `file_path` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.36.0; see [Getting Started](/guide/getting-started) for the setting) |
 | `response_format` | `markdown` / `json` | Output format. Default markdown |
 | `password` | string | Password for an encrypted PDF. Permissions encryption (empty user password) is tried automatically (where supported) |
 

@@ -1,14 +1,17 @@
 ---
-description: 各 MCP サーバーの環境変数一覧 — PDF_SPEC_DIR / PDF_SPEC_CACHE / PDF_READER_CONCURRENCY / PDF_VERIFY_VERAPDF / PDF_VERIFY_TRUST_ANCHORS / PDF_WRITER_FONT
+description: 各 MCP サーバーの環境変数一覧 — PDF_SPEC_DIR / PDF_INPUT_DIRS / PDF_OUTPUT_DIR / PDF_SPEC_CACHE / PDF_READER_CONCURRENCY / PDF_VERIFY_VERAPDF / PDF_VERIFY_TRUST_ANCHORS / PDF_WRITER_FONT
 ---
 
 # 環境変数一覧
 
-必須は `PDF_SPEC_DIR` の 1 つだけで、ほかのサーバーは環境変数なしで起動します。
+pdf-spec には `PDF_SPEC_DIR` が必須です。pdf-reader（0.35.0 以降）・pdf-verify（0.36.0 以降）・pdf-writer（0.35.0 以降）は、読み書きするフォルダーの設定が必須です。環境変数（`PDF_INPUT_DIRS`・`PDF_OUTPUT_DIR`）か、3 サーバーが共通で読む設定ファイルのどちらかで渡します。サーバーは設定が無くても起動しますが、ファイルのパスを取る呼び出しはすべて `INVALID_ARGUMENT`（`detail.reason: "LOCATIONS_NOT_SET"`）で断られます。
 
 | 変数 | サーバー | 必須 | 用途 |
 |---|---|---|---|
 | `PDF_SPEC_DIR` | pdf-spec | **必須** | 仕様 PDF コーパスのディレクトリ |
+| `PDF_INPUT_DIRS` | pdf-reader・pdf-verify・pdf-writer | **必須**（設定ファイルでも可） | 読むフォルダー。絶対パスで、`:`（Windows は `;`）で区切って複数書けます。設定ファイルでは `inputDirs` |
+| `PDF_OUTPUT_DIR` | pdf-reader・pdf-verify・pdf-writer | **必須**（設定ファイルでも可） | pdf-writer が書くフォルダー。絶対パスで 1 つ。pdf-reader と pdf-verify は、このフォルダーも読めます。設定ファイルでは `outputDir` |
+| `PDF_AGENT_STACK_CONFIG` | pdf-reader・pdf-verify・pdf-writer | 任意 | 設定ファイルの場所。既定は `~/.config/pdf-agent-stack/config.json` |
 | `PDF_SPEC_CACHE_DIR` | pdf-spec | 任意 | ディスク上の索引キャッシュの置き場所（v0.5.0+）。既定は `${XDG_CACHE_HOME:-~/.cache}/pdf-spec-mcp`、コーパス全体で約 18 MB |
 | `PDF_SPEC_CACHE` | pdf-spec | 任意 | `off`（`0` / `false` も可）でキャッシュの読み書きを止める |
 | `PDF_READER_CONCURRENCY` | pdf-reader | 任意 | `read_url` のリモート取得の同時実行数の上限。既定 `4` |
@@ -18,6 +21,19 @@ description: 各 MCP サーバーの環境変数一覧 — PDF_SPEC_DIR / PDF_SP
 | `PDF_WRITER_FONT` | pdf-writer | CJK 出力に実質必須 | 既定フォント（単一フェイス .ttf/.otf） |
 
 開発用に `TEST_FONT_PATH` があります（pdf-writer のフォント依存テストを有効にします）。
+
+## 設定ファイル
+
+`~/.config/pdf-agent-stack/config.json` は、pdf-reader・pdf-verify・pdf-writer が共通で読みます。プラグインで入れた場合は、この設定ファイルを使います。環境変数と設定ファイルの両方に値があるときは、環境変数の値が使われます（各サーバーの README）。
+
+```json
+{
+  "inputDirs": ["/absolute/path/to/pdf-in"],
+  "outputDir": "/absolute/path/to/pdf-out"
+}
+```
+
+ファイルは、フォルダーの中の絶対パスか、フォルダーからの相対パス（`contracts/draft.pdf`）で渡します。フォルダーの外のパスは `INVALID_ARGUMENT`（`detail.reason: "OUTSIDE_LOCATIONS"`）で断られます。pdf-writer の `outputFile` は、書くフォルダーからの相対パスだけを受け取ります。
 
 ::: tip どこに書くか
 各変数は、その変数を使うサーバー自身の MCP 設定の `env` ブロックに書きます。サーバーごとの設定例は [導入手順](/ja/guide/getting-started) にあります。

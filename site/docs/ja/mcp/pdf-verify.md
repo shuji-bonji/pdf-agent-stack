@@ -106,7 +106,7 @@ graph LR
 
 | 引数                 | 型                  | 説明                                                                                    |
 | -------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| `file_path` **必須** | string              | ローカル PDF の絶対パス                                                                 |
+| `file_path` **必須** | string              | PDF のパス。読むフォルダー（`PDF_INPUT_DIRS`）か書くフォルダー（`PDF_OUTPUT_DIR`）の中の絶対パス、またはそこからの相対パス（`contracts/signed.pdf`）。フォルダーの設定が無いと `LOCATIONS_NOT_SET`、フォルダーの外のパスだと `OUTSIDE_LOCATIONS` で断られます（どちらも `INVALID_ARGUMENT` の `detail.reason`。0.36.0 以降。設定は [導入手順](/ja/guide/getting-started)） |
 | `response_format`    | `markdown` / `json` | 出力形式。既定 markdown                                                                 |
 | `password`           | string              | 暗号化 PDF のパスワード。権限暗号化（空ユーザパスワード）は自動で試行（対応ツールのみ） |
 

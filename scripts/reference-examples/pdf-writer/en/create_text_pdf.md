@@ -1,9 +1,9 @@
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
-::: warning `tagged: true` cannot be combined with `pdfVersion: "2.0"`
-The only conformance declaration this server can write is PDF/UA-1 (built on PDF 1.7). Putting it on a PDF 2.0 document would make a declaration nobody can measure.
+::: info `tagged: true` with `pdfVersion: "2.0"` declares PDF/UA-2
+Without `pdfVersion` the document is PDF 1.7 and declares PDF/UA-1. With `pdfVersion: "2.0"` it declares PDF/UA-2. `output.declares.pdfua` in the result says which (`1` or `2`). Checked with pdf-writer-mcp 0.35.1.
 :::
 
 ::: tip If it should be tagged, tag it from the start
@@ -25,7 +25,7 @@ Building with `tagged: true` beats applying `ensure_tagged` afterwards. PDF/UA r
   "title": "Tagged sample",
   "tagged": true,
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

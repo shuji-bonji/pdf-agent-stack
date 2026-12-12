@@ -48,10 +48,10 @@ description: "pdf-writer-mcp v0.35.1 の全 20 ツールの引数・型・既定
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
 | `text` | string | **必須** |  | 本文テキスト。\n で改行、空行で段落区切り。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `fontSize` | number (4–96) | 任意 |  | 本文フォントサイズ(pt)。既定 11。範囲 4〜96。 |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | 任意 |  | ページサイズ。既定 A4。 |
 | `margin` | number (0–300) | 任意 |  | 上下左右マージン(pt)。既定 56(≒20mm)。範囲 0〜300。 |
@@ -63,12 +63,12 @@ description: "pdf-writer-mcp v0.35.1 の全 20 ツールの引数・型・既定
 | `lang` | string | 任意 |  | 文書の自然言語(BCP 47。例 "ja" / "en-US")。tagged 時に省略すると本文から推定し、推定結果を warnings で報告する。誤った言語宣言はスクリーンリーダの誤読を招くため、確実な場合は明示すること。 |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | 任意 |  | 出力する PDF の版。既定 "1.7"。"2.0"(ISO 32000-2)にすると版の宣言だけでなく、版に紐づく義務も満たす: trailer /ID を付与し(Table 15 で Required)、Info 辞書を CreationDate / ModDate に絞って題名・作成者・Producer は XMP へ移す(§14.3.3)。tagged: true と組み合わせると、PDF/UA-1 ではなく PDF/UA-2 を宣言する（PDF/UA-1 が認めるのは PDF 1.0〜1.7 だけである。ISO 14289-1 §6.1）。 |
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
-::: warning `tagged: true` と `pdfVersion: "2.0"` は併用できません
-このサーバーが書ける適合宣言は PDF/UA-1（PDF 1.7 基盤）だけです。PDF 2.0 の文書に載せると、誰にも測れない宣言になります。
+::: info `tagged: true` と `pdfVersion: "2.0"` を併せると PDF/UA-2 を宣言します
+`pdfVersion` を渡さなければ、文書は PDF 1.7 で、PDF/UA-1 を宣言します。`pdfVersion: "2.0"` を渡すと PDF/UA-2 を宣言します。どちらを宣言したかは、結果の `output.declares.pdfua`（`1` か `2`）で分かります。pdf-writer-mcp 0.35.1 で確かめました。
 :::
 
 ::: tip タグ付きにするなら最初から
@@ -90,7 +90,7 @@ description: "pdf-writer-mcp v0.35.1 の全 20 ツールの引数・型・既定
   "title": "Tagged sample",
   "tagged": true,
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -122,10 +122,10 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
 | `markdown` | string | **必須** |  | Markdown 文字列。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `fontSize` | number (4–96) | 任意 |  | 本文フォントサイズ(pt)。既定 11。範囲 4〜96。 |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | 任意 |  | ページサイズ。既定 A4。 |
 | `margin` | number (0–300) | 任意 |  | 上下左右マージン(pt)。既定 56(≒20mm)。範囲 0〜300。 |
@@ -137,12 +137,12 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 | `lang` | string | 任意 |  | 文書の自然言語(BCP 47。例 "ja" / "en-US")。tagged 時に省略すると本文から推定し、推定結果を warnings で報告する。誤った言語宣言はスクリーンリーダの誤読を招くため、確実な場合は明示すること。 |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | 任意 |  | 出力する PDF の版。既定 "1.7"。"2.0"(ISO 32000-2)にすると版の宣言だけでなく、版に紐づく義務も満たす: trailer /ID を付与し(Table 15 で Required)、Info 辞書を CreationDate / ModDate に絞って題名・作成者・Producer は XMP へ移す(§14.3.3)。tagged: true と組み合わせると、PDF/UA-1 ではなく PDF/UA-2 を宣言する（PDF/UA-1 が認めるのは PDF 1.0〜1.7 だけである。ISO 14289-1 §6.1）。 |
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
-::: warning `tagged: true` と `pdfVersion: "2.0"` は併用できません
-このサーバーが書ける適合宣言は PDF/UA-1（PDF 1.7 基盤）だけです。PDF 2.0 の文書に載せると、誰にも測れない宣言になります。
+::: info `tagged: true` と `pdfVersion: "2.0"` を併せると PDF/UA-2 を宣言します
+`pdfVersion` を渡さなければ、文書は PDF 1.7 で、PDF/UA-1 を宣言します。`pdfVersion: "2.0"` を渡すと PDF/UA-2 を宣言します。どちらを宣言したかは、結果の `output.declares.pdfua`（`1` か `2`）で分かります。pdf-writer-mcp 0.35.1 で確かめました。
 :::
 
 ::: tip タグ付きにするなら最初から
@@ -163,10 +163,10 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 |---|---|---|---|---|
 | `headers` | string[] | **必須** |  | ヘッダ行(列見出し)の配列。 |
 | `rows` | string[][] | **必須** |  | データ行の配列。各行は文字列の配列で、headers と同じ列数を推奨。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `fontSize` | number (4–96) | 任意 |  | 本文フォントサイズ(pt)。既定 11。範囲 4〜96。 |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | 任意 |  | ページサイズ。既定 A4。 |
 | `margin` | number (0–300) | 任意 |  | 上下左右マージン(pt)。既定 56(≒20mm)。範囲 0〜300。 |
@@ -178,12 +178,12 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 | `lang` | string | 任意 |  | 文書の自然言語(BCP 47。例 "ja" / "en-US")。tagged 時に省略すると本文から推定し、推定結果を warnings で報告する。誤った言語宣言はスクリーンリーダの誤読を招くため、確実な場合は明示すること。 |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | 任意 |  | 出力する PDF の版。既定 "1.7"。"2.0"(ISO 32000-2)にすると版の宣言だけでなく、版に紐づく義務も満たす: trailer /ID を付与し(Table 15 で Required)、Info 辞書を CreationDate / ModDate に絞って題名・作成者・Producer は XMP へ移す(§14.3.3)。tagged: true と組み合わせると、PDF/UA-1 ではなく PDF/UA-2 を宣言する（PDF/UA-1 が認めるのは PDF 1.0〜1.7 だけである。ISO 14289-1 §6.1）。 |
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
-::: warning `tagged: true` と `pdfVersion: "2.0"` は併用できません
-このサーバーが書ける適合宣言は PDF/UA-1（PDF 1.7 基盤）だけです。PDF 2.0 の文書に載せると、誰にも測れない宣言になります。
+::: info `tagged: true` と `pdfVersion: "2.0"` を併せると PDF/UA-2 を宣言します
+`pdfVersion` を渡さなければ、文書は PDF 1.7 で、PDF/UA-1 を宣言します。`pdfVersion: "2.0"` を渡すと PDF/UA-2 を宣言します。どちらを宣言したかは、結果の `output.declares.pdfua`（`1` か `2`）で分かります。pdf-writer-mcp 0.35.1 で確かめました。
 :::
 
 ::: tip タグ付きにするなら最初から
@@ -205,7 +205,7 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `title` | string | 任意 |  | タイトル。 |
 | `author` | string | 任意 |  | 作成者。 |
 | `subject` | string | 任意 |  | サブタイトル・件名。 |
@@ -214,8 +214,8 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 | `tdmReservation` | `0` \| `1` | 任意 |  | W3C TDM Reservation Protocol（TDMRep）の権利表示。XMP に tdm:reservation として書く。1 = テキスト・データマイニングの権利を留保する、0 = 留保しない。指定しなければ書かない。PDF/A 文書では tdmrep スキーマを pdfaExtension:schemas にも記述する（定義済みでない名前空間に対して ISO 19005 が要求する）。 |
 | `tdmPolicy` | string | 任意 |  | TDM ポリシーの URL（tdm:policy）。tdmReservation が必要。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -223,8 +223,8 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 Info 辞書だけを変えて XMP と食い違わないようにします。`title` / `author` / `subject` / `keywords` / `creator` の少なくとも 1 つが必須です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -243,10 +243,10 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPaths` | string (minLength 1)[] | **必須** |  | Paths of the PDFs to merge (in merge order, 2 or more), each relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPaths` | string (minLength 1)[] | **必須** |  | 結合する PDF のパスの配列（結合順・2 件以上）。それぞれ、サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | 任意 |  | 結合したファイルの版。省略すると入力の版のまま（PDF 1.x どうしでは先頭の入力の版）。PDF 2.0 と PDF 1.x が混ざっているときは必須: "2.0" で結合したファイルを PDF 2.0 に変換する（trailer /ID を付け、Info のメタデータを XMP へ移す）。入力に PDF 2.0 が 1 つでもあれば "1.7" は断る — 版を下げることはしない。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -254,8 +254,8 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -274,7 +274,7 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
     "/absolute/path/to/docs/specimens/publish-demo.pdf",
     "/absolute/path/to/docs/specimens/selfmade-base.pdf"
   ],
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -308,11 +308,11 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `ranges` | string (minLength 1)[] | **必須** |  | ページ範囲指定の配列。各要素は "1-3" / "5" / "7-" / "-2" 形式(1 始まり)。例: ["1-3", "4-"]。 |
-| `outputFolder` | string (minLength 1) | **必須** |  | Folder for the parts, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "parts" or "." for the output folder itself. Missing subfolders are created. Replaces outputDir (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
-| `prefix` | string (minLength 1) | 任意 |  | Output filename prefix (no folder separators). Default "<input name>-part". |
+| `outputFolder` | string (minLength 1) | **必須** |  | 分割した PDF を置くフォルダー。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "parts"。書くフォルダーそのものなら "."）。無いサブフォルダーは作られる。outputDir（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
+| `prefix` | string (minLength 1) | 任意 |  | 出力ファイル名の接頭辞（フォルダーの区切り文字は使えない）。既定は "<入力ファイル名>-part"。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
 ::: warning 文書レベル情報は引き継がれない
@@ -335,10 +335,10 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `pages` | string (minLength 1) | **必須** |  | ページ指定。"1,3-5,8-" 形式(1 始まり)。指定順が出力順になる。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -346,8 +346,8 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: info `pages` は文字列
@@ -365,7 +365,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -397,10 +397,10 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `pages` | string (minLength 1) | **必須** |  | 削除するページ指定。"1,3-5,8-" 形式(1 始まり)。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -408,8 +408,8 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -428,10 +428,10 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `order` | integer (-9007199254740991–9007199254740991)[] | **必須** |  | 新しいページ順(1 始まり)。例: 5 ページの逆順は [5,4,3,2,1]。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -439,8 +439,8 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -457,11 +457,11 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `bookmarks` | any[] | **必須** |  | しおりの配列。各要素は { title, page, open?, children? }。page は 1 始まり。children で階層化でき、最大 8 階層・合計 2000 件まで。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -469,8 +469,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 追加ではなく置き換えです。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -489,7 +489,7 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `page` | integer (1–9007199254740991) | **必須** |  | 対象ページ(1 始まり)。 |
 | `type` | `"text"` \| `"highlight"` \| `"square"` | **必須** |  | text=付箋アイコン / highlight=ハイライト / square=矩形。 |
 | `rect` | object | **必須** |  | 注釈の矩形。PDF 座標系(左下原点・pt)。x1<x2 かつ y1<y2 であること。 |
@@ -505,8 +505,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 | `icon` | `"Note"` \| `"Comment"` \| `"Key"` \| `"Help"` \| `"NewParagraph"` \| `"Paragraph"` \| `"Insert"` | 任意 |  | text のアイコン。既定 Note。 |
 | `open` | boolean | 任意 |  | text を開いた状態にするか。既定 false。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で注釈を追加する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。タグ付き PDF では Annot 構造要素への内包も増分に含めて PDF/UA 準拠を維持する。認証署名（DocMDP）では P=3 のときのみ許可。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -514,8 +514,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`include_bbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -538,7 +538,7 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
   "rect": { "x1": 56, "y1": 766.306, "x2": 375.194, "y2": 792.37 },
   "contents": "H1",
   "alt": "Heading highlight",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -563,18 +563,18 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `format` | string (minLength 1) | 任意 |  | 書式。{n}=現在ページ、{total}=総ページ数。既定 "{n}"。例: "- {n} -" / "{n} / {total}" / "{n} ページ"。{n} を必ず含めること。 |
 | `position` | `"bottom-left"` \| `"bottom-center"` \| `"bottom-right"` \| `"top-left"` \| `"top-center"` \| `"top-right"` | 任意 |  | 配置。既定 bottom-center。ページの回転(/Rotate)を考慮した見た目の位置。 |
 | `margin` | number (0–300) | 任意 |  | 端からの余白(pt)。既定 24。範囲 0〜300。 |
 | `fontSize` | number (4–96) | 任意 |  | フォントサイズ(pt)。既定 9。範囲 4〜96。 |
 | `color` | string (minLength 1) | 任意 |  | #rrggbb。既定 #666666。 |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `pages` | string (minLength 1) | 任意 |  | 番号を刻むページ指定。"1,3-5,8-" 形式(1 始まり)。省略時は全ページ。表紙を除くなら "2-" のように指定する。 |
 | `startAt` | integer (-9007199254740991–9007199254740991) | 任意 |  | 最初に刻む番号。既定 1。表紙を除いて 1 から始めたい場合などに使う。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -582,8 +582,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 ページ番号は Artifact として囲むため、PDF/UA 準拠が保たれます。日本語を含む `format` にはフォントが必須です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -600,18 +600,18 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `text` | string (minLength 1) | **必須** |  | 透かし文字。例: "社外秘" / "DRAFT" / "COPY"。 |
 | `fontSize` | number (4–96) | 任意 |  | フォントサイズ(pt)。既定 60。範囲 4〜96。 |
 | `color` | string (minLength 1) | 任意 |  | #rrggbb。既定 #808080(灰)。 |
 | `opacity` | number (0–1) | 任意 |  | 不透明度 0(透明)〜1(不透明)。既定 0.15。本文を読める程度に薄くする。 |
 | `angle` | number | 任意 |  | 反時計回りの角度(度)。既定 45。0 で水平。 |
 | `behind` | boolean | 任意 |  | 本文の背面に敷くか。既定 true。false にすると本文の上に重なる(改ざん防止の主張を強めたい場合)。 |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `pages` | string (minLength 1) | 任意 |  | 対象ページ指定。"1,3-5,8-" 形式(1 始まり)。省略時は全ページ。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -619,8 +619,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 透かしは Artifact として囲むため、PDF/UA 準拠が保たれます。日本語の文字列にはフォントが必須です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -638,7 +638,7 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "text": "DRAFT",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -671,13 +671,13 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `fields` | object | **必須** |  | フィールド名 → 値のオブジェクト。値の型はフィールド種別に対応する: text=文字列か数値 / checkbox=真偽値 / dropdown・optionlist=文字列か文字列配列 / radio=文字列。例: {"user.name": "山田 太郎", "agree": true, "plan": "A"} |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `flatten` | boolean | 任意 |  | 記入後にフラット化して非対話にするか。既定 false。true にすると値は編集できなくなる。 |
 | `allowBreakingTags` | boolean | 任意 |  | タグ付き PDF でもフラット化を許すか。既定 false。true にすると PDF/UA-1 準拠が壊れる。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -689,8 +689,8 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 準拠でなくなり、さらに `allowBreakingTags: true` が必要です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「フォームに値を流し込む」（AcroForm が無い標本）
@@ -704,7 +704,7 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "fields": { "dummy": "x" },
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -732,11 +732,11 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
-| `fontPath` | string (minLength 1) | 任意 |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
+| `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `allowBreakingTags` | boolean | 任意 |  | タグ付き PDF でもフラット化を許すか。既定 false。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -744,8 +744,8 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 Widget 注釈が消えて Form 構造要素が宙に浮くためです。`allowBreakingTags: true` で強行できますが、PDF/UA 準拠でなくなります。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -770,11 +770,11 @@ labels でスクリーンリーダー向けの人間可読な名前を渡すこ�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `labels` | object | 任意 |  | フィールド名 → 人間可読な代替名(/TU)。スクリーンリーダが読み上げる名前で、例: {"user.name": "氏名", "agree": "利用規約に同意する"}。省略したフィールドはフィールド名を /TU に代用し、warnings で報告する。存在しないフィールド名を指定するとエラーに全フィールド名が列挙される。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -782,8 +782,8 @@ labels でスクリーンリーダー向けの人間可読な名前を渡すこ�
 タグ付き PDF のフォームを PDF/UA-1 へ修復します（Widget を Form へ内包、`/Tabs S`、`/TU`）。何度実行しても結果は同じです。タグ無しなら先に `ensure_tagged` か、作成時の `tagged: true` です。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー
@@ -811,12 +811,12 @@ labels でスクリーンリーダー向けの人間可読な名前を渡すこ�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `title` | string (minLength 1) | 任意 |  | 文書タイトル(PDF/UA-1 7.1 / PDF/UA-2 8.11.1 で必須)。省略時は既存 Info の Title、無ければ XMP の dc:title を使う。 |
 | `lang` | string | 任意 |  | 文書の自然言語(BCP 47。例 "ja")。PDF/UA-1 7.2 / PDF/UA-2 8.4.4 で必須。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -828,8 +828,8 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
 新設するのは最小限の構造木（各ページ = 1 つの P 要素）です。見出し・表・リスト・読み順・図の代替テキストは作られません。最初から `tagged: true` で作れるなら、そちらを使ってください。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「既存 PDF を PDF/UA-1 の器に載せて」
@@ -845,7 +845,7 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
   "inputPath": "/absolute/path/to/docs/specimens/selfmade-base.pdf",
   "title": "Selfmade base",
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -910,11 +910,11 @@ PDF 2.0 の入力への "pdfa-3b" は断る（PDF/A-3 は %PDF-1.n のヘッダ�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `flavour` | `"pdfa-3b"` \| `"pdfa-4"` \| `"pdfa-4f"` | 任意 |  | 名乗らせる PDF/A。既定 `"pdfa-3b"`。上の flavour 表を参照。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -926,8 +926,8 @@ XMP に pdfaid を書きます。フォント未埋め込み・暗号化・JavaS
 素の `"pdfa-4"` は添付ファイル自身が PDF/A であることを要求します（`6.9-3`）。CSV や JSON を同梱するなら `"pdfa-4f"` です。PDF/A-4 系はヘッダを PDF 2.0 にし Info 辞書を削除します。`preserveSignatures` との併用は、入力が既に PDF 2.0 でない限り拒否されます。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「PDF/A-3b の器に載せて」
@@ -941,7 +941,7 @@ XMP に pdfaid を書きます。フォント未埋め込み・暗号化・JavaS
 {
   "inputPath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfa-3b",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -976,15 +976,15 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
-| `attachmentPath` | string (minLength 1) | **必須** |  | Path of the file to embed: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
+| `attachmentPath` | string (minLength 1) | **必須** |  | 埋め込むファイルのパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `name` | string (minLength 1) | 任意 |  | PDF 内での表示名。省略時は元のファイル名。既存の添付と同名にはできない。 |
 | `description` | string (minLength 1) | 任意 |  | 添付の説明(/Desc・日本語可)。 |
 | `mimeType` | string (minLength 1) | 任意 |  | MIME 型。省略時は拡張子から推定(例 .csv → text/csv)。 |
 | `relationship` | `"Source"` \| `"Data"` \| `"Alternative"` \| `"Supplement"` \| `"Unspecified"` | 任意 |  | 本文との関係(PDF/A-3 §6.8)。Data=本文と同じ内容の機械可読データ(請求書の XML/CSV 等) / Source=本文の元データ / Alternative=代替表現 / Supplement=補足資料 / Unspecified=不明(既定)。PDF/A-3 では意味のある値が必須のため、省略すると警告する。 |
 | `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
@@ -996,8 +996,8 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
 素の `"pdfa-4"` は添付ファイル自身が PDF/A であることを要求します。CSV や JSON を同梱するなら `ensure_pdfa` の flavour は `"pdfa-4f"` です。`ensure_pdfa` は添付の**後**に掛けます。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「CSV を Data として埋め込んで」
@@ -1016,7 +1016,7 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
   "name": "invoice-data.csv",
   "description": "Machine-readable invoice data",
   "relationship": "Data",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 
@@ -1050,16 +1050,16 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **必須** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `rotation` | `90` \| `180` \| `270` | **必須** |  | 時計回りの回転角(度)。90 / 180 / 270。 |
 | `pages` | string (minLength 1) | 任意 |  | 対象ページ指定。"1,3-5" 形式(1 始まり)。省略時は全ページ。 |
-| `outputFile` | string (minLength 1) | 任意 |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
-| `overwrite` | boolean | 任意 |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
+| `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: warning 署名済み PDF は既定でエラー

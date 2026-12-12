@@ -21,13 +21,13 @@ description: "pdf-reader-mcp v0.36.0 の全 19 ツールの引数・型・既定
 | [`read_text`](#read-text) | Y 座標に基づく読み順を保って PDF 文書からテキストを抽出する。 |
 | [`search_text`](#search-text) | PDF 文書内のテキストを検索する。 |
 | [`read_images`](#read-images) | PDF 文書から埋め込み画像を PNG または JPEG ファイルとして抽出する。 |
-| [`read_url`](#read-url) | Fetch a PDF from a URL and extract its text content. |
+| [`read_url`](#read-url) | URL から PDF を取得してテキストを抽出する。 |
 | [`render_page`](#render-page) | PDF のページを PNG または JPEG 画像にラスタライズし、MCP の image コンテンツブロックで返す。 |
 | [`summarize`](#summarize) | PDF 文書の概観レポートを手早く生成する。 |
 | [`inspect_structure`](#inspect-structure) | カタログのエントリ・ページツリー・オブジェクト統計など、PDF の内部オブジェクト構造を調べる。 |
 | [`inspect_catalog`](#inspect-catalog) | catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの構成要素を一覧する —— ページ内容ではなく、ページ単位で読むリーダーが落としてしまう部分: しおり、レイヤー、添付ファイル、XMP パケット、文書を開いたときに実行されるアクション。 |
 | [`inspect_tags`](#inspect-tags) | アクセシビリティ評価のために、タグ付き PDF の構造ツリーを分析する。 |
-| [`inspect_struct_parents`](#inspect-struct-parents) | Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. |
+| [`inspect_struct_parents`](#inspect-struct-parents) | タグ付き PDF で、ページの内容を構造要素へ結び付けているものを数える。 |
 | [`inspect_fonts`](#inspect-fonts) | PDF 文書で使われている全フォントをプロパティ付きで一覧する。 |
 | [`inspect_annotations`](#inspect-annotations) | PDF 文書内の全注釈を抽出して種類別に分類する。 |
 | [`inspect_signatures`](#inspect-signatures) | PDF 文書のデジタル署名フィールドを調べる。 |
@@ -48,7 +48,7 @@ PDF ヘッダのみを読む軽量な操作で、本文全体は読まない。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む形、"json" は構造化データ |
 
 ### 戻り値
@@ -94,7 +94,7 @@ json — { pageCount, scope }。scope.declaredCount はページツリーの根�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -161,7 +161,7 @@ U+3000 全角空白を視覚的な字下げに使う日本語の帳票・様式 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 | `split_columns` | integer (1–3) | 任意 |  | テキスト並べ替えに使う段数。1（既定）= 従来の Y ソート。2 または 3 = X 座標で左から右へ振り分け。Y ソートでは段が交錯するタグなしの新旧対照表 / 2 段組 PDF に使う。適切な `<Table>` マークアップを持つタグ付き PDF は extract_tables を使うこと。 |
@@ -233,7 +233,7 @@ PDF 文書内のテキストを検索する。一致位置を前後の文脈付�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `query` | string (minLength 1) | **必須** |  | 検索するテキスト（大文字小文字を区別しない） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `context_chars` | integer (0–500) | 任意 | `80` | 各一致の前後に表示する文字数 |
@@ -307,7 +307,7 @@ PDF 文書から埋め込み画像を PNG または JPEG ファイルとして�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `format` | `"png"` \| `"jpeg"` | 任意 |  | 返す画像のエンコード形式。png（既定）は可逆。jpeg は小さく、アルファは白に合成して落とす。 |
 | `quality` | integer (1–100) | 任意 |  | JPEG 品質 1-100（既定 80）。format が png のときは無視される。 |
@@ -326,15 +326,15 @@ PDF 文書から埋め込み画像を PNG または JPEG ファイルとして�
 
 **Read PDF from URL**
 
-Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.
+URL から PDF を取得してテキストを抽出する。このツールが返すのは**テキストだけ**である — 下記の射程の注記を参照。
 
-Downloads the PDF from the specified URL, then extracts text with Y-coordinate-based reading order. Supports HTTP and HTTPS. Maximum download size: 50 MiB unless the server is started with PDF_READER_MAX_DOWNLOAD_SIZE_MB (the limit of local files, PDF_READER_MAX_FILE_SIZE_MB, does not apply here). Timeout: 30 seconds.
+指定 URL から PDF をダウンロードし、Y 座標に基づく読み順でテキストを抽出する。HTTP / HTTPS に対応。ダウンロードできる大きさは最大 50 MiB で、サーバーを PDF_READER_MAX_DOWNLOAD_SIZE_MB を付けて起動すると変えられる（ローカルのファイルの上限 PDF_READER_MAX_FILE_SIZE_MB は、ここには効かない）。タイムアウトは 30 秒。
 
-**Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.
+**取得先:** 公開されているアドレスだけを取得する。URL のホストが、ループバック・プライベート・リンクローカルなどの公開されていないアドレスである場合、または名前解決の結果がそうである場合は、接続する前に断る（INVALID_ARGUMENT、detail.reason は DESTINATION_NOT_PUBLIC）。リダイレクト先も、毎回同じように確かめる。サーバーを起動する人は、PDF_READER_PRIVATE_HOSTS で特定のホストを許可できる。断られたホストに届かせるために、URL の別の書き方を試さないこと。
 
-**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `file_path`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: "what does the document at this URL say?"
+**射程 (#25):** 取得したバイト列は抽出後に破棄される — このツールは意図的に保存しない。本サーバの他のツールはすべて `file_path` を取るため、URL 上の PDF に search_text・inspect_structure・extract_tables・render_page などを使うには、**先に**ファイルをローカルディスクへダウンロードし（呼び出し側環境が持つ取得手段で）、そのパスを渡すこと。これにより本サーバの全ツールはファイルシステムに対して read-only のままでいられる — ファイルを書くのは reader の仕事ではない。read_url は 1 回きりの問い「この URL の文書には何が書いてあるか」のためにある。
 
-Like `read_text`, accepts `split_columns: 2 | 3` for **untagged** multi-column PDFs and `compact_whitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.
+`read_text` と同様に、**タグなし**の多段組 PDF 向けの `split_columns: 2 | 3` と、U+3000 / ASCII の連続空白を畳む `compact_whitespace: true` を受け付ける。タグ付き PDF は代わりに `extract_tables` を使うこと。
 
 ### 引数
 
@@ -371,7 +371,7 @@ PDF のページを PNG または JPEG 画像にラスタライズし、MCP の 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string (minLength 1) | **必須** |  | 描画するページ範囲。必須: 全ページの描画が暗黙に起きることはない。 |
 | `dpi` | integer (36–600) | 任意 |  | ラスタライズ密度（既定 150）。PDF のポイントは 1/72 インチ。 |
 | `max_width` | integer (1–10000) | 任意 |  | 描画幅のピクセル上限。dpi より小さくなる場合はこちらが優先。 |
@@ -402,7 +402,7 @@ PDF 文書の概観レポートを手早く生成する。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -471,7 +471,7 @@ PDF 文書の概観レポートを手早く生成する。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -542,7 +542,7 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `max_outline_items` | integer (1–500) | 任意 | `50` | 一覧に載せるアウトライン（しおり）項目の数。件数と深さは常にツリー全体で計算する。 |
 | `outline_start` | integer (1–10000) | 任意 | `1` | しおりのどの項目から返すか。文書順（/First と /Next の深さ優先）に 1 から数える。切られた応答が書く値を渡すと、続きから返る。 |
 | `include_xmp` | boolean | 任意 | `false` | XMP パケットの本文そのものを返す（上限 64 KiB）。既定はオフ。宣言された値はどちらでも抽出する。 |
@@ -558,7 +558,7 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -614,23 +614,23 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 **Inspect the Structural Parent Tree**
 
-Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. Use it after a tagged PDF has been edited (pages, annotations or form fields added or removed), to see whether those links are still there — the element counts of the structure tree do not change when they are lost.
+タグ付き PDF で、ページの内容を構造要素へ結び付けているものを数える。対象は、構造の親ツリー（/ParentTree、ISO 32000-2 §14.7.5.4）と、StructParents / StructParent のキーで親ツリーを指しているページ・注釈・XObject である。タグ付き PDF を編集した後（ページ・注釈・フォームフィールドを足した、または取り除いた後）に、この結び付きが残っているかを見るために使う。結び付きが失われても、構造ツリーの要素の数は変わらない。
 
 ### 引数
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
 
-- parentTree: nodes, leaves, depth, entries, least and greatest key, /ParentTreeNextKey, and a record of places that depart from the number-tree rules.
-- holders: how many pages carry StructParents, how many annotations and XObjects carry StructParent / StructParents, and for each kind how many of those keys are not in the parent tree.
-- keysHeldByMoreThanOneObject, and up to 10 examples of objects whose key is not in the parent tree.
-- scope: what was walked (pages, annotations in /Annots, XObjects in page resources) and what was not (objects no page refers to, annotation appearance streams).
-Counts only. It does not say whether the file is correct: that judgement is pdf-verify-mcp's.
-When the structure tree could not be read (encrypted with a key that cannot be derived, or an unreadable catalog) structTreeRoot and the counts are null and a note says why; an untagged PDF has structTreeRoot false.
+- parentTree: ノードの数、葉の数、深さ、エントリの数、最小と最大のキー、/ParentTreeNextKey、数の木の決まりから外れている箇所の記録。
+- holders: StructParents を持つページの数、StructParent / StructParents を持つ注釈と XObject の数、それぞれの種類ごとに、そのキーが親ツリーに無いものの数。
+- keysHeldByMoreThanOneObject と、キーが親ツリーに無いオブジェクトの例（最大 10 件）。
+- scope: 辿ったもの（ページ、/Annots の注釈、ページのリソースの XObject）と、辿っていないもの（どのページからも参照されないオブジェクト、注釈の外観ストリーム）。
+数だけを返す。ファイルが正しいかどうかは言わない。その判定は pdf-verify-mcp が行う。
+構造ツリーを読めなかったとき（鍵を導けない暗号化文書、またはカタログが読めない文書）は、structTreeRoot と各数が null になり、note が理由を述べる。タグ付きでない PDF では structTreeRoot が false になる。
 
 ## inspect_fonts
 
@@ -642,7 +642,7 @@ PDF 文書で使われている全フォントをプロパティ付きで一覧�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -700,7 +700,7 @@ PDF 文書内の全注釈を抽出して種類別に分類する。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
@@ -754,7 +754,7 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値
@@ -828,7 +828,7 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
@@ -914,7 +914,7 @@ JSON — `{ isTagged, tables: [{ pages, index, headerRows, bodyRows, footerRows 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。範囲に触れる要素は、範囲外に続いていても丸ごと返る。 |
 | `roles` | string[] | 任意 |  | 含める構造タイプ。例: アウトライン抽出なら ["H1","H2"]。省略時は全 role。 |
 | `include_bbox` | boolean | 任意 | `false` | 各要素の描画位置も boxes として報告する: PDF 既定ユーザー空間（原点は左下・pt・正規化済み）でページごとに 1 矩形 — pdf-writer-mcp の add_annotation が受け取る形。各矩形には basis が付く: "layout-attribute-bbox"（ファイルが宣言する /BBox）または "text-extent"（要素のテキストから実測。画像・ベクター描画は寄与しない）。矩形の無い要素には理由を述べる boxNote が付く。既定は off: 全ページをもう一巡するコストがかかる。 |
@@ -1036,7 +1036,7 @@ pages も渡したときは、boxes は範囲のページの分だけで、そ�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `object_numbers` | integer (1–9007199254740991)[] | **必須** |  | 位置を特定するオブジェクト番号。例: [25, 27]。通常は pdf-verify-mcp の verify_integrity が「変更された」と報告したオブジェクト。 |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
@@ -1131,8 +1131,8 @@ pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path_1` | string (minLength 1) | **必須** |  | Path to the first PDF file (absolute, or relative to the input / output folders) |
-| `file_path_2` | string (minLength 1) | **必須** |  | Path to the second PDF file (absolute, or relative to the input / output folders) |
+| `file_path_1` | string (minLength 1) | **必須** |  | 比較する 1 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
+| `file_path_2` | string (minLength 1) | **必須** |  | 比較する 2 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
 | `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 
 ### 戻り値

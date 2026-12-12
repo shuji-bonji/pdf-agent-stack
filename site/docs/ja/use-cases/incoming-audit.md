@@ -67,11 +67,13 @@ facts: `Signature1`（内閣府）= **valid** / `e-timing EVIDENCE3161_1`（文�
 | オブジェクト | 変更 | `changeClass` | 役割 |
 |---|---|---|---|
 | 64 | added | form-fill | form field widget（`locate_objects`: p.1、`annotation-rect` が 0×0） |
-| 65 | added | unknown | 署名辞書そのもの。`locate_objects` は型を **DocTimeStamp** と読む。ページ上の位置は無い |
+| 65 | added | signature | 署名辞書そのもの。`role` は `document timestamp`、型は **DocTimeStamp**。ページ上の位置は無い |
 | 54 | modified | form-fill | AcroForm 辞書（ページ上の位置は無い） |
 | 7 | modified | housekeeping | 文書カタログ |
 | 8 | modified | housekeeping | ページオブジェクト（`/Annots` が増えた） |
 | 5 | modified | housekeeping | 型が読めないオブジェクト |
+
+この表は pdf-verify-mcp v0.36.2 で測り直した値です（2026-12-13）。v0.26.0 では、オブジェクト 65 の `changeClass` は `unknown` でした。ほかの 5 行と、ファイルの大きさ・増分の回数・+9,938 バイトは同じです。
 
 housekeeping の 3 行は、認められた変更が必然的に引きずるものです。だからこそ所見と数えずに別扱いされます。署名後の変更は **文書タイムスタンプの付与そのもの**です。増分更新は PDF として認められた書き方です（ISO 32000-2 §7.5.6）。この表は「見るべき場所」であって、改ざんの証明ではありません。
 

@@ -33,7 +33,7 @@ stays closed until opened. Operational cautions go in `::: warning` /
 when there is no measured JSON).
 
 ````markdown
-::: warning Always pass `outputPath`
+::: warning Always pass `outputFile`
 Omitting it returns the whole PDF as base64.
 :::
 

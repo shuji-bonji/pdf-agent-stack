@@ -6,8 +6,8 @@
 素の `"pdfa-4"` は添付ファイル自身が PDF/A であることを要求します。CSV や JSON を同梱するなら `ensure_pdfa` の flavour は `"pdfa-4f"` です。`ensure_pdfa` は添付の**後**に掛けます。
 :::
 
-::: warning `outputPath` は必ず渡す
-省略すると PDF 全体が base64 で返り、会話が破綻しやすいです。保存先は絶対パスで渡してください。
+::: warning `outputFile` は必ず渡す
+省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
 :::
 
 ::: details 呼び出し例 — 「CSV を Data として埋め込んで」
@@ -26,7 +26,7 @@
   "name": "invoice-data.csv",
   "description": "Machine-readable invoice data",
   "relationship": "Data",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

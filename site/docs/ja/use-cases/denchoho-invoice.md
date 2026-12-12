@@ -72,18 +72,20 @@ sequenceDiagram
 | — | `detect_pades_level` | **未実施**。署名が無いので呼ばない。「10 年残せる」を LTV に伸ばしていない |
 
 ::: details 呼び出し — attach_file / ensure_pdfa / validate_conformance
+パスは、起動時に設定したフォルダーからの相対パスです（pdf-writer 0.35.0・pdf-verify 0.36.0 以降）。`invoice-detail.csv` は読むフォルダー（`PDF_INPUT_DIRS`）に、途中と最後の PDF は書くフォルダー（`PDF_OUTPUT_DIR`）にあります。この 3 つの呼び出しが相対パスで通ることは、pdf-writer 0.35.1 と pdf-verify 0.36.2 で確かめました（上の表の実測は、それより前の版のものです）。
+
 ```jsonc
-{ "inputPath": "/absolute/path/to/denshi-step1.pdf", "attachmentPath": "/absolute/path/to/invoice-detail.csv",
-  "relationship": "Data", "outputPath": "/absolute/path/to/denshi-attached.pdf" }
+{ "inputPath": "denshi-step1.pdf", "attachmentPath": "invoice-detail.csv",
+  "relationship": "Data", "outputFile": "denshi-attached.pdf" }
 ```
 
 ```jsonc
-{ "inputPath": "/absolute/path/to/denshi-attached.pdf", "flavour": "pdfa-3b",
-  "outputPath": "/absolute/path/to/denshi-invoice.pdf" }
+{ "inputPath": "denshi-attached.pdf", "flavour": "pdfa-3b",
+  "outputFile": "denshi-invoice.pdf" }
 ```
 
 ```jsonc
-{ "file_path": "/absolute/path/to/denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
+{ "file_path": "denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
 ```
 
 ```jsonc

@@ -1,5 +1,5 @@
 ---
-description: PDF の中身と位置を観測する MCP（18 ツール） — テキスト・表・タグ・フォント・署名フィールド・bbox。観測であり判定ではない
+description: PDF の中身と位置を観測する MCP（19 ツール） — テキスト・表・タグ・フォント・署名フィールド・bbox。観測であり判定ではない
 ---
 
 # pdf-reader-mcp
@@ -128,7 +128,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 
 | 引数                 | 型                  | 説明                                                                         |
 | -------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| `file_path` **必須** | string              | ローカル PDF の絶対パス                                                      |
+| `file_path` **必須** | string              | PDF のパス。読むフォルダー（`PDF_INPUT_DIRS`）か書くフォルダー（`PDF_OUTPUT_DIR`）の中の絶対パス、またはそこからの相対パス（`contracts/signed.pdf`）。フォルダーの設定が無いと `LOCATIONS_NOT_SET`、フォルダーの外のパスだと `OUTSIDE_LOCATIONS` で断られます（どちらも `INVALID_ARGUMENT` の `detail.reason`。0.35.0 以降。設定は [導入手順](/ja/guide/getting-started)） |
 | `response_format`    | `markdown` / `json` | 出力形式。既定 markdown                                                      |
 | `pages`              | string              | ページ範囲 `"1-5"` / `"3"` / `"1,3,5-7"`。省略時は全ページ（対応ツールのみ） |
 
@@ -163,6 +163,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 | 2    | [`inspect_structure`](/ja/reference/mcp/pdf-reader#inspect-structure)             | 内部オブジェクト構造                                                 |
 | 2    | [`inspect_catalog`](/ja/reference/mcp/pdf-reader#inspect-catalog)                 | カタログ直下の目録（ブックマーク・レイヤー・添付・XMP 宣言・OpenAction） |
 | 2    | [`inspect_tags`](/ja/reference/mcp/pdf-reader#inspect-tags)                       | タグ構造ツリーの観測                                                 |
+| 2    | [`inspect_struct_parents`](/ja/reference/mcp/pdf-reader#inspect-struct-parents)   | 親ツリー（`/ParentTree`）の形と、`StructParent`・`StructParents` を持つページ・注釈・XObject の数（0.36.0 から） |
 | 2    | [`inspect_fonts`](/ja/reference/mcp/pdf-reader#inspect-fonts)                     | フォントと埋め込み状況                                               |
 | 2    | [`inspect_annotations`](/ja/reference/mcp/pdf-reader#inspect-annotations)         | 注釈の分類・棚卸し                                                   |
 | 2    | [`inspect_signatures`](/ja/reference/mcp/pdf-reader#inspect-signatures)           | 署名フィールドの**構造**観測                                         |

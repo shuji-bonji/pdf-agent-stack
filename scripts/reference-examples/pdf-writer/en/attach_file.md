@@ -6,8 +6,8 @@ Pass `Source` / `Data` / `Alternative` / `Supplement`. Omitting it warns and the
 Plain `"pdfa-4"` requires every attachment to be PDF/A itself. Bundling CSV or JSON means `ensure_pdfa` flavour `"pdfa-4f"`. Apply `ensure_pdfa` **after** the attachment.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Embed a CSV as Data"
@@ -26,7 +26,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
   "name": "invoice-data.csv",
   "description": "Machine-readable invoice data",
   "relationship": "Data",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

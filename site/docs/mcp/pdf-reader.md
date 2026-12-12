@@ -1,5 +1,5 @@
 ---
-description: The MCP that observes what is inside a PDF and where it is (18 tools) — text, tables, tags, fonts, signature fields, bboxes. Observation, never judgment
+description: The MCP that observes what is inside a PDF and where it is (19 tools) — text, tables, tags, fonts, signature fields, bboxes. Observation, never judgment
 ---
 
 # pdf-reader-mcp
@@ -122,7 +122,7 @@ Almost every tool accepts these.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `file_path` **required** | string | Absolute path to a local PDF |
+| `file_path` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.35.0; see [Getting Started](/guide/getting-started) for the setting) |
 | `response_format` | `markdown` / `json` | Output format. Default markdown |
 | `pages` | string | Page range `"1-5"` / `"3"` / `"1,3,5-7"`. All pages when omitted (where supported) |
 
@@ -157,6 +157,7 @@ Parameters, types and defaults are in the [tools reference](/reference/mcp/pdf-r
 | 2 | [`inspect_structure`](/reference/mcp/pdf-reader#inspect-structure) | Internal object structure |
 | 2 | [`inspect_catalog`](/reference/mcp/pdf-reader#inspect-catalog) | Document-level inventory from the catalog (bookmarks, layers, attachments, XMP declarations, OpenAction) |
 | 2 | [`inspect_tags`](/reference/mcp/pdf-reader#inspect-tags) | Observation of the structure tree |
+| 2 | [`inspect_struct_parents`](/reference/mcp/pdf-reader#inspect-struct-parents) | Shape of the structural parent tree (`/ParentTree`), and how many pages, annotations and XObjects carry `StructParent` / `StructParents` (since 0.36.0) |
 | 2 | [`inspect_fonts`](/reference/mcp/pdf-reader#inspect-fonts) | Fonts and embedding status |
 | 2 | [`inspect_annotations`](/reference/mcp/pdf-reader#inspect-annotations) | Annotation classification and inventory |
 | 2 | [`inspect_signatures`](/reference/mcp/pdf-reader#inspect-signatures) | **Structural** observation of signature fields |

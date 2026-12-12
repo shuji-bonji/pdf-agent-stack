@@ -6,8 +6,8 @@ It writes pdfuaid into XMP. Applied to a non-conforming document it produces a P
 The new tree is a scaffold (each page = one P element). Headings, tables, lists, reading order and figure alt text are not created. If you can build with `tagged: true` from the start, do that.
 :::
 
-::: warning Always pass `outputPath`
-Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an absolute destination path.
+::: warning Always pass `outputFile`
+Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.
 :::
 
 ::: details Worked example — "Put an existing PDF onto the PDF/UA-1 vessel"
@@ -23,7 +23,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. Pass an 
   "inputPath": "/absolute/path/to/docs/specimens/selfmade-base.pdf",
   "title": "Selfmade base",
   "lang": "en",
-  "outputPath": "/absolute/path/to/output.pdf"
+  "outputFile": "output.pdf"
 }
 ```
 

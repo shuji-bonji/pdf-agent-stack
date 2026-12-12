@@ -69,11 +69,13 @@ Facts: `Signature1` (Cabinet Office) = **valid** / `e-timing EVIDENCE3161_1` (do
 | Object | Change | `changeClass` | Role |
 |---|---|---|---|
 | 64 | added | form-fill | form field widget (`locate_objects`: p.1, `annotation-rect` 0×0) |
-| 65 | added | unknown | the signature dictionary itself — `locate_objects` reads its type as **DocTimeStamp**; no place on any page |
+| 65 | added | signature | the signature dictionary itself — `role` is `document timestamp`, type **DocTimeStamp**; no place on any page |
 | 54 | modified | form-fill | AcroForm dictionary (no place on any page) |
 | 7 | modified | housekeeping | document catalog |
 | 8 | modified | housekeeping | page object (its `/Annots` grew) |
 | 5 | modified | housekeeping | type not readable |
+
+This table was measured again with pdf-verify-mcp v0.36.2 (2026-12-13). With v0.26.0 the `changeClass` of object 65 was `unknown`; the other five rows, the file size, the number of incremental updates and the +9,938 bytes are the same.
 
 The three housekeeping rows are what a permitted change necessarily drags along, which is why they are classified apart rather than counted as findings. The post-signing change is **the document timestamp itself**. Incremental updates are permitted in PDF (ISO 32000-2 §7.5.6). This table is what to look at, not proof of tampering.
 

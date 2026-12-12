@@ -26,7 +26,7 @@ graph LR
 | Phase | What happens |
 |---|---|
 | 0 Measure | `summarize` (JSON): page count, tagged?, encrypted?, per-page extractability, and the reader's own `next` suggestions |
-| 1 Branch | encrypted → stop (the reader does not decrypt); unreadable pages → Phase 4; tagged → Phase 2; else → Phase 3 |
+| 1 Branch | encrypted → depends on whether the key could be derived. A document with an empty user password is decrypted and read by the reader, so the Skill goes on and writes in the Read Report that the document was encrypted; a document with a non-empty user password comes back as `isError` (`code: "ENCRYPTED_PDF"`), and the Skill stops. Unreadable pages → Phase 4; tagged → Phase 2; else → Phase 3 |
 | 2 Structure route | `extract_structured_text` (logical content order, real headings), `extract_tables` (page-spanning tables stay whole) |
 | 3 Narrow & extract | past ~50 pages, `search_text` first, then `read_text` with an explicit page range; `split_columns` for untagged multi-column, `compact_whitespace` for Japanese forms |
 | 4 Image route | `render_page` (PDFium-WASM) rasterises the page; a vision model reads the pixels, and the Report says the content came from an image |
@@ -38,12 +38,14 @@ graph LR
 ## Read Report
 - Target: report.pdf (412 pages)
 - Read: pages 12-18, 301 / Route: narrowed (search_text → read_text)
+- Readings not done: none
 - Extractability: extracted 410, no_text_layer 2 (pages 87, 88)
 - Could not read: pages 87-88 are image-only (read via render_page, reported as such)
+- Cut at page boundaries: neighbouring pages checked, nothing cut
 - Truncation: none
 ```
 
-The "could not read" line is never left blank by default — it says "none" only when that was verified. An unchecked blank would read as "checked, no problems".
+The "could not read" line is never left blank by default — it says "none" only when that was verified. An unchecked blank would read as "checked, no problems". The same holds for "readings not done" (the items the reader's `scope` reported as `failed`) and "cut at page boundaries" (both ends of a range read with `pages`): when they were not checked, the line says so (`SKILL.md` of pdf-read 0.2.4).
 
 ## Installation
 

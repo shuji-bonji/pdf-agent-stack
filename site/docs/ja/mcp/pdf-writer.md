@@ -74,14 +74,15 @@ graph LR
 
 ## 共通引数
 
-ほとんどのツールが以下を受け取ります。
+ほとんどのツールが以下を受け取ります。ファイルを指す引数は、サーバーの起動時に設定したフォルダーの中だけを指せます（0.35.0 以降。設定は [導入手順](/ja/guide/getting-started) にあります）。設定が無いと `INVALID_ARGUMENT`（`detail.reason: "LOCATIONS_NOT_SET"`）、フォルダーの外のパスを渡すと `detail.reason: "OUTSIDE_LOCATIONS"` で断られます。
 
 | 引数                           | 型      | 説明                                                                                                                                                      |
 | ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inputPath` **必須**（編集系） | string  | 編集対象 PDF の絶対パス                                                                                                                                   |
-| `outputPath`                   | string  | 保存先（絶対パス）。**省略すると base64 で返り、応答が巨大になって会話が破綻しやすいため、必ず指定すること**                                              |
+| `inputPath` **必須**（編集系） | string  | 編集する PDF のパス。読むフォルダー（`PDF_INPUT_DIRS`）か書くフォルダー（`PDF_OUTPUT_DIR`）からの相対パス（`contracts/draft.pdf`）、またはその中の絶対パス |
+| `outputFile`                  | string  | 保存するファイル名。書くフォルダー（`PDF_OUTPUT_DIR`）からの相対パス（`report.pdf`・`2026/report.pdf`）で、無いサブフォルダーは作られます。絶対パスと `..` は断られます。**省略すると PDF 全体が base64 で返り、応答が大きくなりすぎるので、必ず指定してください**。0.35.0 より前の `outputPath` は受け付けません |
+| `overwrite`                   | boolean | 同じ名前のファイルがあるときに置き換える。既定 false（ファイルがあると `INVALID_ARGUMENT`、`detail.reason: "OUTPUT_EXISTS"` で断られます） |
 | `returnBase64`                 | boolean | 保存に加えて base64 も返す。既定 false                                                                                                                    |
-| `fontPath`                     | string  | 埋め込むフォント（.ttf/.otf、.ttc 不可）。日本語には必須。env `PDF_WRITER_FONT` でも指定可                                                                |
+| `fontPath`                     | string  | 埋め込むフォント（.ttf/.otf、.ttc 不可）。パスの決まりは `inputPath` と同じ。日本語には必須。env `PDF_WRITER_FONT` でも指定可                                                                |
 | `allowBreakingSignatures`      | boolean | 署名済み PDF（/ByteRange 検知）は既定でエラー。true で**署名無効化を承知の上**続行                                                                        |
 | `preserveSignatures`           | boolean | 署名を無効化せず**増分更新（末尾追記）**で編集。元のバイト列に触れないため /ByteRange が保たれる。DocMDP の許可レベルに反する変更は拒否（対応ツールのみ） |
 
