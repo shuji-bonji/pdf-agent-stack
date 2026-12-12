@@ -4,5 +4,113 @@
     "src": "dbe09847a8ba00c98b4b922f53a5e1da",
     "en": "Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.\n\nDownloads the PDF from the specified URL, then extracts text with Y-coordinate-based reading order. Supports HTTP and HTTPS. Maximum download size: 50 MiB unless the server is started with PDF_READER_MAX_DOWNLOAD_SIZE_MB (the limit of local files, PDF_READER_MAX_FILE_SIZE_MB, does not apply here). Timeout: 30 seconds.\n\n**Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.\n\n**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `file_path`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: \"what does the document at this URL say?\"\n\nLike `read_text`, accepts `split_columns: 2 | 3` for **untagged** multi-column PDFs and `compact_whitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.",
     "stale": true
+  },
+  {
+    "key": "get_page_count|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "get_metadata|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "read_text|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "search_text|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "read_images|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "render_page|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "summarize|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_structure|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_catalog|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_tags|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_fonts|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_annotations|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "inspect_signatures|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "extract_tables|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "extract_structured_text|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "locate_objects|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "compare_structure|param:file_path_1",
+    "src": "5373e442c192406a9ca039f1dceb4741",
+    "en": "Path to the first PDF file (absolute, or relative to the input / output folders)",
+    "stale": true
+  },
+  {
+    "key": "compare_structure|param:file_path_2",
+    "src": "c72e1bac619dbba74a57a8c8be4ec227",
+    "en": "Path to the second PDF file (absolute, or relative to the input / output folders)",
+    "stale": true
   }
 ]

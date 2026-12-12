@@ -1,0 +1,56 @@
+[
+  {
+    "key": "verify_signatures|returns",
+    "src": "6b8d76beb33c9afe208dbd07c0be3050",
+    "en": "An object of the form { scope, signatures: [...] }. The top level changed from an array to an object in v0.21.0 - read .signatures for the list. signatures is null - not [] - when the document is encrypted and the key could not be derived (supply password); note then says why. [] means the fields were looked for and none is signed (v0.35.0).\n\nSize (v0.29.0): a JSON response is never cut by length. At most 32 signature fields are verified (file order); when the file has more, signaturesTruncated = { returned, total } is set and the remaining fields are NOT verified — evaluate_policy verifies every field. A markdown response is cut at 50,000 characters with a visible marker.\n\nEvery report begins with file_path (the path as received, so answers to side-by-side calls can be matched to their inputs; markdown shows it as \"File:\" under the heading), then a \"scope\" object - how far the reading got, not a verdict: whether the cross-reference chain could be walked to the end (chainStop), whether this tool had to rebuild the cross-reference table itself (reconstructed - when true, the table is this tool's reconstruction and not the one the file carries), how many objects and sections were read, and whether an encrypted document could be opened. Read it before the verdict: \"no violations\" over a rebuilt table is not the same statement as \"no violations\" over the file's own table. For this tool it matters most: when scope.reconstructed is true, a signature the rebuild did not reach is absent from the list, so a short or empty list is not proof that the file carries no other signatures.\n\nPer-signature verdict ('valid' / 'invalid' / 'indeterminate'), trust status ('trusted' / 'untrusted' / 'not_evaluated' with certificate path), revocation status ('good' / 'revoked' / 'revoked_after_validation_time' / 'unknown' / 'not_checked'; 'not_checked' when check_revocation is 'none') with source, origin ('dss' / 'cms_signed_data' / 'cms_revocation_info_archival'), revocationTime, thisUpdate and nextUpdate, per-intermediate-CA results in trust.chainRevocation, validationTime ({ time, source: 'signature_timestamp' | 'document_timestamp' | 'current_time' }), and signature timestamp verification.\n\nValidation time: a verified timestamp (the signature's own, else the earliest document timestamp covering it) or, without one, the current time. The CMS signingTime attribute is written by the signer and is never used. A revoked signer certificate makes the verdict 'indeterminate' unless a timestamp proves the signature predates the revocation (then the status is 'revoked_after_validation_time' and the verdict is unchanged). CRLs and OCSP responses whose signatures cannot be verified, that expired before the validation time, or that were issued more than revocation_freshness seconds before it give 'unknown'.\n\nNote: without trust anchors configured by the user, trust is reported as not_evaluated — a 'valid' verdict then means cryptographic integrity, not signer identity assurance.\n\nComplements pdf-reader-mcp's inspect_signatures, which inspects structure only.\n\nExamples:\n- Verify a signed contract has not been altered since signing\n- Validate a signature against your organization's CA (configured in PDF_VERIFY_TRUST_ANCHORS)\n- Check whether the signer certificate has been revoked (check_revocation: \"online\")",
+    "stale": true
+  },
+  {
+    "key": "verify_signatures|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "verify_integrity|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "detect_pades_level|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "identify_conformance|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "validate_conformance|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "validate_clauses|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  },
+  {
+    "key": "evaluate_policy|returns",
+    "src": "7f22d1fc723c614710275dacb3624691",
+    "en": "Every report begins with file_path (the path as received, so answers to side-by-side calls can be matched to their inputs; markdown shows it as \"File:\" under the heading), then a \"scope\" object - how far the reading got, not a verdict: whether the cross-reference chain could be walked to the end (chainStop), whether this tool had to rebuild the cross-reference table itself (reconstructed - when true, the table is this tool's reconstruction and not the one the file carries), how many objects and sections were read, and whether an encrypted document could be opened. Read it before the verdict: \"no violations\" over a rebuilt table is not the same statement as \"no violations\" over the file's own table.\n\nSize (v0.29.0): the verdict is computed over EVERY signature; facts.signatures lists at most 32 of them and facts.signaturesTruncated = { returned, total } says when it was cut. JSON is never cut by length.\n\nfacts.signatureCount counts signatures and leaves out document timestamps (facts.documentTimestampCount); facts.signatures lists both, so its length can be larger. When the document is encrypted and the key could not be derived, the three are null with facts.note, POL-CAUTION-UNSIGNED does not fire, and POL-REVIEW-SIGNATURES-NOT-READ (human_review_required) does instead (v0.35.0): \"could not look\" is not \"unsigned\".\n\nverdict, firedRules (rule IDs with per-rule verdict and reason), advisories (recommendations that do not affect the verdict), and the underlying facts summary.\n\nContent inventory (v0.30.0): facts.content counts what the document carries that acts or is unfinished, the way ISO 32000-2 §12.8.7 Table 264 does — JavaScriptActions, LaunchActions, URIActions, GoToRemoteActions, HideAnnotationActions, MovieActions, SoundActions, plus SubmitFormActions — with the JavaScript byte total, URI hosts, whether /OpenAction or a document /AA is present, the annotation count, and the number of /Subtype /Redact annotations still in the file. Two rules read it: POL-CAUTION-REDACT-PENDING (a redaction annotation is still present, so per ISO 32000-2 §12.5.6.23 the content it marks was never removed) and POL-CAUTION-ACTIVE-CONTENT (ECMAScript, Launch, remote go-to or SubmitForm/ImportData actions present). Both are use_with_caution. URI actions never change the verdict; their hosts go to an advisory. facts.content is null when the inventory could not be taken, and the advisories then say \"not counted\" — never 0.\n\nPDF/A and XMP extension schemas (v0.31.0): when the long-term check finds the ISO 19005 extension-schema rule failing (19005-2/-3/-4 6.6.2.3, 19005-1 6.7.8), the violation detail and an advisory name the namespace behind it — e.g. the W3C TDMRep namespace, which PDF/A accepts only when pdfaExtension:schemas describes it.\n\nExamples:\n- Gate incoming invoices before filing them (profile: financial)\n- Decide whether a countersigned contract can be relied on (profile: contract, with the counterparty CA configured as a trust anchor)\n- Batch-audit a folder of received PDFs with a reproducible, model-independent verdict",
+    "stale": true
+  },
+  {
+    "key": "evaluate_policy|param:file_path",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": true
+  }
+]
