@@ -1,0 +1,398 @@
+[
+  {
+    "key": "create_text_pdf|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "create_text_pdf|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "create_text_pdf|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "create_markdown_pdf|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "create_markdown_pdf|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "create_markdown_pdf|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "create_table_pdf|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "create_table_pdf|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "create_table_pdf|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "set_metadata|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "set_metadata|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "set_metadata|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "merge_pdfs|param:inputPaths",
+    "src": "3ca7f02e3f64ed9e0cef971ba5791149",
+    "en": "Paths of the PDFs to merge (in merge order, 2 or more), each relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "merge_pdfs|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "merge_pdfs|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "split_pdf|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "split_pdf|param:outputFolder",
+    "src": "d43014175bfb87b6513d88c57595967f",
+    "en": "Folder for the parts, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"parts\" or \".\" for the output folder itself. Missing subfolders are created. Replaces outputDir (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "split_pdf|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "split_pdf|param:prefix",
+    "src": "2918897b9f712b68a3b34f02bc9db377",
+    "en": "Output filename prefix (no folder separators). Default \"<input name>-part\".",
+    "stale": true
+  },
+  {
+    "key": "extract_pages|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "extract_pages|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "extract_pages|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "delete_pages|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "delete_pages|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "delete_pages|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "reorder_pages|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "reorder_pages|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "reorder_pages|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "add_bookmarks|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "add_bookmarks|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "add_bookmarks|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "add_annotation|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "add_annotation|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "add_annotation|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "stamp_page_numbers|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "stamp_page_numbers|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "stamp_page_numbers|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "stamp_page_numbers|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "add_watermark|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "add_watermark|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "add_watermark|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "add_watermark|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "fill_form|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "fill_form|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "fill_form|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "fill_form|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "flatten_form|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "flatten_form|param:fontPath",
+    "src": "c2a3315948a3e2ee87e90be122ffd395",
+    "en": "Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable.",
+    "stale": true
+  },
+  {
+    "key": "flatten_form|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "flatten_form|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "tag_form_fields|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "tag_form_fields|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "tag_form_fields|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "ensure_tagged|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "ensure_tagged|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "ensure_tagged|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "ensure_pdfa|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "ensure_pdfa|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "ensure_pdfa|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "attach_file|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "attach_file|param:attachmentPath",
+    "src": "8089f95b337f767401adda31f7bfb604",
+    "en": "Path of the file to embed: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "attach_file|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "attach_file|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  },
+  {
+    "key": "rotate_pages|param:inputPath",
+    "src": "9d14a8ca50d4db22eedecd4977eebcdf",
+    "en": "Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them.",
+    "stale": true
+  },
+  {
+    "key": "rotate_pages|param:outputFile",
+    "src": "7abf8a50c5da2b3db756480d50d8e403",
+    "en": "Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. \"report.pdf\" or \"2026/report.pdf\". Must end with .pdf; missing subfolders are created; absolute paths and \"..\" are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0).",
+    "stale": false
+  },
+  {
+    "key": "rotate_pages|param:overwrite",
+    "src": "1abcecc9b98f53204791e110ee174081",
+    "en": "Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written.",
+    "stale": false
+  }
+]

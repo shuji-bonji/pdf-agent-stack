@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-writer-mcp v0.34.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-writer-mcp v0.35.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-writer-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-writer-mcp v0.34.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.34.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.35.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-writer).
@@ -48,9 +48,10 @@ Create a PDF from plain text. Honours line breaks (\n) and treats blank lines as
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `text` | string | **yes** |  | Body text. \n breaks lines; blank lines separate paragraphs. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `fontPath` | string (minLength 1) | no |  | Absolute path of the font file to embed (.ttf / .otf). Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `fontSize` | number (4–96) | no |  | Body font size (pt). Default 11. Range 4-96. |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | no |  | Page size. Default A4. |
 | `margin` | number (0–300) | no |  | Margin on all sides (pt). Default 56 (about 20 mm). Range 0-300. |
@@ -121,9 +122,10 @@ Create a PDF from Markdown. Supports headings, paragraphs, bullet/numbered lists
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `markdown` | string | **yes** |  | Markdown string. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `fontPath` | string (minLength 1) | no |  | Absolute path of the font file to embed (.ttf / .otf). Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `fontSize` | number (4–96) | no |  | Body font size (pt). Default 11. Range 4-96. |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | no |  | Page size. Default A4. |
 | `margin` | number (0–300) | no |  | Margin on all sides (pt). Default 56 (about 20 mm). Range 0-300. |
@@ -161,9 +163,10 @@ Create a ruled table PDF from headers and row data. Column widths are computed f
 |---|---|---|---|---|
 | `headers` | string[] | **yes** |  | Header row (column titles). |
 | `rows` | string[][] | **yes** |  | Data rows. Each row is an array of strings; the same column count as headers is recommended. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `fontPath` | string (minLength 1) | no |  | Absolute path of the font file to embed (.ttf / .otf). Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `fontSize` | number (4–96) | no |  | Body font size (pt). Default 11. Range 4-96. |
 | `pageSize` | `"A4"` \| `"A3"` \| `"A5"` \| `"LETTER"` \| `"LEGAL"` | no |  | Page size. Default A4. |
 | `margin` | number (0–300) | no |  | Margin on all sides (pt). Default 56 (about 20 mm). Range 0-300. |
@@ -202,7 +205,7 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the PDF to edit. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `title` | string | no |  | Title. |
 | `author` | string | no |  | Author. |
 | `subject` | string | no |  | Subject. |
@@ -211,7 +214,8 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 | `tdmReservation` | `0` \| `1` | no |  | W3C TDM Reservation Protocol (TDMRep) rights statement, written to XMP as tdm:reservation: 1 = text-and-data-mining rights are reserved, 0 = they are not. Not written unless given. In a PDF/A document the tdmrep schema is also described in pdfaExtension:schemas, which ISO 19005 requires for a non-predefined namespace. |
 | `tdmPolicy` | string | no |  | URL of the TDM policy (tdm:policy). Requires tdmReservation. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -237,9 +241,10 @@ Merge multiple PDFs into one, in the given order. Document metadata is carried o
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPaths` | string (minLength 1)[] | **yes** |  | Absolute paths of the PDFs to merge (in merge order, 2 or more). |
+| `inputPaths` | string (minLength 1)[] | **yes** |  | Paths of the PDFs to merge (in merge order, 2 or more), each relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `pdfVersion` | `"1.7"` \| `"2.0"` | no |  | Version of the merged file. Omit it to keep the version of the inputs (the first input decides among PDF 1.x versions). Required when the inputs mix PDF 2.0 and PDF 1.x: "2.0" converts the merged file to PDF 2.0 (trailer /ID, Info metadata moved to XMP). "1.7" is refused when any input is PDF 2.0 — versions are never lowered. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -299,10 +304,11 @@ Split a PDF into multiple files by page range. Each element of ranges becomes on
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the PDF to split. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `ranges` | string (minLength 1)[] | **yes** |  | Array of page ranges. Each element is "1-3" / "5" / "7-" / "-2" (1-based). Example: ["1-3", "4-"]. |
-| `outputDir` | string (minLength 1) | **yes** |  | Output directory (absolute path). |
-| `prefix` | string (minLength 1) | no |  | Output filename prefix. Default "<input name>-part". |
+| `outputFolder` | string (minLength 1) | **yes** |  | Folder for the parts, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "parts" or "." for the output folder itself. Missing subfolders are created. Replaces outputDir (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
+| `prefix` | string (minLength 1) | no |  | Output filename prefix (no folder separators). Default "<input name>-part". |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
 ::: warning Document-level information is not carried over
@@ -323,9 +329,10 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `pages` | string (minLength 1) | **yes** |  | Pages to extract, "1,3-5,8-" (1-based). The given order becomes the output order. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -382,9 +389,10 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `pages` | string (minLength 1) | **yes** |  | Pages to delete, "1,3-5,8-" (1-based). |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -410,9 +418,10 @@ Reorder pages. order must list every page exactly once, in the new order. Pages 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `order` | integer (-9007199254740991–9007199254740991)[] | **yes** |  | New page order (1-based). Example: [5,4,3,2,1] reverses a 5-page document. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -438,10 +447,11 @@ Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `bookmarks` | any[] | **yes** |  | Array of bookmarks, each { title, page, open?, children? }. page is 1-based. Nest via children — up to 8 levels and 2000 entries in total. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -467,7 +477,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `page` | integer (1–9007199254740991) | **yes** |  | Target page (1-based). |
 | `type` | `"text"` \| `"highlight"` \| `"square"` | **yes** |  | text = sticky note icon / highlight = highlight / square = rectangle. |
 | `rect` | object | **yes** |  | Annotation rectangle in PDF space (origin bottom-left, pt). Must satisfy x1<x2 and y1<y2. |
@@ -483,7 +493,8 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `icon` | `"Note"` \| `"Comment"` \| `"Key"` \| `"Help"` \| `"NewParagraph"` \| `"Paragraph"` \| `"Insert"` | no |  | Icon for text notes. Default Note. |
 | `open` | boolean | no |  | Whether the text note starts open. Default false. |
 | `preserveSignatures` | boolean | no |  | Add the annotation to a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -540,17 +551,18 @@ Stamp a page number on each page. In tagged PDFs the stamp is wrapped as an Arti
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `format` | string (minLength 1) | no |  | Format. {n} = current page, {total} = total pages. Default "{n}". Examples: "- {n} -" / "{n} / {total}" / "Page {n}". Must contain {n}. |
 | `position` | `"bottom-left"` \| `"bottom-center"` \| `"bottom-right"` \| `"top-left"` \| `"top-center"` \| `"top-right"` | no |  | Placement. Default bottom-center. Visual position, taking page /Rotate into account. |
 | `margin` | number (0–300) | no |  | Margin from the edge (pt). Default 24. Range 0-300. |
 | `fontSize` | number (4–96) | no |  | Font size (pt). Default 9. Range 4-96. |
 | `color` | string (minLength 1) | no |  | #rrggbb. Default #666666. |
-| `fontPath` | string (minLength 1) | no |  | Font to embed (.ttf/.otf). Falls back to the PDF_WRITER_FONT environment variable, then the standard font. Required for formats containing characters outside WinAnsiEncoding (CJK, for example). |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `pages` | string (minLength 1) | no |  | Pages to stamp, "1,3-5,8-" (1-based). All when omitted. Use "2-" to skip a cover page. |
 | `startAt` | integer (-9007199254740991–9007199254740991) | no |  | First number to stamp. Default 1. Useful to start at 1 after skipping a cover page. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -576,17 +588,18 @@ Overlay a diagonal watermark across the middle of each page ("社外秘" / "DRAF
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `text` | string (minLength 1) | **yes** |  | Watermark text, e.g. "社外秘" / "DRAFT" / "COPY". |
 | `fontSize` | number (4–96) | no |  | Font size (pt). Default 60. Range 4-96. |
 | `color` | string (minLength 1) | no |  | #rrggbb. Default #808080 (grey). |
 | `opacity` | number (0–1) | no |  | Opacity, 0 (transparent) to 1 (opaque). Default 0.15 — faint enough to keep the content readable. |
 | `angle` | number | no |  | Counter-clockwise angle (degrees). Default 45. 0 = horizontal. |
 | `behind` | boolean | no |  | Draw behind the content. Default true. false draws over it (to strengthen the tamper-deterrent claim). |
-| `fontPath` | string (minLength 1) | no |  | Font to embed (.ttf/.otf). Falls back to the PDF_WRITER_FONT environment variable, then the standard font. Required for watermarks containing characters outside WinAnsiEncoding (CJK, for example). |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `pages` | string (minLength 1) | no |  | Target pages, "1,3-5,8-" (1-based). All when omitted. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -642,12 +655,13 @@ Fill field values into an existing PDF's interactive form (AcroForm). If you do 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `fields` | object | **yes** |  | Object of field name → value. Value type matches the field kind: text = string or number / checkbox = boolean / dropdown, optionlist = string or string array / radio = string. Example: {"user.name": "山田 太郎", "agree": true, "plan": "A"} |
-| `fontPath` | string (minLength 1) | no |  | Font used to render values (.ttf/.otf). Falls back to the PDF_WRITER_FONT environment variable, then the standard font. Required for values containing characters outside WinAnsiEncoding (CJK, for example). |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `flatten` | boolean | no |  | Flatten to non-interactive after filling. Default false. When true, values can no longer be edited. |
 | `allowBreakingTags` | boolean | no |  | Allow flattening even on a tagged PDF. Default false. When true, PDF/UA-1 conformance breaks. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -700,10 +714,11 @@ Flatten an existing PDF's interactive form (AcroForm), keeping the filled appear
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
-| `fontPath` | string (minLength 1) | no |  | Font for appearance regeneration. Falls back to the PDF_WRITER_FONT environment variable, then the standard font. Not needed when existing appearances can be reused, but required when appearances must be regenerated for values containing characters outside WinAnsiEncoding (CJK, for example). |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `allowBreakingTags` | boolean | no |  | Allow flattening even on a tagged PDF. Default false. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -729,10 +744,11 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `labels` | object | no |  | Field name → human-readable alternate name (/TU) — what a screen reader speaks. Example: {"user.name": "氏名", "agree": "利用規約に同意する"}. Omitted fields fall back to the field name as /TU, reported in warnings. A nonexistent field name errors, listing every field name. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -758,11 +774,12 @@ Put an existing PDF onto the PDF/UA "vessel". If it is already tagged, the struc
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `title` | string (minLength 1) | no |  | Document title (required by PDF/UA-1 7.1 / PDF/UA-2 8.11.1). Falls back to the existing Info Title, then the XMP dc:title. |
 | `lang` | string | no |  | Natural language of the document (BCP 47, e.g. "ja"). Required by PDF/UA-1 7.2 / PDF/UA-2 8.4.4. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -848,10 +865,11 @@ This is preparation for claiming PDF/A, not a guarantee of conformance. Unembedd
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `flavour` | `"pdfa-3b"` \| `"pdfa-4"` \| `"pdfa-4f"` | no |  | The PDF/A to claim. Default `"pdfa-3b"`. See the flavour table above. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -913,14 +931,15 @@ Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and t
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
-| `attachmentPath` | string (minLength 1) | **yes** |  | Absolute path of the file to embed. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
+| `attachmentPath` | string (minLength 1) | **yes** |  | Path of the file to embed: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `name` | string (minLength 1) | no |  | Display name inside the PDF. Defaults to the original filename. Must not duplicate an existing attachment. |
 | `description` | string (minLength 1) | no |  | Description of the attachment (/Desc; CJK fine). |
 | `mimeType` | string (minLength 1) | no |  | MIME type. Inferred from the extension when omitted (e.g. .csv → text/csv). |
 | `relationship` | `"Source"` \| `"Data"` \| `"Alternative"` \| `"Supplement"` \| `"Unspecified"` | no |  | Relation to the document content (PDF/A-3 §6.8). Data = machine-readable data with the same content as the document (invoice XML/CSV etc.) / Source = the source data of the document / Alternative = an alternative representation / Supplement = supplementary material / Unspecified = unknown (default). PDF/A-3 requires a meaningful value, so omission warns. |
 | `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
@@ -986,10 +1005,11 @@ Rotate pages clockwise (90/180/270 degrees). All pages when pages is omitted.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `inputPath` | string (minLength 1) | **yes** |  | Absolute path of the target PDF. |
+| `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `rotation` | `90` \| `180` \| `270` | **yes** |  | Clockwise rotation (degrees): 90 / 180 / 270. |
 | `pages` | string (minLength 1) | no |  | Target pages, "1,3-5" (1-based). All pages when omitted. |
-| `outputPath` | string (minLength 1) | no |  | Destination file path (absolute). When omitted, a base64 string is returned instead. |
+| `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
+| `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
 
