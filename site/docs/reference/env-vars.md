@@ -1,5 +1,5 @@
 ---
-description: Environment variables of each MCP server — PDF_SPEC_DIR / PDF_INPUT_DIRS / PDF_OUTPUT_DIR / PDF_SPEC_CACHE / PDF_READER_CONCURRENCY / PDF_VERIFY_VERAPDF / PDF_VERIFY_TRUST_ANCHORS / PDF_WRITER_FONT
+description: Environment variables of each MCP server — PDF_SPEC_DIR / PDF_INPUT_DIRS / PDF_OUTPUT_DIR / PDF_SPEC_CACHE / PDF_READER_CONCURRENCY / PDF_READER_MAX_FILE_SIZE_MB / PDF_VERIFY_MAX_FILE_SIZE_MB / PDF_WRITER_MAX_FILE_SIZE_MB / PDF_VERIFY_VERAPDF / PDF_VERIFY_TRUST_ANCHORS / PDF_WRITER_FONT
 ---
 
 # Environment Variables
@@ -14,13 +14,18 @@ pdf-spec requires `PDF_SPEC_DIR`. pdf-reader (0.35.0 or later), pdf-verify (0.36
 | `PDF_AGENT_STACK_CONFIG` | pdf-reader, pdf-verify, pdf-writer | Optional | Location of the configuration file. Default `~/.config/pdf-agent-stack/config.json` |
 | `PDF_SPEC_CACHE_DIR` | pdf-spec | Optional | Where the on-disk index cache lives (v0.5.0+). Default `${XDG_CACHE_HOME:-~/.cache}/pdf-spec-mcp`, about 18 MB for the whole corpus |
 | `PDF_SPEC_CACHE` | pdf-spec | Optional | `off` (also `0` / `false`) disables cache reads and writes |
+| `PDF_READER_MAX_FILE_SIZE_MB` | pdf-reader | Optional | Size limit, in MiB, for reads that load the whole file. Default `200`. Tools that read only the ranges they need are not limited ([pdf-reader-mcp](/mcp/pdf-reader#environment-variables)) |
 | `PDF_READER_CONCURRENCY` | pdf-reader | Optional | Cap on concurrent remote fetches in `read_url`. Default `4` |
 | `PDF_READER_RENDER_TIMEOUT_MS` | pdf-reader | Optional | Per-page budget for `render_page`. Default 20,000 ms; a page that overruns is named in the omissions instead of taking the server down |
+| `PDF_VERIFY_MAX_FILE_SIZE_MB` | pdf-verify | Optional | Size limit, in MiB, of the file to check. Default `200` (since 0.37.0; through 0.36.x the limit was a fixed 100 MiB). A value that is not a positive number is read as the default. Every tool holds the whole file in memory |
 | `PDF_VERIFY_VERAPDF` | pdf-verify | Optional | veraPDF executable path (falls back to PATH lookup → built-in rules) |
 | `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | Optional | Trust anchor certificates: certificate files (`*.pem` `*.crt` `*.cer` `*.der`) or folders of them, several separated by `:` (`;` on Windows). `trustAnchors` in the configuration file. Since 0.36.0 they cannot be passed as a tool argument |
 | `PDF_VERIFY_TRUSTED_OCSP_RESPONDERS` | pdf-verify | Optional | Certificates of OCSP responders to trust; same format. `trustedOcspResponders` in the configuration file |
 | `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | Optional | Non-public hosts that `check_revocation: "online"` may contact (comma-separated). `privateHosts` in the configuration file |
 | `PDF_WRITER_FONT` | pdf-writer | Effectively required for CJK output | Default font (single-face .ttf/.otf) |
+| `PDF_WRITER_MAX_FILE_SIZE_MB` | pdf-writer | Optional | Size limit, in MiB, of an input PDF. Default `200` (since 0.36.0; through 0.35.x the limit was a fixed 100 MiB). `merge_pdfs` applies the same limit to the total of its inputs. A value that is not a positive number is read as the default |
+
+A file over the limit is refused with `FILE_TOO_LARGE`, and `example.env` in the response's `next_actions` (`raise_size_limit`) holds a value that lets that file through ([Error Codes](/reference/error-codes)). Raising a limit raises memory use as well.
 
 Development only: `TEST_FONT_PATH` (enables pdf-writer's font-dependent tests)
 
