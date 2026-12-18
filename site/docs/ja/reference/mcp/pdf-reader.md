@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.36.1 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.38.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.36.1 の全 19 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.36.1** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.38.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -29,7 +29,7 @@ description: "pdf-reader-mcp v0.36.1 の全 19 ツールの引数・型・既定
 | [`inspect_tags`](#inspect-tags) | アクセシビリティ評価のために、タグ付き PDF の構造ツリーを分析する。 |
 | [`inspect_struct_parents`](#inspect-struct-parents) | タグ付き PDF で、ページの内容を構造要素へ結び付けているものを数える。 |
 | [`inspect_fonts`](#inspect-fonts) | PDF 文書で使われている全フォントをプロパティ付きで一覧する。 |
-| [`inspect_annotations`](#inspect-annotations) | PDF 文書内の全注釈を抽出して種類別に分類する。 |
+| [`inspect_annotations`](#inspect-annotations) | Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen. |
 | [`inspect_signatures`](#inspect-signatures) | PDF 文書のデジタル署名フィールドを調べる。 |
 | [`extract_tables`](#extract-tables) | タグ付き PDF の全 `<Table>` サブツリーを、構造化された行/セルのリストとして抽出する。 |
 | [`extract_structured_text`](#extract-structured-text) | タグ付き PDF のテキストを論理コンテンツ順で抽出し、各断片に構造タイプのラベルを付ける。 |
@@ -694,7 +694,7 @@ PDF 文書で使われている全フォントをプロパティ付きで一覧�
 
 **Inspect PDF Annotations**
 
-PDF 文書内の全注釈を抽出して種類別に分類する。
+Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen.
 
 ### 引数
 
@@ -706,12 +706,12 @@ PDF 文書内の全注釈を抽出して種類別に分類する。
 
 ### 戻り値
 
-注釈総数・種類別（Link, Widget, Highlight, Text 等）とページ別の内訳・リンク/フォーム/マークアップ有無のフラグ・個別詳細。
+Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed).
 
-例:
-- フォームフィールド（Widget 注釈）の有無を確認
-- 文書内の全リンクを探す
-- マークアップ注釈（ハイライト・コメント）の棚卸し
+Examples:
+- Check for form fields (Widget annotations)
+- Find all links in a document
+- Inventory markup annotations (highlights, comments)
 
 ::: details 呼び出し例 — 「注釈はあるか」
 - 実測: v0.15.0

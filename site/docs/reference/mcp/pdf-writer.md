@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-writer-mcp v0.36.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-writer-mcp v0.37.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-writer-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-writer-mcp v0.36.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.36.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.37.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-writer).
@@ -199,7 +199,7 @@ The call shape matches [`create_text_pdf`](#create-text-pdf) (`headers` and `row
 ::: warning Deprecated
 :::
 
-Update an existing PDF's metadata (the Info dictionary). Only the given fields change; the rest are preserved. At least one of title / author / subject / keywords / creator / tdmReservation is required. In documents with XMP (/Metadata), dc:title etc. are synchronized to prevent divergence; XMP values you did not pass are carried over as written (other languages of dc:title, every dc:creator, unknown namespaces). On a PDF 2.0 input the values go to XMP and no new Info entries are added (ISO 32000-2 14.3.3 deprecates Info metadata); on a PDF/UA-2 input the existing Info entries are moved to XMP and removed. The output keeps the version of its input. tdmReservation (0 | 1) and tdmPolicy (URL) write the W3C TDM Reservation Protocol statement to XMP (tdm:reservation / tdm:policy, namespace http://www.w3.org/ns/tdmrep/); a document without XMP gets one. When the document declares PDF/A, the tdmrep schema is also described in pdfaExtension:schemas, so veraPDF does not fail ISO 19005-2 6.6.2.3 on it. For signed PDFs, preserveSignatures: true updates while keeping the signatures intact.
+Update an existing PDF's metadata (the Info dictionary). Only the given fields change; the rest are preserved. At least one of title / author / subject / keywords / creator / tdmReservation is required. In documents with XMP (/Metadata), dc:title etc. are synchronized to prevent divergence; XMP values you did not pass are carried over as written (other languages of dc:title, every dc:creator, unknown namespaces). On a PDF 2.0 input the values go to XMP and no new Info entries are added (ISO 32000-2 14.3.3 deprecates Info metadata); on a PDF/UA-2 input the existing Info entries are moved to XMP and removed. The output keeps the version of its input. tdmReservation (0 | 1) and tdmPolicy (URL) write the W3C TDM Reservation Protocol statement to XMP (tdm:reservation / tdm:policy, namespace http://www.w3.org/ns/tdmrep/); a document without XMP gets one. When the document declares PDF/A, the tdmrep schema is also described in pdfaExtension:schemas, so veraPDF does not fail ISO 19005-2 6.6.2.3 on it. For signed PDFs, preserveSignatures: true appends an incremental update that leaves the existing bytes unchanged.
 
 ### Parameters
 
@@ -213,11 +213,11 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 | `creator` | string | no |  | Creating application name. |
 | `tdmReservation` | `0` \| `1` | no |  | W3C TDM Reservation Protocol (TDMRep) rights statement, written to XMP as tdm:reservation: 1 = text-and-data-mining rights are reserved, 0 = they are not. Not written unless given. In a PDF/A document the tdmrep schema is also described in pdfaExtension:schemas, which ISO 19005 requires for a non-predefined namespace. |
 | `tdmPolicy` | string | no |  | URL of the TDM policy (tdm:policy). Requires tdmReservation. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info Documents with XMP also sync dc:title and similar
 Only the Info dictionary would otherwise diverge from XMP. At least one of `title` / `author` / `subject` / `keywords` / `creator` is required.
@@ -246,7 +246,7 @@ Merge multiple PDFs into one, in the given order. Document metadata is carried o
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -309,7 +309,7 @@ Split a PDF into multiple files by page range. Each element of ranges becomes on
 | `outputFolder` | string (minLength 1) | **yes** |  | Folder for the parts, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "parts" or "." for the output folder itself. Missing subfolders are created. Replaces outputDir (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `prefix` | string (minLength 1) | no |  | Output filename prefix (no folder separators). Default "<input name>-part". |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on each output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -334,7 +334,7 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -394,7 +394,7 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -423,7 +423,7 @@ Reorder pages. order must list every page exactly once, in the new order. Pages 
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -441,7 +441,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Add Bookmarks (Outline)**
 
-Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with children. For signed PDFs, preserveSignatures: true sets them while keeping the signatures intact. When the input declares PDF/UA-2, each bookmark goes to a structure destination as ISO 14289-2 §8.8 requires: a GoTo action whose SD names the structure element that starts on the target page, with D kept as the page destination for viewers that do not read SD. A page with no structure content gets a page destination and is named in warnings (v0.27.0).
+Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with children. For signed PDFs, preserveSignatures: true sets them in an incremental update that leaves the existing bytes unchanged. When the input declares PDF/UA-2, each bookmark goes to a structure destination as ISO 14289-2 §8.8 requires: a GoTo action whose SD names the structure element that starts on the target page, with D kept as the page destination for viewers that do not read SD. A page with no structure content gets a page destination and is named in warnings (v0.27.0).
 
 ### Parameters
 
@@ -449,11 +449,11 @@ Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `bookmarks` | any[] | **yes** |  | Array of bookmarks, each { title, page, open?, children? }. page is 1-based. Nest via children — up to 8 levels and 2000 entries in total. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Existing bookmarks are replaced
 This is a replace, not an append.
@@ -471,7 +471,7 @@ To keep signatures, pass `preserveSignatures: true` (incremental update). Set `a
 
 **Add Annotation**
 
-Add one annotation to a page: sticky note (text), highlight, or rectangle (square). Coordinates are in PDF space (origin bottom-left, pt). For signed PDFs, preserveSignatures: true appends an incremental update without invalidating existing signatures (in tagged documents the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance).
+Add one annotation to a page: sticky note (text), highlight, or rectangle (square). Coordinates are in PDF space (origin bottom-left, pt). For signed PDFs, preserveSignatures: true appends an incremental update that leaves the existing bytes unchanged (in tagged documents the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance).
 
 ### Parameters
 
@@ -492,11 +492,11 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `interiorColor` | string | no |  | Fill colour for square (#rrggbb). |
 | `icon` | `"Note"` \| `"Comment"` \| `"Key"` \| `"Help"` \| `"NewParagraph"` \| `"Paragraph"` \| `"Insert"` | no |  | Icon for text notes. Default Note. |
 | `open` | boolean | no |  | Whether the text note starts open. Default false. |
-| `preserveSignatures` | boolean | no |  | Add the annotation to a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3. |
+| `preserveSignatures` | boolean | no |  | Add the annotation to a signed PDF by appending an incremental update, which leaves the existing bytes unchanged (ISO 32000-2 §12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info Coordinates are PDF space
 Origin bottom-left, pt. Pass the rectangles pdf-reader-mcp's `locate_objects` / `extract_structured_text` (`include_bbox`) return as-is. In tagged documents the annotation is enclosed in an Annot structure element (PDF/UA 7.18.1-1); alt text for assistive technology goes in `alt`.
@@ -560,11 +560,11 @@ Stamp a page number on each page. In tagged PDFs the stamp is wrapped as an Arti
 | `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `pages` | string (minLength 1) | no |  | Pages to stamp, "1,3-5,8-" (1-based). All when omitted. Use "2-" to skip a cover page. |
 | `startAt` | integer (-9007199254740991–9007199254740991) | no |  | First number to stamp. Default 1. Useful to start at 1 after skipping a cover page. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip Artifact in tagged PDFs
 The stamp is wrapped as an Artifact, preserving PDF/UA conformance. Formats containing CJK text need a font.
@@ -597,11 +597,11 @@ Overlay a diagonal watermark across the middle of each page ("社外秘" / "DRAF
 | `behind` | boolean | no |  | Draw behind the content. Default true. false draws over it (to strengthen the tamper-deterrent claim). |
 | `fontPath` | string (minLength 1) | no |  | Path of the font file to embed (.ttf / .otf): relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. Required for characters outside WinAnsiEncoding (Japanese, for example). .ttc (TrueType Collection) is not supported. Can also be set via the PDF_WRITER_FONT environment variable. |
 | `pages` | string (minLength 1) | no |  | Target pages, "1,3-5,8-" (1-based). All when omitted. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip Artifact in tagged PDFs
 The watermark is wrapped as an Artifact, preserving PDF/UA conformance. CJK strings need a font.
@@ -663,7 +663,7 @@ Fill field values into an existing PDF's interactive form (AcroForm). If you do 
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip When you do not know the field names
 Pass one nonexistent name — the error lists every field name and type. Branch on `code`; do not parse the message text.
@@ -720,7 +720,7 @@ Flatten an existing PDF's interactive form (AcroForm), keeping the filled appear
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Tagged PDFs are refused by default
 Widget annotations disappear and Form structure elements are left dangling. `allowBreakingTags: true` forces it, and the file is no longer PDF/UA-conformant.
@@ -738,7 +738,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Tag Form Fields (PDF/UA repair)**
 
-Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). Pass human-readable names for screen readers via labels. On a PDF/UA-2 document each newly bound widget without /Contents also gets one (ISO 14289-2 §8.10.2.3; no Lbl is created): the label, else the existing /TU, else the field name. Widgets already bound to the structure tree are skipped, so it is safe to run repeatedly. Untagged documents are out of scope (rebuild with the create tools' tagged: true, or run ensure_tagged first). For signed PDFs, preserveSignatures: true repairs while keeping the signatures intact (approval signatures only; certification signatures are refused).
+Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). Pass human-readable names for screen readers via labels. On a PDF/UA-2 document each newly bound widget without /Contents also gets one (ISO 14289-2 §8.10.2.3; no Lbl is created): the label, else the existing /TU, else the field name. Widgets already bound to the structure tree are skipped, so it is safe to run repeatedly. Untagged documents are out of scope (rebuild with the create tools' tagged: true, or run ensure_tagged first). For signed PDFs, preserveSignatures: true repairs in an incremental update that leaves the existing bytes unchanged (approval signatures only; certification signatures are refused).
 
 ### Parameters
 
@@ -746,11 +746,11 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `labels` | object | no |  | Field name → human-readable alternate name (/TU) — what a screen reader speaks. Example: {"user.name": "氏名", "agree": "利用規約に同意する"}. Omitted fields fall back to the field name as /TU, reported in warnings. A nonexistent field name errors, listing every field name. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info Untagged documents are out of scope
 This repairs a tagged PDF's form to PDF/UA-1 (Widgets enclosed in Form, `/Tabs S`, `/TU`). It is idempotent. For an untagged file, run `ensure_tagged` first or build with `tagged: true`.
@@ -777,11 +777,11 @@ Put an existing PDF onto the PDF/UA "vessel". If it is already tagged, the struc
 | `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `title` | string (minLength 1) | no |  | Document title (required by PDF/UA-1 7.1 / PDF/UA-2 8.11.1). Falls back to the existing Info Title, then the XMP dc:title. |
 | `lang` | string | no |  | Natural language of the document (BCP 47, e.g. "ja"). Required by PDF/UA-1 7.2 / PDF/UA-2 8.4.4. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: danger This writes a declaration, not proof of conformance
 It writes pdfuaid into XMP. Applied to a non-conforming document it produces a PDF claiming conformance it does not have. After writing, always measure with pdf-verify-mcp `validate_conformance` (`flavour: "pdfua-1"`). If you cannot measure it, do not write the declaration.
@@ -840,14 +840,7 @@ Already tagged, so the structure tree was left untouched and only missing docume
 
 **Ensure PDF/A (archival conformance scaffold)**
 
-Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of `ensure_tagged`). Supplies only missing document-level requirements:
-
-- trailer `/ID` (ISO 32000-1 14.4)
-- sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded)
-- XMP pdfaid
-- **-4 flavours additionally** set the header to PDF 2.0 and delete the Info dictionary (−4 forbids Info unless the catalog has `/PieceInfo` — stricter than ISO 32000-2 §14.3.3)
-
-Content, structure tree and fonts are never touched.
+Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). 
 
 | `flavour` | What it claims |
 | --- | --- |
@@ -855,11 +848,7 @@ Content, structure tree and fonts are never touched.
 | `pdfa-4` | PDF 2.0. Every attachment must itself be PDF/A |
 | `pdfa-4f` | PDF 2.0 with non-PDF/A attachments (CSV / JSON) |
 
-This is preparation for claiming PDF/A, not a guarantee of conformance. Unembedded fonts, encryption, JavaScript and LZW are not repaired. Writing pdfaid is the document claiming "I am PDF/A"; applied to a non-conforming file it produces a PDF that lies about itself (a warning is always returned). Measure with pdf-verify-mcp `validate_conformance` (same flavour). The verdict is veraPDF's.
-
-- Apply **after** `attach_file` when the document carries machine-readable attachments
-- Signed PDFs: `preserveSignatures: true` (approval signatures only; certification refused)
-- `-4` × `preserveSignatures` is refused unless the input is already PDF 2.0 **The -4 flavours are refused (INVALID_ARGUMENT, next_actions: flavour "pdfa-3b") when the input declares PDF/UA-1**: PDF/A-4 needs a PDF 2.0 header and PDF/UA-1 allows only 1.0 to 1.7 (ISO 14289-1 §6.1). Conversely, **"pdfa-3b" is refused (next_actions: flavour "pdfa-4") when the input declares PDF/UA-2**, which requires PDF 2.0 (ISO 14289-2 §6.1) while PDF/A-3 requires a PDF 1.x header. PDF/A-4 and PDF/UA-2 can both hold (v0.27.0). The result reports previousDeclaration — the PDF/A the input already claimed, { part, conformance } or null (it replaced wasDeclared in v0.24.0).
+ Supplies only the missing document-level requirements: the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours additionally set the header to PDF 2.0 and delete the Info dictionary** — this is the explicit conversion to PDF 2.0. "pdfa-3b" is refused on a PDF 2.0 input (PDF/A-3 needs a %PDF-1.n header and versions are never lowered). (-4 forbids Info unless the catalog has /PieceInfo — stricter than ISO 32000-2 14.3.3). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"** — plain "pdfa-4" requires every attachment to be PDF/A itself, so bundling CSV or JSON (e.g. an invoice PDF that carries its data) would not conform. **IMPORTANT**: this is preparation for claiming PDF/A, not a guarantee of conformance. Violations such as unembedded fonts, encryption, JavaScript or LZW are not repaired. **Writing pdfaid into XMP is the document claiming "I am PDF/A"** — applied to a non-conforming document it produces **a PDF that lies about itself** (which is why a warning is always returned). Always confirm with pdf-verify-mcp's validate_conformance (flavour: the same value) — the verdict is veraPDF's, and since ISO 19005 clauses cannot be quoted, the strongest statement is "veraPDF judged it so". When the document carries machine-readable attachments, apply it **after** attach_file. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused). However, **the -4 flavours combined with preserveSignatures are refused unless the input is already PDF 2.0** (an incremental update cannot rewrite the file header, and rewriting the header means rewriting the whole file). **The -4 flavours are refused (INVALID_ARGUMENT, next_actions: flavour "pdfa-3b") when the input declares PDF/UA-1**: PDF/A-4 needs a PDF 2.0 header and PDF/UA-1 allows only 1.0 to 1.7 (ISO 14289-1 §6.1). Conversely, **"pdfa-3b" is refused (next_actions: flavour "pdfa-4") when the input declares PDF/UA-2**, which requires PDF 2.0 (ISO 14289-2 §6.1) while PDF/A-3 requires a PDF 1.x header. PDF/A-4 and PDF/UA-2 can both hold (v0.27.0). The result reports previousDeclaration — the PDF/A the input already claimed, { part, conformance } or null (it replaced wasDeclared in v0.24.0).
 
 ### Parameters
 
@@ -867,11 +856,11 @@ This is preparation for claiming PDF/A, not a guarantee of conformance. Unembedd
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **yes** |  | Path of the PDF to read: relative to the input folders or the output folder set when the server was started (PDF_INPUT_DIRS / PDF_OUTPUT_DIR; a relative path is looked up in each), or an absolute path inside them. |
 | `flavour` | `"pdfa-3b"` \| `"pdfa-4"` \| `"pdfa-4f"` | no |  | The PDF/A to claim. Default `"pdfa-3b"`. See the flavour table above. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: danger This writes a declaration, not proof of conformance
 It writes pdfaid into XMP. Unembedded fonts, encryption and JavaScript are not repaired. Applied to a non-conforming document it produces a PDF claiming conformance it does not have. After writing, always measure with pdf-verify-mcp `validate_conformance`, passing the same flavour string. If you cannot measure it, do not write the declaration. A PDF/A result stops at "veraPDF judged it COMPLIANT".
@@ -937,11 +926,11 @@ Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and t
 | `description` | string (minLength 1) | no |  | Description of the attachment (/Desc; CJK fine). |
 | `mimeType` | string (minLength 1) | no |  | MIME type. Inferred from the extension when omitted (e.g. .csv → text/csv). |
 | `relationship` | `"Source"` \| `"Data"` \| `"Alternative"` \| `"Supplement"` \| `"Unspecified"` | no |  | Relation to the document content (PDF/A-3 §6.8). Data = machine-readable data with the same content as the document (invoice XML/CSV etc.) / Source = the source data of the document / Alternative = an alternative representation / Supplement = supplementary material / Unspecified = unknown (default). PDF/A-3 requires a meaningful value, so omission warns. |
-| `preserveSignatures` | boolean | no |  | Edit a signed PDF via an incremental update (appending) without invalidating existing signatures. Default false. The original bytes are untouched, so /ByteRange holds. Changes beyond the certification (DocMDP) permission level are refused. |
+| `preserveSignatures` | boolean | no |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning PDF/A-3 requires a meaningful `relationship`
 Pass `Source` / `Data` / `Alternative` / `Supplement`. Omitting it warns and the value is `Unspecified` (ISO 19005-3 §6.8).
@@ -1011,7 +1000,7 @@ Rotate pages clockwise (90/180/270 degrees). All pages when pages is omitted.
 | `outputFile` | string (minLength 1) | no |  | Name of the PDF to write, relative to the output folder set when the server was started (PDF_OUTPUT_DIR), e.g. "report.pdf" or "2026/report.pdf". Must end with .pdf; missing subfolders are created; absolute paths and ".." are refused. When omitted, a base64 string is returned instead. Replaces outputPath (removed in 0.35.0). |
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
-| `allowBreakingSignatures` | boolean | no |  | When the target is digitally signed (detected via /ByteRange), the default is an error. Set true to proceed, accepting that the signatures become invalid. |
+| `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning Always pass `outputFile`
 Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.

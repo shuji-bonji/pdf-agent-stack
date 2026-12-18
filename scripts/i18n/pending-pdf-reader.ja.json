@@ -1,0 +1,14 @@
+[
+  {
+    "key": "inspect_annotations|prose",
+    "src": "172579ac095e88393969692bfca6b7bf",
+    "en": "Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen.",
+    "stale": true
+  },
+  {
+    "key": "inspect_annotations|returns",
+    "src": "745371119301e0b3187500a44b9b44f4",
+    "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed).\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
+    "stale": true
+  }
+]

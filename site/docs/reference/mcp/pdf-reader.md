@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.36.1 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.38.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.36.1 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.36.1** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.38.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -29,7 +29,7 @@ Auto-generated from the `tools/list` handshake of **v0.36.1** (19 tools). Do not
 | [`inspect_tags`](#inspect-tags) | Analyze the Tagged PDF structure tree for accessibility assessment. |
 | [`inspect_struct_parents`](#inspect-struct-parents) | Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. |
 | [`inspect_fonts`](#inspect-fonts) | List all fonts used in a PDF document with their properties. |
-| [`inspect_annotations`](#inspect-annotations) | Extract and categorize all annotations in a PDF document. |
+| [`inspect_annotations`](#inspect-annotations) | Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen. |
 | [`inspect_signatures`](#inspect-signatures) | Examine digital signature fields in a PDF document. |
 | [`extract_tables`](#extract-tables) | Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list, optionally rendered as Markdown tables. |
 | [`extract_structured_text`](#extract-structured-text) | Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type. |
@@ -699,7 +699,7 @@ Examples:
 
 **Inspect PDF Annotations**
 
-Extract and categorize all annotations in a PDF document.
+Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen.
 
 ### Parameters
 
@@ -711,7 +711,7 @@ Extract and categorize all annotations in a PDF document.
 
 ### Returns
 
-Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details.
+Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed).
 
 Examples:
 - Check for form fields (Widget annotations)

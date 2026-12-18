@@ -1,5 +1,5 @@
 ---
-description: "pdf-writer-mcp v0.36.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-writer-mcp v0.37.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-writer-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-writer-mcp v0.36.0 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.36.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.37.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-writer)へ。
@@ -19,21 +19,21 @@ description: "pdf-writer-mcp v0.36.0 の全 20 ツールの引数・型・既定
 | [`create_text_pdf`](#create-text-pdf) | プレーンテキストから PDF を生成する。 |
 | [`create_markdown_pdf`](#create-markdown-pdf) | Markdown から PDF を生成する。 |
 | [`create_table_pdf`](#create-table-pdf) | ヘッダと行データから罫線付きの表 PDF を生成する。 |
-| [`set_metadata`](#set-metadata) | 既存 PDF のメタデータ(Info 辞書)を更新する。 |
+| [`set_metadata`](#set-metadata) | Update an existing PDF's metadata (the Info dictionary). |
 | [`merge_pdfs`](#merge-pdfs) | 複数の PDF を指定順に 1 つへ結合する。 |
 | [`split_pdf`](#split-pdf) | PDF をページ範囲ごとに複数ファイルへ分割する。 |
 | [`extract_pages`](#extract-pages) | 指定ページだけを含む新しい PDF を作る。 |
 | [`delete_pages`](#delete-pages) | 指定ページを削除した新しい PDF を作る。 |
 | [`reorder_pages`](#reorder-pages) | ページを並べ替える。 |
-| [`add_bookmarks`](#add-bookmarks) | PDF にしおり(アウトライン)を設定する。 |
-| [`add_annotation`](#add-annotation) | ページに注釈を 1 つ追加する。 |
+| [`add_bookmarks`](#add-bookmarks) | Set the bookmarks (outline) of a PDF. |
+| [`add_annotation`](#add-annotation) | Add one annotation to a page: sticky note (text), highlight, or rectangle (square). |
 | [`stamp_page_numbers`](#stamp-page-numbers) | 各ページにページ番号を刻む。 |
 | [`add_watermark`](#add-watermark) | 各ページの中央に斜めの透かし文字を重ねる("社外秘" / "DRAFT" / "COPY" 等)。 |
 | [`fill_form`](#fill-form) | 既存 PDF の対話フォーム（AcroForm）にフィールド値を流し込む。 |
 | [`flatten_form`](#flatten-form) | 既存 PDF の対話フォーム（AcroForm）をフラット化し、記入済みの見た目を保ったまま非対話にする。 |
-| [`tag_form_fields`](#tag-form-fields) | タグ付き PDF のフォームを PDF/UA-1 準拠へ修復する。 |
+| [`tag_form_fields`](#tag-form-fields) | Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). |
 | [`ensure_tagged`](#ensure-tagged) | 既存 PDF に、PDF/UA の宣言と文書レベルの要件を足す。 |
-| [`ensure_pdfa`](#ensure-pdfa) | 既存 PDF に、PDF/A の宣言と文書レベルの要件を足す（ensure_tagged の PDF/A 版）。 |
+| [`ensure_pdfa`](#ensure-pdfa) | Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). |
 | [`attach_file`](#attach-file) | PDF にファイルを埋め込む(添付する)。 |
 | [`rotate_pages`](#rotate-pages) | ページを時計回りに回転する(90/180/270 度)。 |
 
@@ -199,7 +199,7 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 ::: warning 非推奨
 :::
 
-既存 PDF のメタデータ(Info 辞書)を更新する。指定したフィールドのみ変更し、他は保持する。title / author / subject / keywords / creator / tdmReservation のうち最低 1 つが必要。XMP(/Metadata)を持つ文書では dc:title 等も同期して不整合を防ぐ。渡していない XMP の値は書かれていたとおりに残す（dc:title の他の言語、すべての dc:creator、未知の名前空間）。PDF 2.0 の入力では値を XMP に書き、Info には項目を足さない（ISO 32000-2 14.3.3 は Info のメタデータを非推奨にしている）。PDF/UA-2 の入力では、既存の Info の項目を XMP に移してから消す。出力は入力の版のまま。tdmReservation（0 | 1）と tdmPolicy（URL）は W3C TDM Reservation Protocol の意思表示を XMP に書く（tdm:reservation / tdm:policy、名前空間 http://www.w3.org/ns/tdmrep/）。XMP を持たない文書には新しく作る。文書が PDF/A を宣言している場合は tdmrep スキーマを pdfaExtension:schemas にも記述するため、veraPDF が ISO 19005-2 6.6.2.3 で落とすことはない。署名済み PDF には preserveSignatures: true で署名を保持したまま更新できる。
+Update an existing PDF's metadata (the Info dictionary). Only the given fields change; the rest are preserved. At least one of title / author / subject / keywords / creator / tdmReservation is required. In documents with XMP (/Metadata), dc:title etc. are synchronized to prevent divergence; XMP values you did not pass are carried over as written (other languages of dc:title, every dc:creator, unknown namespaces). On a PDF 2.0 input the values go to XMP and no new Info entries are added (ISO 32000-2 14.3.3 deprecates Info metadata); on a PDF/UA-2 input the existing Info entries are moved to XMP and removed. The output keeps the version of its input. tdmReservation (0 | 1) and tdmPolicy (URL) write the W3C TDM Reservation Protocol statement to XMP (tdm:reservation / tdm:policy, namespace http://www.w3.org/ns/tdmrep/); a document without XMP gets one. When the document declares PDF/A, the tdmrep schema is also described in pdfaExtension:schemas, so veraPDF does not fail ISO 19005-2 6.6.2.3 on it. For signed PDFs, preserveSignatures: true appends an incremental update that leaves the existing bytes unchanged.
 
 ### 引数
 
@@ -213,11 +213,11 @@ Markdown から PDF を生成する。見出し・段落・箇条書き/番号�
 | `creator` | string | 任意 |  | 作成アプリケーション名。 |
 | `tdmReservation` | `0` \| `1` | 任意 |  | W3C TDM Reservation Protocol（TDMRep）の権利表示。XMP に tdm:reservation として書く。1 = テキスト・データマイニングの権利を留保する、0 = 留保しない。指定しなければ書かない。PDF/A 文書では tdmrep スキーマを pdfaExtension:schemas にも記述する（定義済みでない名前空間に対して ISO 19005 が要求する）。 |
 | `tdmPolicy` | string | 任意 |  | TDM ポリシーの URL（tdm:policy）。tdmReservation が必要。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info XMP がある文書では dc:title 等も同期します
 Info 辞書だけを変えて XMP と食い違わないようにします。`title` / `author` / `subject` / `keywords` / `creator` の少なくとも 1 つが必須です。
@@ -248,7 +248,7 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -313,7 +313,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 | `outputFolder` | string (minLength 1) | **必須** |  | 分割した PDF を置くフォルダー。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "parts"。書くフォルダーそのものなら "."）。無いサブフォルダーは作られる。outputDir（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `prefix` | string (minLength 1) | 任意 |  | 出力ファイル名の接頭辞（フォルダーの区切り文字は使えない）。既定は "<入力ファイル名>-part"。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら各出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -340,7 +340,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -402,7 +402,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -433,7 +433,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -451,7 +451,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 **Add Bookmarks (Outline)**
 
-PDF にしおり(アウトライン)を設定する。既存のしおりは置換される。children で入れ子にできる。署名済み PDF には preserveSignatures: true で署名を保持したまま設定できる。入力が PDF/UA-2 を宣言しているときは、ISO 14289-2 §8.8 が求めるとおり、各しおりの行き先を構造の行き先にする: GoTo アクションの SD に対象ページで始まる構造要素を書き、SD を読まないビューアのために D にはページの行き先を残す。構造の内容を持たないページはページの行き先にし、warnings で名指しする（v0.27.0）。
+Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with children. For signed PDFs, preserveSignatures: true sets them in an incremental update that leaves the existing bytes unchanged. When the input declares PDF/UA-2, each bookmark goes to a structure destination as ISO 14289-2 §8.8 requires: a GoTo action whose SD names the structure element that starts on the target page, with D kept as the page destination for viewers that do not read SD. A page with no structure content gets a page destination and is named in warnings (v0.27.0).
 
 ### 引数
 
@@ -459,11 +459,11 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `bookmarks` | any[] | **必須** |  | しおりの配列。各要素は { title, page, open?, children? }。page は 1 始まり。children で階層化でき、最大 8 階層・合計 2000 件まで。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning 既存のしおりを置換します
 追加ではなく置き換えです。
@@ -481,9 +481,7 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 
 **Add Annotation**
 
-ページに注釈を 1 つ追加する。付箋（text）・ハイライト（highlight）・矩形（square）に対応し、座標は PDF 座標系（左下原点・pt）で指定する。
-
-署名済み PDF には preserveSignatures: true を使うと、既存署名を無効化せず増分更新で追加できる。タグ付き文書では Annot 構造要素への内包も増分に含まれ、PDF/UA 準拠が保たれる。
+Add one annotation to a page: sticky note (text), highlight, or rectangle (square). Coordinates are in PDF space (origin bottom-left, pt). For signed PDFs, preserveSignatures: true appends an incremental update that leaves the existing bytes unchanged (in tagged documents the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance).
 
 ### 引数
 
@@ -504,11 +502,11 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 | `interiorColor` | string | 任意 |  | square の塗り色(#rrggbb)。 |
 | `icon` | `"Note"` \| `"Comment"` \| `"Key"` \| `"Help"` \| `"NewParagraph"` \| `"Paragraph"` \| `"Insert"` | 任意 |  | text のアイコン。既定 Note。 |
 | `open` | boolean | 任意 |  | text を開いた状態にするか。既定 false。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で注釈を追加する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。タグ付き PDF では Annot 構造要素への内包も増分に含めて PDF/UA 準拠を維持する。認証署名（DocMDP）では P=3 のときのみ許可。 |
+| `preserveSignatures` | boolean | 任意 |  | Add the annotation to a signed PDF by appending an incremental update, which leaves the existing bytes unchanged (ISO 32000-2 §12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info 座標は PDF 座標系
 左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`include_bbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
@@ -572,11 +570,11 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 | `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `pages` | string (minLength 1) | 任意 |  | 番号を刻むページ指定。"1,3-5,8-" 形式(1 始まり)。省略時は全ページ。表紙を除くなら "2-" のように指定する。 |
 | `startAt` | integer (-9007199254740991–9007199254740991) | 任意 |  | 最初に刻む番号。既定 1。表紙を除いて 1 から始めたい場合などに使う。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip タグ付き PDF では Artifact
 ページ番号は Artifact として囲むため、PDF/UA 準拠が保たれます。日本語を含む `format` にはフォントが必須です。
@@ -609,11 +607,11 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 | `behind` | boolean | 任意 |  | 本文の背面に敷くか。既定 true。false にすると本文の上に重なる(改ざん防止の主張を強めたい場合)。 |
 | `fontPath` | string (minLength 1) | 任意 |  | 埋め込むフォントファイル（.ttf / .otf）のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。WinAnsiEncoding に無い文字（日本語など）を含む場合は必須。.ttc（TrueType Collection）は非対応。環境変数 PDF_WRITER_FONT でも指定できる。 |
 | `pages` | string (minLength 1) | 任意 |  | 対象ページ指定。"1,3-5,8-" 形式(1 始まり)。省略時は全ページ。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip タグ付き PDF では Artifact
 透かしは Artifact として囲むため、PDF/UA 準拠が保たれます。日本語の文字列にはフォントが必須です。
@@ -679,7 +677,7 @@ PDF にしおり(アウトライン)を設定する。既存のしおりは置�
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: tip フィールド名が分からないとき
 存在しない名前を 1 つ渡すと、エラーに全フィールド名と型が列挙されます。メッセージ文字列ではなく `code` で分岐してください。
@@ -738,7 +736,7 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning タグ付き PDF では既定で拒否
 Widget 注釈が消えて Form 構造要素が宙に浮くためです。`allowBreakingTags: true` で強行できますが、PDF/UA 準拠でなくなります。
@@ -756,15 +754,7 @@ Widget 注釈が消えて Form 構造要素が宙に浮くためです。`allowB
 
 **Tag Form Fields (PDF/UA repair)**
 
-タグ付き PDF のフォームを PDF/UA-1 準拠へ修復する。行うのは次の 3 つ:
-
-- Widget 注釈を Form 構造要素に内包する（7.18.4-1）
-- 対象ページに /Tabs S を立てる（7.18.3-1）
-- フィールドに代替名 /TU を付与する（7.18.1-3）
-
-labels でスクリーンリーダー向けの人間可読な名前を渡すこと。PDF/UA-2 の文書では、新しく内包した Widget に /Contents が無ければ、それも書く（ISO 14289-2 §8.10.2.3。Lbl は作らない）。値は label、無ければ既存の /TU、それも無ければフィールド名。既に構造木に結ばれた Widget はスキップするため、何度実行しても安全である。タグ無し文書は対象外（create 系の tagged: true で作り直すか、先に ensure_tagged を実行する）。
-
-署名済み PDF には preserveSignatures: true で署名を保持したまま修復できる（承認署名のみ。認証署名は拒否）。
+Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). Pass human-readable names for screen readers via labels. On a PDF/UA-2 document each newly bound widget without /Contents also gets one (ISO 14289-2 §8.10.2.3; no Lbl is created): the label, else the existing /TU, else the field name. Widgets already bound to the structure tree are skipped, so it is safe to run repeatedly. Untagged documents are out of scope (rebuild with the create tools' tagged: true, or run ensure_tagged first). For signed PDFs, preserveSignatures: true repairs in an incremental update that leaves the existing bytes unchanged (approval signatures only; certification signatures are refused).
 
 ### 引数
 
@@ -772,11 +762,11 @@ labels でスクリーンリーダー向けの人間可読な名前を渡すこ�
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `labels` | object | 任意 |  | フィールド名 → 人間可読な代替名(/TU)。スクリーンリーダが読み上げる名前で、例: {"user.name": "氏名", "agree": "利用規約に同意する"}。省略したフィールドはフィールド名を /TU に代用し、warnings で報告する。存在しないフィールド名を指定するとエラーに全フィールド名が列挙される。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info タグ無し文書は対象外
 タグ付き PDF のフォームを PDF/UA-1 へ修復します（Widget を Form へ内包、`/Tabs S`、`/TU`）。何度実行しても結果は同じです。タグ無しなら先に `ensure_tagged` か、作成時の `tagged: true` です。
@@ -814,11 +804,11 @@ labels でスクリーンリーダー向けの人間可読な名前を渡すこ�
 | `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `title` | string (minLength 1) | 任意 |  | 文書タイトル(PDF/UA-1 7.1 / PDF/UA-2 8.11.1 で必須)。省略時は既存 Info の Title、無ければ XMP の dc:title を使う。 |
 | `lang` | string | 任意 |  | 文書の自然言語(BCP 47。例 "ja")。PDF/UA-1 7.2 / PDF/UA-2 8.4.4 で必須。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: danger 書いたのは宣言。適合の証明ではない
 XMP に pdfuaid を書きます。適合していない文書に適用すると、適合していないのに適合を名乗った PDF になります。書いたら必ず pdf-verify-mcp の `validate_conformance`（`flavour: "pdfua-1"`）で測ってください。測れないなら宣言を書かないでください。
@@ -877,34 +867,7 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
 
 **Ensure PDF/A (archival conformance scaffold)**
 
-既存 PDF に、PDF/A の宣言と文書レベルの要件を足す（ensure_tagged の PDF/A 版）。
-
-| `flavour` | 名乗らせる内容 |
-| --- | --- |
-| `pdfa-3b` | 既定。PDF 1.7 基盤 |
-| `pdfa-4` | PDF 2.0。添付ファイル自身が PDF/A であること |
-| `pdfa-4f` | PDF 2.0。CSV / JSON などの非 PDF/A 添付向け |
-
-補うのは文書レベルの欠落要件だけである:
-
-- trailer の /ID（ISO 32000-1 14.4）
-- sRGB の OutputIntent（GTS_PDFA1。ICC プロファイルを生成して埋め込む）
-- XMP の pdfaid
-- **-4 系はさらに**ヘッダを PDF 2.0 にし、Info 辞書を削除する。これが PDF 2.0 への明示的な変換である（-4 は catalog に /PieceInfo が無い限り Info を許さない。ISO 32000-2 14.3.3 より厳しい）
-
-PDF 2.0 の入力への "pdfa-3b" は断る（PDF/A-3 は %PDF-1.n のヘッダを要し、版を下げることはしない）。本文・構造木・フォントには触らない。添付がある文書は "pdfa-4f" を使うこと。素の "pdfa-4" は添付ファイル自身が PDF/A であることを要求するため、CSV や JSON を同梱する（請求書 PDF にそのデータを添えるなど）と非適合になる。
-
-**重要**: これは XMP に PDF/A の宣言を書くための下準備であって、適合の保証ではない。フォント未埋め込み・暗号化・JavaScript・LZW などの違反は直らない。XMP に pdfaid を書くと、その文書は自分が PDF/A であると宣言することになる。適合していない文書に適用すると、**適合していないのに XMP には PDF/A と書いてある PDF ができる**（このため適用時は常に警告を返す）。適合したかどうかは pdf-verify-mcp の validate_conformance（flavour: 同じ値）で必ず測ること。判定を下すのは veraPDF で、ISO 19005 の条文は引用できないため、言えるのは「veraPDF がそう判定した」までである。
-
-運用上の注意:
-
-- 機械可読データを添付する文書では、attach_file の**後**に適用する
-- 署名済み PDF には preserveSignatures: true（承認署名のみ。認証署名は拒否）
-- ただし -4 系 × preserveSignatures は、入力が既に PDF 2.0 でない限り拒否する（増分更新では先頭のヘッダを書き換えられず、書き換えれば署名が無効になるため）
-- 入力が PDF/UA-1 を宣言しているときは、-4 系を拒否する（INVALID_ARGUMENT。next_actions は flavour "pdfa-3b"）。PDF/A-4 は PDF 2.0 のヘッダを要し、PDF/UA-1 が認めるのは 1.0〜1.7 だけだからである（ISO 14289-1 §6.1）
-- 逆に、入力が PDF/UA-2 を宣言しているときは "pdfa-3b" を拒否する（next_actions は flavour "pdfa-4"）。PDF/UA-2 は PDF 2.0 を要し（ISO 14289-2 §6.1）、PDF/A-3 は PDF 1.x のヘッダを要するからである。PDF/A-4 と PDF/UA-2 は両立する（v0.27.0）
-
-結果は previousDeclaration を返す — 入力の XMP にすでに書かれていた PDF/A の宣言で、{ part, conformance } か null（v0.24.0 で wasDeclared を置き換えた）。
+Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). Choose the flavour: "pdfa-3b" (default) / "pdfa-4" / "pdfa-4f". Supplies only the missing document-level requirements: the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours additionally set the header to PDF 2.0 and delete the Info dictionary** — this is the explicit conversion to PDF 2.0. "pdfa-3b" is refused on a PDF 2.0 input (PDF/A-3 needs a %PDF-1.n header and versions are never lowered). (-4 forbids Info unless the catalog has /PieceInfo — stricter than ISO 32000-2 14.3.3). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"** — plain "pdfa-4" requires every attachment to be PDF/A itself, so bundling CSV or JSON (e.g. an invoice PDF that carries its data) would not conform. **IMPORTANT**: this is preparation for claiming PDF/A, not a guarantee of conformance. Violations such as unembedded fonts, encryption, JavaScript or LZW are not repaired. **Writing pdfaid into XMP is the document claiming "I am PDF/A"** — applied to a non-conforming document it produces **a PDF that lies about itself** (which is why a warning is always returned). Always confirm with pdf-verify-mcp's validate_conformance (flavour: the same value) — the verdict is veraPDF's, and since ISO 19005 clauses cannot be quoted, the strongest statement is "veraPDF judged it so". When the document carries machine-readable attachments, apply it **after** attach_file. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused). However, **the -4 flavours combined with preserveSignatures are refused unless the input is already PDF 2.0** (an incremental update cannot rewrite the file header, and rewriting the header means rewriting the whole file). **The -4 flavours are refused (INVALID_ARGUMENT, next_actions: flavour "pdfa-3b") when the input declares PDF/UA-1**: PDF/A-4 needs a PDF 2.0 header and PDF/UA-1 allows only 1.0 to 1.7 (ISO 14289-1 §6.1). Conversely, **"pdfa-3b" is refused (next_actions: flavour "pdfa-4") when the input declares PDF/UA-2**, which requires PDF 2.0 (ISO 14289-2 §6.1) while PDF/A-3 requires a PDF 1.x header. PDF/A-4 and PDF/UA-2 can both hold (v0.27.0). The result reports previousDeclaration — the PDF/A the input already claimed, { part, conformance } or null (it replaced wasDeclared in v0.24.0).
 
 ### 引数
 
@@ -912,11 +875,11 @@ PDF 2.0 の入力への "pdfa-3b" は断る（PDF/A-3 は %PDF-1.n のヘッダ�
 |---|---|---|---|---|
 | `inputPath` | string (minLength 1) | **必須** |  | 読む PDF のパス。サーバーの起動時に設定した読むフォルダーか書くフォルダー（PDF_INPUT_DIRS / PDF_OUTPUT_DIR）からの相対パス（それぞれのフォルダーで探す）、またはその中の絶対パス。 |
 | `flavour` | `"pdfa-3b"` \| `"pdfa-4"` \| `"pdfa-4f"` | 任意 |  | 名乗らせる PDF/A。既定 `"pdfa-3b"`。上の flavour 表を参照。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: danger 書いたのは宣言。適合の証明ではない
 XMP に pdfaid を書きます。フォント未埋め込み・暗号化・JavaScript などは直りません。適合していない文書に適用すると、適合していないのに適合を名乗った PDF になります。書いたら必ず pdf-verify-mcp の `validate_conformance` で測ってください。flavour にはここに渡したものと同じ文字列を指定します。測れないなら宣言を書かないでください。PDF/A の結果は「veraPDF が COMPLIANT と判定した」までです。
@@ -982,11 +945,11 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
 | `description` | string (minLength 1) | 任意 |  | 添付の説明(/Desc・日本語可)。 |
 | `mimeType` | string (minLength 1) | 任意 |  | MIME 型。省略時は拡張子から推定(例 .csv → text/csv)。 |
 | `relationship` | `"Source"` \| `"Data"` \| `"Alternative"` \| `"Supplement"` \| `"Unspecified"` | 任意 |  | 本文との関係(PDF/A-3 §6.8)。Data=本文と同じ内容の機械可読データ(請求書の XML/CSV 等) / Source=本文の元データ / Alternative=代替表現 / Supplement=補足資料 / Unspecified=不明(既定)。PDF/A-3 では意味のある値が必須のため、省略すると警告する。 |
-| `preserveSignatures` | boolean | 任意 |  | 署名済み PDF に対し、既存署名を無効化せず増分更新（末尾追記）で編集する。既定 false。元のバイト列には一切触れないため /ByteRange が保たれる。認証署名（DocMDP）の許可レベルに反する変更は拒否される。 |
+| `preserveSignatures` | boolean | 任意 |  | Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. |
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning PDF/A-3 では `relationship` に意味のある値が必須
 `Source` / `Data` / `Alternative` / `Supplement` を渡してください。省略すると警告が返り、値は `Unspecified` です（ISO 19005-3 §6.8）。
@@ -1056,7 +1019,7 @@ PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と cat
 | `outputFile` | string (minLength 1) | 任意 |  | 書き出す PDF の名前。サーバーの起動時に設定した書くフォルダー（PDF_OUTPUT_DIR）からの相対パスで渡す（例: "report.pdf"、"2026/report.pdf"）。末尾は .pdf であること。無いサブフォルダーは作られる。絶対パスと ".." は断られる。省略した場合は、代わりに base64 文字列を返す。outputPath（0.35.0 で削除）に代わる引数である。 |
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
-| `allowBreakingSignatures` | boolean | 任意 |  | 編集対象が電子署名済み(/ByteRange 検知)の場合、既定ではエラーにする。true を指定すると署名が無効化されることを承知の上で編集を続行する。 |
+| `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: warning `outputFile` は必ず渡す
 省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。
