@@ -54,11 +54,11 @@ test('S0-paths 空白と日本語を含むパスを、writer → reader → veri
   if (process.platform === 'win32') forms.push(out.replace(/\\/g, '/'));
   const size = statSync(out).size;
   for (const p of forms) {
-    const meta = await reader.call('get_metadata', { file_path: p, response_format: 'json' });
+    const meta = await reader.call('get_metadata', { filePath: p, responseFormat: 'json' });
     assert.equal(meta.isError, false, `${p}: ${meta.text.slice(0, 300)}`);
     assert.equal(meta.json?.title, 'Spaced Path', p);
     assert.equal(meta.json?.pageCount, 1, p);
-    const integrity = await verify.call('verify_integrity', { file_path: p, response_format: 'json' });
+    const integrity = await verify.call('verify_integrity', { filePath: p, responseFormat: 'json' });
     assert.equal(integrity.isError, false, `${p}: ${integrity.text.slice(0, 300)}`);
     assert.equal(integrity.json?.fileSize, size, p);
   }

@@ -6,15 +6,15 @@ bundled の制約だけを見ます。失敗が無いことは適合の証明で
 - 実測: v0.26.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
 - `domains`: `["document-metadata"]`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "domains": ["document-metadata"],
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

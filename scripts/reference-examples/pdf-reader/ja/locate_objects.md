@@ -1,8 +1,8 @@
 ::: details 呼び出し例 — 「オブジェクト 7 と 9 と 4 はどこか」
 - 実測: v0.15.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
-- `object_numbers`: `[7, 9, 4]`
-- `response_format`: `"json"`
+- `objectNumbers`: `[7, 9, 4]`
+- `responseFormat`: `"json"`
 
 pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 
@@ -10,9 +10,9 @@ pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "object_numbers": [7, 9, 4],
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "objectNumbers": [7, 9, 4],
+  "responseFormat": "json"
 }
 ```
 
@@ -59,5 +59,5 @@ pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 }
 ```
 
-`page-content-stream` の矩形はページ全体です。段落を指すなら [`extract_structured_text`](#extract-structured-text) の `include_bbox` です。
+`page-content-stream` の矩形はページ全体です。段落を指すなら [`extract_structured_text`](#extract-structured-text) の `includeBbox` です。
 :::

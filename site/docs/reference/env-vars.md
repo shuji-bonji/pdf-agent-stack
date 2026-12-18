@@ -21,7 +21,7 @@ pdf-spec requires `PDF_SPEC_DIR`. pdf-reader (0.35.0 or later), pdf-verify (0.36
 | `PDF_VERIFY_VERAPDF` | pdf-verify | Optional | veraPDF executable path (falls back to PATH lookup → built-in rules) |
 | `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | Optional | Trust anchor certificates: certificate files (`*.pem` `*.crt` `*.cer` `*.der`) or folders of them, several separated by `:` (`;` on Windows). `trustAnchors` in the configuration file. Since 0.36.0 they cannot be passed as a tool argument |
 | `PDF_VERIFY_TRUSTED_OCSP_RESPONDERS` | pdf-verify | Optional | Certificates of OCSP responders to trust; same format. `trustedOcspResponders` in the configuration file |
-| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | Optional | Non-public hosts that `check_revocation: "online"` may contact (comma-separated). `privateHosts` in the configuration file |
+| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | Optional | Non-public hosts that `checkRevocation: "online"` may contact (comma-separated). `privateHosts` in the configuration file |
 | `PDF_WRITER_FONT` | pdf-writer | Effectively required for CJK output | Default font (single-face .ttf/.otf) |
 | `PDF_WRITER_MAX_FILE_SIZE_MB` | pdf-writer | Optional | Size limit, in MiB, of an input PDF. Default `200` (since 0.36.0; through 0.35.x the limit was a fixed 100 MiB). `merge_pdfs` applies the same limit to the total of its inputs. A value that is not a positive number is read as the default |
 

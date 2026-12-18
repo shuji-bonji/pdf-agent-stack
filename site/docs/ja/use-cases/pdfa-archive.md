@@ -63,9 +63,9 @@ sequenceDiagram
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo-invoice.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo-invoice.pdf",
   "flavour": "pdfa-3b",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -82,8 +82,8 @@ sequenceDiagram
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-crl.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-crl.pdf",
+  "responseFormat": "json"
 }
 ```
 

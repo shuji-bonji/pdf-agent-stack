@@ -10,15 +10,15 @@ Whether alt text **exists** can be checked. Whether it **means** something needs
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `flavour`: `"pdfua-1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfua-1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

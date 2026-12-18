@@ -5,14 +5,14 @@ ETSI EN 319 142 はコーパスに無く、第三者検証器もありません�
 ::: details 呼び出し例 — 「PAdES のどのレベルに構造が一致するか」
 - 実測: v0.26.0
 - 標本: `docs/specimens/selfmade-pades-lta.pdf`（呼び出すときは絶対パス）
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 

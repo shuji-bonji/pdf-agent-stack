@@ -78,16 +78,16 @@ Complements pdf-reader-mcp's inspect_signatures, which inspects structure only.
 - Measured: v0.26.0 (the argument shape, and `trust`, `revocation` and `bytesAfterSignedRange` below, were checked with v0.36.2)
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
 - Trust anchor: `docs/specimens/selfmade-ca.pem` (set with `PDF_VERIFY_TRUST_ANCHORS` when the server is started)
-- `response_format`: `"json"`
-- `check_revocation`: `"embedded"`
+- `responseFormat`: `"json"`
+- `checkRevocation`: `"embedded"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "check_revocation": "embedded",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "checkRevocation": "embedded",
+  "responseFormat": "json"
 }
 ```
 
@@ -206,14 +206,14 @@ When the chain cannot be walked the result is `null`, not an empty array. Readin
 ::: details Worked example — "What was written after signing?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -283,14 +283,14 @@ ETSI EN 319 142 is not in the corpus, and there is no third-party validator. The
 ::: details Worked example — "Which PAdES level does the structure match?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -353,14 +353,14 @@ This tool **reads** pdfaid / pdfuaid in XMP. "I am PDF/A" written in the file is
 ::: details Worked example — "Does it claim PDF/A or PDF/UA?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -438,15 +438,15 @@ Whether alt text **exists** can be checked. Whether it **means** something needs
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `flavour`: `"pdfua-1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfua-1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -524,15 +524,15 @@ Only the bundled constraints are looked at. Absence of failures is not proof of 
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `domains`: `["document-metadata"]`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "domains": ["document-metadata"],
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -610,15 +610,15 @@ With no trust anchor set on the server, signer identity stays `not_evaluated`. T
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
 - `profile`: `"general"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
   "profile": "general",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

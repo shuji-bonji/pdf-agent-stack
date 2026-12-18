@@ -97,8 +97,8 @@ Every tool accepts these.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `file_path` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.36.0; see [Getting Started](/guide/getting-started) for the setting) |
-| `response_format` | `markdown` / `json` | Output format. Default markdown |
+| `filePath` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.36.0; see [Getting Started](/guide/getting-started) for the setting) |
+| `responseFormat` | `markdown` / `json` | Output format. Default markdown |
 | `password` | string | Password for an encrypted PDF. Permissions encryption (empty user password) is tried automatically (where supported) |
 
 ## Tools
@@ -152,7 +152,7 @@ Without `password`, an encrypted document whose key cannot be derived is not rep
 
 #### What signature verification checks
 
-`verify_signatures` checks each signature in the order below. The only steps that reach outside the PDF are ③ and ④, and only with `check_revocation: "online"`. Everything else is decided from data inside the PDF and the trust anchors you supply.
+`verify_signatures` checks each signature in the order below. The only steps that reach outside the PDF are ③ and ④, and only with `checkRevocation: "online"`. Everything else is decided from data inside the PDF and the trust anchors you supply.
 
 | Step | What is checked | Data used | Network | Result field |
 | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ When trust anchors are given, only timestamps whose TSA chain is `trusted` count
 
 OCSP asks the CA's responder for the status of one certificate (RFC 6960). A CRL is the CA's list of revoked certificates (RFC 5280). Both are signed by the CA, so once stored in the PDF's DSS they can be verified later without any network access. That is the idea behind [LTV](/reference/glossary#standards-and-technical-terms).
 
-| `check_revocation` | Order of lookup | Network |
+| `checkRevocation` | Order of lookup | Network |
 | --- | --- | --- |
 | `none` | not checked (`revocation.status` is `not_checked`) | none |
 | `embedded` (default) | 1. OCSP responses in the DSS and the CMS signed attribute `adbe-revocationInfoArchival`　2. CRLs in CMS `SignedData.crls`, `adbe-revocationInfoArchival` and the DSS | none |
@@ -184,7 +184,7 @@ OCSP asks the CA's responder for the status of one certificate (RFC 6960). A CRL
 
 `revocation.source` tells you where the answer came from (`ocsp_embedded` / `crl_embedded` / `ocsp_online` / `crl_online`). `revocation.origin` tells you where embedded data sat (`dss` / `cms_signed_data` / `cms_revocation_info_archival`). If no source answered, `status` is `unknown` and `source` is `null`.
 
-Only CRLs and OCSP responses whose signatures verify are used: a CRL against the issuing CA's certificate, an OCSP response against the issuing CA itself or a delegated responder signed by that CA (with `id-kp-OCSPSigning`). Unverifiable data, data whose `nextUpdate` is before the validation time, and data whose `thisUpdate` is more than `revocation_freshness` seconds (default 86400 = 24 h) before it give `unknown`. The CRL issuer's certificate and a delegated OCSP responder's certificate must be valid when the data was issued. To trust an OCSP responder issued by another CA, pass its certificate in `trusted_ocsp_responders`.
+Only CRLs and OCSP responses whose signatures verify are used: a CRL against the issuing CA's certificate, an OCSP response against the issuing CA itself or a delegated responder signed by that CA (with `id-kp-OCSPSigning`). Unverifiable data, data whose `nextUpdate` is before the validation time, and data whose `thisUpdate` is more than `revocationFreshness` seconds (default 86400 = 24 h) before it give `unknown`. The CRL issuer's certificate and a delegated OCSP responder's certificate must be valid when the data was issued. To trust an OCSP responder issued by another CA, pass its certificate in `trusted_ocsp_responders`.
 
 ##### Signatures with a revoked certificate
 
@@ -202,7 +202,7 @@ Nothing shows the signature was made after the revocation, so `invalid` is not c
 - **`online` reflects the CA's state at the moment of the query.** Verifying the same PDF on another day can give a different result. If you keep the result as a record, keep the time of the run with it
 - **Under `online`, the OCSP responder and CRL host learn which certificate you are checking**
 - `revocation` reports the signer certificate only. Each intermediate CA's result is in `trust.chainRevocation`; a revoked one makes `trust` `untrusted`
-- **A smaller `revocation_freshness` gives more `unknown`.** An OCSP response fetched just before signing usually has a `thisUpdate` minutes to an hour before the signature timestamp
+- **A smaller `revocationFreshness` gives more `unknown`.** An OCSP response fetched just before signing usually has a `thisUpdate` minutes to an hour before the signature timestamp
 :::
 
 For the general background — public-key cryptography, certificates, PKI — see the author's notes, [Notes about Digital Signatures and Timestamps](https://github.com/shuji-bonji/Notes-about-Digital-Signatures-and-Timestamps/blob/main/DigitalSignature.md) (Japanese).

@@ -6,16 +6,16 @@
 - 実測: v0.26.0（引数の形と、下の `trust`・`revocation`・`bytesAfterSignedRange` の値は v0.36.2 で確かめた）
 - 標本: `docs/specimens/selfmade-pades-lta.pdf`（呼び出すときは絶対パス）
 - 信頼アンカー: `docs/specimens/selfmade-ca.pem`（サーバーの起動時に `PDF_VERIFY_TRUST_ANCHORS` で設定）
-- `response_format`: `"json"`
-- `check_revocation`: `"embedded"`
+- `responseFormat`: `"json"`
+- `checkRevocation`: `"embedded"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "check_revocation": "embedded",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "checkRevocation": "embedded",
+  "responseFormat": "json"
 }
 ```
 

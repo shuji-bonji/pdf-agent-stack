@@ -81,15 +81,15 @@ housekeeping の 3 行は、認められた変更が必然的に引きずるも�
 - 実測: pdf-verify-mcp v0.26.0
 - 標本: `docs/specimens/kanpo-20260810-h01765-p1.pdf`（呼び出すときは絶対パス）
 - `profile`: `"government"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
   "profile": "government",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -120,9 +120,9 @@ housekeeping の 3 行は、認められた変更が必然的に引きずるも�
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
-  "object_numbers": [64, 65, 54],
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
+  "objectNumbers": [64, 65, 54],
+  "responseFormat": "json"
 }
 ```
 

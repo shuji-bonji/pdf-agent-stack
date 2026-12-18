@@ -106,8 +106,8 @@ graph LR
 
 | 引数                 | 型                  | 説明                                                                                    |
 | -------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| `file_path` **必須** | string              | PDF のパス。読むフォルダー（`PDF_INPUT_DIRS`）か書くフォルダー（`PDF_OUTPUT_DIR`）の中の絶対パス、またはそこからの相対パス（`contracts/signed.pdf`）。フォルダーの設定が無いと `LOCATIONS_NOT_SET`、フォルダーの外のパスだと `OUTSIDE_LOCATIONS` で断られます（どちらも `INVALID_ARGUMENT` の `detail.reason`。0.36.0 以降。設定は [導入手順](/ja/guide/getting-started)） |
-| `response_format`    | `markdown` / `json` | 出力形式。既定 markdown                                                                 |
+| `filePath` **必須** | string              | PDF のパス。読むフォルダー（`PDF_INPUT_DIRS`）か書くフォルダー（`PDF_OUTPUT_DIR`）の中の絶対パス、またはそこからの相対パス（`contracts/signed.pdf`）。フォルダーの設定が無いと `LOCATIONS_NOT_SET`、フォルダーの外のパスだと `OUTSIDE_LOCATIONS` で断られます（どちらも `INVALID_ARGUMENT` の `detail.reason`。0.36.0 以降。設定は [導入手順](/ja/guide/getting-started)） |
+| `responseFormat`    | `markdown` / `json` | 出力形式。既定 markdown                                                                 |
 | `password`           | string              | 暗号化 PDF のパスワード。権限暗号化（空ユーザパスワード）は自動で試行（対応ツールのみ） |
 
 ## ツール一覧
@@ -161,7 +161,7 @@ graph LR
 
 #### 署名の検証で確かめること
 
-`verify_signatures` は、署名 1 つについて次の順に確かめます。PDF の外と通信するのは、`check_revocation: "online"` を指定したときの ③ と ④ だけです。それ以外は、PDF の中のデータと、利用者が渡したトラストアンカーだけで判定します。
+`verify_signatures` は、署名 1 つについて次の順に確かめます。PDF の外と通信するのは、`checkRevocation: "online"` を指定したときの ③ と ④ だけです。それ以外は、PDF の中のデータと、利用者が渡したトラストアンカーだけで判定します。
 
 | 段 | 確かめること | 使うデータ | 通信 | 結果が入るフィールド |
 | --- | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ graph LR
 
 OCSP は、証明書 1 枚の状態を CA のレスポンダに問い合わせる仕組みです（RFC 6960）。CRL は、CA が発行する失効済み証明書の一覧です（RFC 5280）。どちらも CA が署名したデータなので、PDF の DSS に入れておけば、あとから通信せずに検証できます。これが [LTV](/ja/reference/glossary#規格・技術用語) の考え方です。
 
-| `check_revocation` | 調べる順 | 通信 |
+| `checkRevocation` | 調べる順 | 通信 |
 | --- | --- | --- |
 | `none` | 調べません（`revocation.status` は `not_checked`） | なし |
 | `embedded`（既定） | 1. DSS と CMS 署名属性 `adbe-revocationInfoArchival` の OCSP 応答　2. CMS の `SignedData.crls`、`adbe-revocationInfoArchival`、DSS の CRL | なし |
@@ -193,7 +193,7 @@ OCSP は、証明書 1 枚の状態を CA のレスポンダに問い合わせ�
 
 答えをどこから得たかは `revocation.source`（`ocsp_embedded` / `crl_embedded` / `ocsp_online` / `crl_online`）に出ます。埋め込み失効情報の置き場所は `revocation.origin`（`dss` / `cms_signed_data` / `cms_revocation_info_archival`）に出ます。どこからも得られなければ `status` は `unknown`、`source` は `null` です。
 
-CRL と OCSP 応答は、署名を検証できたものだけを使います。CRL は発行 CA の証明書で、OCSP 応答は発行 CA 自身、または発行 CA が署名した委任応答者（`id-kp-OCSPSigning` 付き）の証明書で検証します。検証できなかったもの、`nextUpdate` が検証時刻より前のもの、`thisUpdate` が検証時刻より `revocation_freshness` 秒（既定 86400 = 24 時間）以上前のものは `unknown` になります。CRL の発行者証明書と OCSP の委任応答者の証明書は、失効情報を発行した時点で有効期間内である必要があります。発行 CA とは別の CA が発行した OCSP 応答者を信頼するときは、`trusted_ocsp_responders` にその証明書を渡します。
+CRL と OCSP 応答は、署名を検証できたものだけを使います。CRL は発行 CA の証明書で、OCSP 応答は発行 CA 自身、または発行 CA が署名した委任応答者（`id-kp-OCSPSigning` 付き）の証明書で検証します。検証できなかったもの、`nextUpdate` が検証時刻より前のもの、`thisUpdate` が検証時刻より `revocationFreshness` 秒（既定 86400 = 24 時間）以上前のものは `unknown` になります。CRL の発行者証明書と OCSP の委任応答者の証明書は、失効情報を発行した時点で有効期間内である必要があります。発行 CA とは別の CA が発行した OCSP 応答者を信頼するときは、`trusted_ocsp_responders` にその証明書を渡します。
 
 ##### 失効した証明書の署名
 
@@ -211,7 +211,7 @@ CRL と OCSP 応答は、署名を検証できたものだけを使います。C
 - **`online` の結果は、問い合わせた時点の CA の状態です。** 日をおいて同じ PDF を検証すると、結果が変わることがあります。結果を記録に残すときは、実行日時も残してください
 - **`online` では、どの証明書を検証しようとしているかが OCSP レスポンダと CRL の配布元に伝わります**
 - `revocation` に出るのは、署名者証明書の結果だけです。中間 CA ごとの結果は `trust.chainRevocation` に出ます。中間 CA が失効していれば、`trust` が `untrusted` になります
-- **`revocation_freshness` を小さくすると `unknown` が増えます。** 署名の直前に取得した OCSP 応答は、`thisUpdate` が署名タイムスタンプより数分〜1 時間早いのが普通です
+- **`revocationFreshness` を小さくすると `unknown` が増えます。** 署名の直前に取得した OCSP 応答は、`thisUpdate` が署名タイムスタンプより数分〜1 時間早いのが普通です
 :::
 
 公開鍵暗号・証明書・PKI など、電子署名とタイムスタンプの一般的な仕組みは、作者のノート [Notes about Digital Signatures and Timestamps](https://github.com/shuji-bonji/Notes-about-Digital-Signatures-and-Timestamps/blob/main/DigitalSignature.md) にまとめています。

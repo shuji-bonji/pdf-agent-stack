@@ -8,7 +8,7 @@ Lightweight: header only.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf"
 }
 ```
 

@@ -1,8 +1,8 @@
 ::: details Worked example — "Where are objects 7, 9 and 4?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `object_numbers`: `[7, 9, 4]`
-- `response_format`: `"json"`
+- `objectNumbers`: `[7, 9, 4]`
+- `responseFormat`: `"json"`
 
 Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned.
 
@@ -10,9 +10,9 @@ Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "object_numbers": [7, 9, 4],
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "objectNumbers": [7, 9, 4],
+  "responseFormat": "json"
 }
 ```
 
@@ -59,5 +59,5 @@ Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned
 }
 ```
 
-A `page-content-stream` rectangle is the whole page. To point at a paragraph, use [`extract_structured_text`](#extract-structured-text) with `include_bbox`.
+A `page-content-stream` rectangle is the whole page. To point at a paragraph, use [`extract_structured_text`](#extract-structured-text) with `includeBbox`.
 :::

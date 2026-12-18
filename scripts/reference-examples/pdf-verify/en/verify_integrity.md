@@ -9,14 +9,14 @@ When the chain cannot be walked the result is `null`, not an empty array. Readin
 ::: details Worked example — "What was written after signing?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 

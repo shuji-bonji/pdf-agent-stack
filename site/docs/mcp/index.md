@@ -23,7 +23,7 @@ The layer names (canon, substance, authenticity/conformance, creation) are defin
 | Judge PDF/A conformance | verify | validate_conformance |
 | Look up spec clauses | spec | search_spec / get_section |
 | Create a PDF from Markdown | writer | create_markdown_pdf |
-| **Annotate this paragraph** (coordinates needed) | reader → writer | extract_structured_text (`include_bbox`) → add_annotation |
+| **Annotate this paragraph** (coordinates needed) | reader → writer | extract_structured_text (`includeBbox`) → add_annotation |
 | **Point at an object changed after signing** (coordinates needed) | verify → reader → writer | verify_integrity → locate_objects → add_annotation |
 | Overall trust verdict | verify + Skill | evaluate_policy + [pdf-trust](/skills/pdf-trust) |
 

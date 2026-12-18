@@ -10,15 +10,15 @@ ISO 19005 はコーパスにありません。PDF/A の結果は veraPDF の判�
 - 実測: v0.26.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
 - `flavour`: `"pdfua-1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "flavour": "pdfua-1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

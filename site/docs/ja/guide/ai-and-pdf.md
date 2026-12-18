@@ -20,7 +20,7 @@ FAQ は、現在の RAG パイプラインでよく見る次の手順を、い�
 | ページごとに切って渡す | ページ単位で処理しない。ただし出典のページ参照は保つ | ページをまたぐ段落・表・脚注 |
 | とりあえず OCR する | born-digital の文書はテキスト抽出のほうが正確 | `ActualText`・合字の Unicode 対応・注釈内の文字。OCR は見えている文字しか拾わない |
 
-PDF Agent Stack はこの 3 つをしません。pdf-reader-mcp はファイルを変換せず、`response_format: "json"` で構造（タグの役割・座標）を保ったまま返します。[pdf-read](/ja/skills/pdf-read) Skill は、`search_text` で絞ったページを `read_text` で読むときに前後 1 ページを加えて読み、ページの境目で切れた箇所を Read Report に書きます。OCR は持たず、テキストとして読めないページだけを `render_page` で画像にして視覚モデルに渡します。
+PDF Agent Stack はこの 3 つをしません。pdf-reader-mcp はファイルを変換せず、`responseFormat: "json"` で構造（タグの役割・座標）を保ったまま返します。[pdf-read](/ja/skills/pdf-read) Skill は、`search_text` で絞ったページを `read_text` で読むときに前後 1 ページを加えて読み、ページの境目で切れた箇所を Read Report に書きます。OCR は持たず、テキストとして読めないページだけを `render_page` で画像にして視覚モデルに渡します。
 
 ## 10 の要求と、答えるツール
 

@@ -68,7 +68,7 @@ sequenceDiagram
 
 ::: details Calls — summarize / search_text / read_text
 ```jsonc
-{ "file_path": "/absolute/path/to/long-report.pdf", "response_format": "json" }
+{ "filePath": "/absolute/path/to/long-report.pdf", "responseFormat": "json" }
 ```
 
 ```jsonc
@@ -77,7 +77,7 @@ sequenceDiagram
 ```
 
 ```jsonc
-{ "file_path": "/absolute/path/to/long-report.pdf", "query": "検収", "response_format": "json" }
+{ "filePath": "/absolute/path/to/long-report.pdf", "query": "検収", "responseFormat": "json" }
 ```
 
 ```jsonc
@@ -85,7 +85,7 @@ sequenceDiagram
 ```
 
 ```jsonc
-{ "file_path": "/absolute/path/to/long-report.pdf", "pages": "21", "compact_whitespace": true }
+{ "filePath": "/absolute/path/to/long-report.pdf", "pages": "21", "compactWhitespace": true }
 ```
 :::
 
@@ -106,7 +106,7 @@ sequenceDiagram
 
 ::: details Call — render_page
 ```jsonc
-{ "file_path": "/absolute/path/to/scan-no-text-layer.pdf", "pages": "1", "format": "jpeg", "dpi": 150 }
+{ "filePath": "/absolute/path/to/scan-no-text-layer.pdf", "pages": "1", "format": "jpeg", "dpi": 150 }
 ```
 `pages` is required. Images come back per page.
 :::

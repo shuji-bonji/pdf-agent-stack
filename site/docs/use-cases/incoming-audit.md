@@ -83,15 +83,15 @@ The three housekeeping rows are what a permitted change necessarily drags along,
 - Measured: pdf-verify-mcp v0.26.0
 - Specimen: `docs/specimens/kanpo-20260810-h01765-p1.pdf` (pass an absolute path)
 - `profile`: `"government"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
   "profile": "government",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -122,9 +122,9 @@ Take object numbers from `verify_integrity`'s `revisions[1].changes` and pass th
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
-  "object_numbers": [64, 65, 54],
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/kanpo-20260810-h01765-p1.pdf",
+  "objectNumbers": [64, 65, 54],
+  "responseFormat": "json"
 }
 ```
 

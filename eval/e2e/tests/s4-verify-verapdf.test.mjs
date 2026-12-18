@@ -19,7 +19,7 @@ test('S4 veraPDF が無い状態で validate_conformance を呼んだ後に置�
   writeMinimalPdf(pdf, 1);
   const verify = await start('verify', { PDF_VERIFY_VERAPDF: exe });
   try {
-    const args = { file_path: pdf, flavour: 'pdfa-2b', response_format: 'json' };
+    const args = { filePath: pdf, flavour: 'pdfa-2b', responseFormat: 'json' };
     const first = await verify.call('validate_conformance', args);
     assert.equal(first.json?.authoritativeValidation?.reason, 'configured_path_unusable');
 

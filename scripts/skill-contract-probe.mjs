@@ -63,7 +63,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,7 +150,7 @@ const CONTRACTS = [
     why: '文書の性質を測って経路を選ぶ',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'summarize', args: { response_format: 'json' } },
+    call: { tool: 'summarize', args: { responseFormat: 'json' } },
     expect: [
       { path: 'metadata.pageCount', kind: 'number' },
       { path: 'metadata.isEncrypted', kind: 'boolean' },
@@ -166,7 +166,7 @@ const CONTRACTS = [
     why: '行われなかった読みを、行われて 0 だった読みと見分ける',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'summarize', args: { response_format: 'json' } },
+    call: { tool: 'summarize', args: { responseFormat: 'json' } },
     expect: [
       { path: 'scope.metadata.status', kind: 'string' },
       { path: 'scope.textPreview.status', kind: 'string' },
@@ -183,7 +183,7 @@ const CONTRACTS = [
       'エラーが返る —— 停止の根拠は scope ではなく本文の code である',
     server: 'pdf-reader-mcp',
     specimen: 'failOk',
-    call: { tool: 'summarize', args: { response_format: 'json' } },
+    call: { tool: 'summarize', args: { responseFormat: 'json' } },
     expectError: true,
     expect: [
       { path: 'code', equals: 'ENCRYPTED_PDF' },
@@ -198,7 +198,7 @@ const CONTRACTS = [
       'isEncrypted だけで停止すると、全文が読める文書を未読のまま返すことになる',
     server: 'pdf-reader-mcp',
     specimen: 'encEmpty',
-    call: { tool: 'summarize', args: { response_format: 'json' } },
+    call: { tool: 'summarize', args: { responseFormat: 'json' } },
     expect: [
       { path: 'metadata.isEncrypted', equals: true },
       { path: 'scope.extractabilityObservation.status', equals: 'read' },
@@ -211,7 +211,7 @@ const CONTRACTS = [
     why: '復号できた文書は本文もページごとの状態も返る（停止しない判断の裏付け）',
     server: 'pdf-reader-mcp',
     specimen: 'encEmpty',
-    call: { tool: 'read_text', args: { pages: '1', response_format: 'json' } },
+    call: { tool: 'read_text', args: { pages: '1', responseFormat: 'json' } },
     expect: [
       { path: 'pages.0.text', kind: 'string' },
       { path: 'pages.0.extractability.state', equals: 'extracted' },
@@ -223,7 +223,7 @@ const CONTRACTS = [
     why: '観測が行われなかったことを、観測して extracted でなかったことと分ける',
     server: 'pdf-reader-mcp',
     specimen: 'okFail',
-    call: { tool: 'summarize', args: { response_format: 'json' } },
+    call: { tool: 'summarize', args: { responseFormat: 'json' } },
     /**
      * 🔴 規約は生きているが、**実ファイルでは作れない**。0.15.0 で観測側が pdf-lib から
      * `@normativepdf/recover` に替わり、抽出だけ成功して観測だけ失敗する（ok/fail）検体が
@@ -248,7 +248,7 @@ const CONTRACTS = [
     why: '鍵が導けない文書では本文を返せない。0.15.0 はそれをエラーで言う（空の pages を返さない）',
     server: 'pdf-reader-mcp',
     specimen: 'failOk',
-    call: { tool: 'read_text', args: { response_format: 'json' } },
+    call: { tool: 'read_text', args: { responseFormat: 'json' } },
     expectError: true,
     expect: [{ path: 'code', equals: 'ENCRYPTED_PDF' }],
   },
@@ -258,7 +258,7 @@ const CONTRACTS = [
     why: '探せなかったことを 0 件と混同しない。0.15.0 は 0 件ではなくエラーを返す',
     server: 'pdf-reader-mcp',
     specimen: 'failOk',
-    call: { tool: 'search_text', args: { query: 'a', response_format: 'json' } },
+    call: { tool: 'search_text', args: { query: 'a', responseFormat: 'json' } },
     expectError: true,
     expect: [{ path: 'code', equals: 'ENCRYPTED_PDF' }],
   },
@@ -279,7 +279,7 @@ const CONTRACTS = [
     why: '読み戻せていないのに読み戻し済みと名乗らない',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'read_text', args: { response_format: 'json' } },
+    call: { tool: 'read_text', args: { responseFormat: 'json' } },
     expect: [
       { path: 'scope.textExtraction.status', kind: 'string' },
       { path: 'pages.0.text', kind: 'string' },
@@ -291,7 +291,7 @@ const CONTRACTS = [
     why: 'conformance 水準では必須の観測',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'inspect_fonts', args: { response_format: 'json' } },
+    call: { tool: 'inspect_fonts', args: { responseFormat: 'json' } },
     expect: [{ path: 'fonts', kind: 'array' }, { path: 'embeddedCount', kind: 'number' }],
   },
   {
@@ -300,7 +300,7 @@ const CONTRACTS = [
     why: 'タグ付き出力の照合',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'inspect_tags', args: { response_format: 'json' } },
+    call: { tool: 'inspect_tags', args: { responseFormat: 'json' } },
     expect: [{ path: 'isTagged', kind: 'boolean' }],
   },
 
@@ -311,7 +311,7 @@ const CONTRACTS = [
     why: '署名フィールドを構造側から確認する',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'inspect_signatures', args: { response_format: 'json' } },
+    call: { tool: 'inspect_signatures', args: { responseFormat: 'json' } },
     expect: [{ path: 'totalFields', kind: 'number' }, { path: 'fields', kind: 'array' }],
   },
   {
@@ -320,7 +320,7 @@ const CONTRACTS = [
     why: '変わったオブジェクトをページと矩形に落とす',
     server: 'pdf-reader-mcp',
     specimen: 'okOk',
-    call: { tool: 'locate_objects', args: { object_numbers: [1, 2], response_format: 'json' } },
+    call: { tool: 'locate_objects', args: { objectNumbers: [1, 2], responseFormat: 'json' } },
     expect: [{ path: 'objects', kind: 'array' }, { path: 'objects.0.found', kind: 'boolean' }],
   },
 ];
@@ -379,7 +379,14 @@ function kindOf(v) {
  * 生の JSON-RPC を話している。ここで SDK を入れると、検査が動く条件が増える。
  */
 function startServer(entry) {
-  const p = spawn(process.execPath, [entry], { stdio: ['pipe', 'pipe', 'pipe'] });
+  // reader 0.35.0・verify 0.36.0・writer 0.35.0 から、読み書きするフォルダーの設定が無いと
+  // ファイルのパスを取る呼び出しはすべて INVALID_ARGUMENT（LOCATIONS_NOT_SET）で断られる。
+  // 検体を置く scratch をそのフォルダーとして渡す（realpath は macOS の /var → /private/var のため）。
+  const folder = realpathSync(scratch);
+  const p = spawn(process.execPath, [entry], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, PDF_INPUT_DIRS: folder, PDF_OUTPUT_DIR: folder },
+  });
   let stderrTail = '';
   p.stderr.on('data', (d) => {
     stderrTail = (stderrTail + d).slice(-2000);
@@ -484,7 +491,7 @@ for (const c of CONTRACTS) {
   let isError = false;
   try {
     const res = await server.call(c.call.tool, {
-      file_path: files[c.specimen],
+      filePath: files[c.specimen],
       ...c.call.args,
     });
     blocks = (res.content ?? []).map((b) => b.type);

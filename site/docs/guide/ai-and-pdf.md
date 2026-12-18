@@ -18,7 +18,7 @@ PDF Association, "FAQ: AI and PDF", <https://pdfa.org/faq-ai-and-pdf/> (retrieve
 | Process page by page | Do not isolate pages — but keep page references for attribution | Paragraphs, tables and footnotes that cross a page break |
 | OCR everything | For born-digital files, extracted text is more accurate | `ActualText`, Unicode for ligatures, text inside annotations; OCR sees only what is drawn |
 
-PDF Agent Stack does none of the three. pdf-reader-mcp never converts the file; with `response_format: "json"` it returns structure (tag roles, coordinates) intact. The [pdf-read](/skills/pdf-read) Skill, when it does read a page range, widens it by one page on each side and declares in its Read Report where the range was cut at a page boundary. There is no OCR; pages that cannot be read as text go through `render_page` to a vision model, and the report says so.
+PDF Agent Stack does none of the three. pdf-reader-mcp never converts the file; with `responseFormat: "json"` it returns structure (tag roles, coordinates) intact. The [pdf-read](/skills/pdf-read) Skill, when it does read a page range, widens it by one page on each side and declares in its Read Report where the range was cut at a page boundary. There is no OCR; pages that cannot be read as text go through `render_page` to a vision model, and the report says so.
 
 ## Ten requirements, and the tool that answers each
 

@@ -2,7 +2,7 @@
 - 実測: v0.15.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
 - `query`: `"請求明細"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 検索対象は `read_text` と同じテキストです。
 
@@ -10,10 +10,10 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "query": "請求明細",
-  "max_results": 3,
-  "response_format": "json"
+  "maxResults": 3,
+  "responseFormat": "json"
 }
 ```
 

@@ -10,15 +10,15 @@ With no trust anchor set on the server, signer identity stays `not_evaluated`. T
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
 - `profile`: `"general"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
   "profile": "general",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

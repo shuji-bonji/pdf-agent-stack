@@ -2,7 +2,7 @@
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `pages`: `"1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 This specimen is tagged, so when order matters call [`extract_structured_text`](#extract-structured-text) first.
 
@@ -10,9 +10,9 @@ This specimen is tagged, so when order matters call [`extract_structured_text`](
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

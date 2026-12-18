@@ -5,14 +5,14 @@ ETSI EN 319 142 is not in the corpus, and there is no third-party validator. The
 ::: details Worked example — "Which PAdES level does the structure match?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 

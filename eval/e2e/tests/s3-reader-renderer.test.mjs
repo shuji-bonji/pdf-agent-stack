@@ -22,12 +22,12 @@ test('S3 部品が無い状態で render_page を呼んだ後に部品を入れ�
   let reader;
   try {
     reader = await start('reader');
-    const first = await reader.call('render_page', { file_path: pdf, pages: '1' });
+    const first = await reader.call('render_page', { filePath: pdf, pages: '1' });
     assert.equal(first.isError, true, '部品を外したのに描画した（外し方が効いていない）');
     assert.match(first.text, /@hyzyla\/pdfium/);
 
     renameSync(aside, pdfium);
-    const second = await reader.call('render_page', { file_path: pdf, pages: '1' });
+    const second = await reader.call('render_page', { filePath: pdf, pages: '1' });
     assert.equal(second.isError, false, `部品を入れた後も描画しない: ${second.text.slice(0, 120)}`);
     assert.ok(second.kinds.includes('image'));
   } finally {

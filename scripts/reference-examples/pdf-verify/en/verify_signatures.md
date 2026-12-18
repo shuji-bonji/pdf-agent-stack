@@ -6,16 +6,16 @@
 - Measured: v0.26.0 (the argument shape, and `trust`, `revocation` and `bytesAfterSignedRange` below, were checked with v0.36.2)
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
 - Trust anchor: `docs/specimens/selfmade-ca.pem` (set with `PDF_VERIFY_TRUST_ANCHORS` when the server is started)
-- `response_format`: `"json"`
-- `check_revocation`: `"embedded"`
+- `responseFormat`: `"json"`
+- `checkRevocation`: `"embedded"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "check_revocation": "embedded",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "checkRevocation": "embedded",
+  "responseFormat": "json"
 }
 ```
 

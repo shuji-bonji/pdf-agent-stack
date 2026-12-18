@@ -16,7 +16,7 @@ to retry from `retryable`, and follow `next_actions` — do not parse the Englis
   "retryable": false,                  // required. Can changing arguments, flags or the environment make it succeed?
   "hint": "...",                       // optional. English
   "next_actions": [                    // optional. What can be done next
-    { "action": "verify_file_path", "reason": "...", "example": { "file_path": "/abs/path.pdf" } }
+    { "action": "verify_file_path", "reason": "...", "example": { "filePath": "/abs/path.pdf" } }
   ],
   "detail": { "cause": "ENOENT: ..." } // optional. Server-specific details
 }
@@ -125,7 +125,7 @@ is absent.
 | reader | `redirected_from` (`read_url`) | `redirectedFrom` |
 
 The top-level fields (`next_actions` included) and the keys of `next_actions[].example` (the tool's
-own argument names, such as `file_path`) are unchanged.
+own argument names, such as `filePath`) are unchanged.
 
 ## Old names (removed)
 

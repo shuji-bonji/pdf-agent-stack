@@ -160,7 +160,7 @@ References to pages are rewritten to the output's pages (since 0.30.0). A link f
 
 ### Add annotations, watermarks and page numbers
 
-`add_annotation` takes coordinates in PDF space (origin bottom-left, pt) — exactly the rectangles [pdf-reader](/mcp/pdf-reader)'s `locate_objects` and `extract_structured_text` (`include_bbox`) return. In tagged documents it also encloses the annotation in an Annot structure element (PDF/UA 7.18.1-1). With `preserveSignatures` that enclosure rides the incremental update (under DocMDP, allowed only at P=3). Alt text for assistive technology goes in `alt`. On a PDF/UA-2 document `alt` is also written as the annotation's `/Contents`, because ISO 14289-2 §8.9.4.2 requires the two to be identical; a `contents` that differs from `alt` is refused with `INVALID_ARGUMENT`.
+`add_annotation` takes coordinates in PDF space (origin bottom-left, pt) — exactly the rectangles [pdf-reader](/mcp/pdf-reader)'s `locate_objects` and `extract_structured_text` (`includeBbox`) return. In tagged documents it also encloses the annotation in an Annot structure element (PDF/UA 7.18.1-1). With `preserveSignatures` that enclosure rides the incremental update (under DocMDP, allowed only at P=3). Alt text for assistive technology goes in `alt`. On a PDF/UA-2 document `alt` is also written as the annotation's `/Contents`, because ISO 14289-2 §8.9.4.2 requires the two to be identical; a `contents` that differs from `alt` is refused with `INVALID_ARGUMENT`.
 
 `add_watermark` and `stamp_page_numbers` are wrapped as Artifacts in tagged PDFs. Assistive technology does not read the watermark or page numbers as body text. Both need a font for CJK strings.
 

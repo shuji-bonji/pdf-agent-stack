@@ -14,7 +14,7 @@ description: PDF family の 4 つの MCP サーバー（pdf-reader・pdf-writer�
   "retryable": false,                  // 必須。引数・フラグ・環境を変えれば成功しうるか
   "hint": "...",                       // 任意。英語
   "next_actions": [                    // 任意。次に取れる手
-    { "action": "verify_file_path", "reason": "...", "example": { "file_path": "/abs/path.pdf" } }
+    { "action": "verify_file_path", "reason": "...", "example": { "filePath": "/abs/path.pdf" } }
   ],
   "detail": { "cause": "ENOENT: ..." } // 任意。サーバーごとの補足
 }
@@ -106,7 +106,7 @@ reader は 0.36.0 まで snake_case で返していました。0.36.1 は、新�
 | reader | `size_bytes` / `limit_bytes` / `env_var` | `sizeBytes` / `limitBytes` / `envVar` |
 | reader | `redirected_from`（`read_url`） | `redirectedFrom` |
 
-最上位の項目（`next_actions` など）と、`next_actions[].example` のキー（`file_path` など、ツールの引数の名前）は変わっていません。
+最上位の項目（`next_actions` など）と、`next_actions[].example` のキー（`filePath` など、ツールの引数の名前）は変わっていません。
 
 ## 旧い名前（外した）
 

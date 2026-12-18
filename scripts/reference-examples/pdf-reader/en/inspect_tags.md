@@ -1,7 +1,7 @@
 ::: details Worked example — "Observe the tag structure"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 The full tree is omitted; counts only.
 
@@ -9,8 +9,8 @@ The full tree is omitted; counts only.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 

@@ -71,23 +71,23 @@ CRL 同梱検体が `trust_and_use` になるのは、`selfmade-ca2.pem` が設�
 深掘りは 5 件中 2 件（review / reject）に絞れます。reject の facts では Sig1 と文書タイムスタンプの両方が `invalid` です。
 
 ::: details 呼び出し — evaluate_policy × 5
-標本は `docs/specimens/`（呼び出すときは絶対パス）。`response_format`: `"json"`。サーバーは `PDF_VERIFY_TRUST_ANCHORS` に 2 つの CA 証明書を置いたフォルダーを設定して起動しています。呼び出しにアンカーの引数はありません。
+標本は `docs/specimens/`（呼び出すときは絶対パス）。`responseFormat`: `"json"`。サーバーは `PDF_VERIFY_TRUST_ANCHORS` に 2 つの CA 証明書を置いたフォルダーを設定して起動しています。呼び出しにアンカーの引数はありません。
 
 ```jsonc
 // trust_and_use
-{ "file_path": "…/selfmade-pades-crl.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-pades-crl.pdf", "profile": "general", "responseFormat": "json" }
 
 // use_with_caution（官報）
-{ "file_path": "…/kanpo-20260810-h01765-p1.pdf", "profile": "government", "response_format": "json" }
+{ "filePath": "…/kanpo-20260810-h01765-p1.pdf", "profile": "government", "responseFormat": "json" }
 
 // use_with_caution（CRL なし）
-{ "file_path": "…/selfmade-pades-lta.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-pades-lta.pdf", "profile": "general", "responseFormat": "json" }
 
 // human_review_required
-{ "file_path": "…/publish-demo-invoice.pdf", "profile": "contract", "response_format": "json" }
+{ "filePath": "…/publish-demo-invoice.pdf", "profile": "contract", "responseFormat": "json" }
 
 // reject
-{ "file_path": "…/selfmade-tampered.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-tampered.pdf", "profile": "general", "responseFormat": "json" }
 ```
 
 返る `verdict` は上の表のとおりです。同じファイルと、同じ `profile`、同じアンカーの設定からは、いつも同じ判定です。

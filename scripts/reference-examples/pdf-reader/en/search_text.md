@@ -2,7 +2,7 @@
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `query`: `"請求明細"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 The search runs over the same text `read_text` returns.
 
@@ -10,10 +10,10 @@ The search runs over the same text `read_text` returns.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "query": "請求明細",
-  "max_results": 3,
-  "response_format": "json"
+  "maxResults": 3,
+  "responseFormat": "json"
 }
 ```
 

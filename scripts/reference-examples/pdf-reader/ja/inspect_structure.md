@@ -1,7 +1,7 @@
 ::: details 呼び出し例 — 「カタログに何があるか」
 - 実測: v0.15.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 `catalog` は一部だけ残しています。
 
@@ -9,8 +9,8 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 

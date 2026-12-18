@@ -1,0 +1,37 @@
+name: Naming check
+
+# 4 つの MCP サーバーの tools/list が、命名規則（site/docs/ja/reference/naming.md）に
+# 従っているかを見る。ツールの名前は snake_case、引数の名前は camelCase。
+#
+# 見るのは npm の latest（公開された版）。各サーバーのリポジトリで新しい引数を足しても、
+# 公開されるまでここには現れない。公開した週の月曜に落ちれば、次の minor で直せる。
+#
+# 落ちたら: node scripts/naming-check.mjs で名前を見る。直し方（旧名を 1 版受け付けて
+# 次の minor で断る）は規則のページの「名前を変えるとき」。
+
+on:
+  schedule:
+    - cron: '0 21 * * 1' # 毎週月曜 06:00 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/naming-check.mjs
+      - .github/workflows/naming-check.yml
+  pull_request:
+    paths:
+      - scripts/naming-check.mjs
+      - .github/workflows/naming-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/naming-check.mjs

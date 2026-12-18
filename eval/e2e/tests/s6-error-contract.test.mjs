@@ -132,8 +132,8 @@ after(async () => {
 
 /** ファイルを 1 つ受け取るツールを、サーバーごとに 1 つ */
 const FILE_TOOL = {
-  reader: (p) => ['get_page_count', { file_path: p }],
-  verify: (p) => ['identify_conformance', { file_path: p, response_format: 'json' }],
+  reader: (p) => ['get_page_count', { filePath: p }],
+  verify: (p) => ['identify_conformance', { filePath: p, responseFormat: 'json' }],
   writer: (p) => ['rotate_pages', { inputPath: p, rotation: 90, outputPath: join(work.dir, 'rotated.pdf') }],
 };
 
@@ -265,7 +265,7 @@ test('S6-reader 読み取り権限の無いファイル → INVALID_ARGUMENT（P
   writeFileSync(locked, '%PDF-1.7\n');
   chmodSync(locked, 0o000);
   try {
-    const res = await conn('reader').call('get_page_count', { file_path: locked });
+    const res = await conn('reader').call('get_page_count', { filePath: locked });
     const violations = contractViolations('reader', res);
     if (res.json?.code !== 'INVALID_ARGUMENT') violations.push(`code が \`${res.json?.code}\`（INVALID_ARGUMENT を期待）`);
     if (res.json?.retryable !== true) violations.push(`retryable が ${res.json?.retryable}（true を期待）`);
@@ -319,8 +319,8 @@ test('S6-spec 知らない spec の id → INVALID_ARGUMENT（retryable: true）
 
 /** 宣言に無いキー: SDK の前段で落ち、SDK の文言のまま返る（§2.11） */
 const UNKNOWN_KEY = {
-  reader: ['get_page_count', { file_path: '/tmp/x.pdf', no_such_arg: 1 }],
-  verify: ['identify_conformance', { file_path: '/tmp/x.pdf', no_such_arg: 1 }],
+  reader: ['get_page_count', { filePath: '/tmp/x.pdf', no_such_arg: 1 }],
+  verify: ['identify_conformance', { filePath: '/tmp/x.pdf', no_such_arg: 1 }],
   writer: ['rotate_pages', { inputPath: '/tmp/x.pdf', rotation: 90, outputPath: '/tmp/y.pdf', no_such_arg: 1 }],
   spec: ['get_section', { section: '7.1', no_such_arg: 1 }],
 };

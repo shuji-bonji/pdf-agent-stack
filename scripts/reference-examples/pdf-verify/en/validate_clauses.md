@@ -6,15 +6,15 @@ Only the bundled constraints are looked at. Absence of failures is not proof of 
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `domains`: `["document-metadata"]`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "domains": ["document-metadata"],
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

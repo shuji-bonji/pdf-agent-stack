@@ -10,15 +10,15 @@
 - 実測: v0.26.0
 - 標本: `docs/specimens/selfmade-pades-lta.pdf`（呼び出すときは絶対パス）
 - `profile`: `"general"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **パラメータ**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
   "profile": "general",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

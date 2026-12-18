@@ -71,6 +71,7 @@ const sidebar = (prefix: string, l: Record<string, string>) => ({
         { text: l.isoPrimer, link: `${prefix}/reference/iso-reading-primer` },
         { text: l.envVars, link: `${prefix}/reference/env-vars` },
         { text: l.errorCodes, link: `${prefix}/reference/error-codes` },
+        { text: l.naming, link: `${prefix}/reference/naming` },
         { text: l.glossary, link: `${prefix}/reference/glossary` }
       ]
     },
@@ -100,7 +101,7 @@ const en = {
   ucPublish: 'Publish Pipeline', ucPdfa: 'PDF/A Archiving', ucA11y: 'Accessibility (PDF/UA)',
   ucSpec: 'Spec Research', ucBatch: 'Batch Audit',
   ucRead: 'Large or Unreadable PDFs', ucDenchoho: 'e-Bookkeeping Invoice (Denchōhō)',
-  envVars: 'Environment Variables', errorCodes: 'Error Codes', glossary: 'Glossary',
+  envVars: 'Environment Variables', errorCodes: 'Error Codes', naming: 'Naming Rules', glossary: 'Glossary',
   isoPrimer: 'How to Read ISO Specs', mcpTools: 'MCP Tools Reference', library: 'Library',
   specOutput: 'Reading pdf-spec Output'
 };
@@ -114,7 +115,7 @@ const ja = {
   ucPublish: '納品パイプライン', ucPdfa: '長期保存 (PDF/A)', ucA11y: 'アクセシビリティ (PDF/UA)',
   ucSpec: '仕様調査', ucBatch: '一括監査',
   ucRead: '大きい PDF・読めない PDF', ucDenchoho: '電帳法を意識した請求書',
-  envVars: '環境変数', errorCodes: 'エラーコード', glossary: '用語集',
+  envVars: '環境変数', errorCodes: 'エラーコード', naming: '命名規則', glossary: '用語集',
   isoPrimer: 'ISO 仕様書の読み方', mcpTools: 'MCP ツールリファレンス', library: 'ライブラリ',
   specOutput: 'pdf-spec の出力の読み方'
 };

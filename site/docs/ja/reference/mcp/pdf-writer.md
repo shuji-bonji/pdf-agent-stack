@@ -509,7 +509,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
 
 ::: info 座標は PDF 座標系
-左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`include_bbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
+左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`includeBbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
 :::
 
 ::: warning `outputFile` は必ず渡す

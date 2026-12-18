@@ -84,7 +84,7 @@ Paths are relative to the folders set when the servers are started (pdf-writer 0
 ```
 
 ```jsonc
-{ "file_path": "denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
+{ "filePath": "denshi-invoice.pdf", "flavour": "pdfa-3b", "responseFormat": "json" }
 ```
 
 ```jsonc

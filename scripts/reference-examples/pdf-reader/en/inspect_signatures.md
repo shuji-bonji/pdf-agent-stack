@@ -1,7 +1,7 @@
 ::: details Worked example — "Show me the signature-field structure"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 No cryptographic verification is performed.
 
@@ -9,8 +9,8 @@ No cryptographic verification is performed.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 

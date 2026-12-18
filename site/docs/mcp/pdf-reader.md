@@ -26,7 +26,7 @@ Rectangles come back in the coordinate space [pdf-writer-mcp](/mcp/pdf-writer)'s
 | Question | Tool |
 |---|---|
 | "Where is **object 27**?" | `locate_objects` |
-| "Where is **this paragraph / this heading**?" | `extract_structured_text` with `include_bbox` |
+| "Where is **this paragraph / this heading**?" | `extract_structured_text` with `includeBbox` |
 
 ## What it gives you together with a Skill
 
@@ -122,19 +122,19 @@ Almost every tool accepts these.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `file_path` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.35.0; see [Getting Started](/guide/getting-started) for the setting) |
-| `response_format` | `markdown` / `json` | Output format. Default markdown |
+| `filePath` **required** | string | Path to the PDF: an absolute path inside the input folders (`PDF_INPUT_DIRS`) or the output folder (`PDF_OUTPUT_DIR`), or a path relative to them (`contracts/signed.pdf`). With no folder set the call is refused with `LOCATIONS_NOT_SET`; a path outside the folders is refused with `OUTSIDE_LOCATIONS` (both are `detail.reason` of `INVALID_ARGUMENT`; since 0.35.0; see [Getting Started](/guide/getting-started) for the setting) |
+| `responseFormat` | `markdown` / `json` | Output format. Default markdown |
 | `pages` | string | Page range `"1-5"` / `"3"` / `"1,3,5-7"`. All pages when omitted (where supported) |
 
 ### When a response is too long
 
-A response over 25,000 characters is cut. How it is cut depends on `response_format` (since 0.31.0).
+A response over 25,000 characters is cut. How it is cut depends on `responseFormat` (since 0.31.0).
 
 - **JSON stays valid JSON.** The response is never cut in the middle of a value. The longest list is cut at an element boundary, and `truncation` at the top of the response says where (`path`), how many elements were returned (`returned`) out of how many (`total`), and what to do next (`hint`). Arrays of plain values such as page numbers are first written on one line, and a response that fits that way is not cut at all
 - **Tools that return content per page** (`read_text`, `read_url`, `extract_structured_text` and others) also list the pages they read but did not return, in the form `pages` takes: `truncation.omittedPages` and `scope.notReturnedPages`. Pass that value as `pages` in the next call to get the rest
 - **An object keyed by page number** (`byPage` of `inspect_annotations`) is cut at a key boundary like a list, and its keys not returned go to `omittedPages` (since 0.32.0). A response that still does not fit keeps its short fields (numbers, strings, booleans, `null`, empty lists and objects) and names the fields it dropped in `truncation.droppedKeys`
 - **Markdown** is cut at 25,000 characters and ends with a note
-- Both the JSON `hint` and the Markdown note name what that tool can do: a narrower `pages` for the page tools, `outline_start` to continue the list (since 0.32.0; the JSON `hint` gives the value) or a smaller `max_outline_items` for `inspect_catalog`, fewer `object_numbers` for `locate_objects`. For `inspect_structure`, `inspect_fonts`, `inspect_signatures`, `inspect_tags` and `compare_structure` they say that no argument narrows the output
+- Both the JSON `hint` and the Markdown note name what that tool can do: a narrower `pages` for the page tools, `outlineStart` to continue the list (since 0.32.0; the JSON `hint` gives the value) or a smaller `maxOutlineItems` for `inspect_catalog`, fewer `objectNumbers` for `locate_objects`. For `inspect_structure`, `inspect_fonts`, `inspect_signatures`, `inspect_tags` and `compare_structure` they say that no argument narrows the output
 
 Before 0.31.0 every response, JSON included, was cut at 25,000 characters with a Markdown note appended, so a long JSON response could not be parsed.
 
@@ -189,7 +189,7 @@ Position on the page is a separate path from the body text. The tool depends on 
 ```mermaid
 flowchart TD
   P["need a location"] --> Q{"what are you pointing at?"}
-  Q -->|paragraph / heading| BBOX["extract_structured_text<br/>include_bbox: true"]
+  Q -->|paragraph / heading| BBOX["extract_structured_text<br/>includeBbox: true"]
   Q -->|object number| LOC["locate_objects"]
 ```
 
@@ -202,7 +202,7 @@ flowchart LR
   C["inspect_catalog<br/>bookmark → page"] --> R["read_text / extract_structured_text<br/>pages: that range"]
 ```
 
-Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.2.4) is resolved to its page too. Before that its `page` was `null`; S1000D Issue 4.2 and Issue 7 write every bookmark that way. `named` keeps the name, and `namedResolution` says whether it was resolved (`resolved`, with `via`: `catalog-dests` or `name-tree`) or why `page` is `null` (`not_found`, `not_a_page`, `unreadable`). The same applies to the GoTo targets of `/OpenAction` and `/AA`. The bookmark list is cut after `max_outline_items` items (default 50, at most 500); `count` and depth always cover the whole tree. Since 0.32.0, `outline_start` lists the bookmarks from a later item (counted from 1 in document order), and `outlines.start` says where the returned items begin. Before that, a document with more than 500 bookmarks could not be listed past item 500. On S1000D Issue 4.2 a JSON response with `max_outline_items: 500` is cut after 69 items, and its `hint` says `outline_start: 70`.
+Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.2.4) is resolved to its page too. Before that its `page` was `null`; S1000D Issue 4.2 and Issue 7 write every bookmark that way. `named` keeps the name, and `namedResolution` says whether it was resolved (`resolved`, with `via`: `catalog-dests` or `name-tree`) or why `page` is `null` (`not_found`, `not_a_page`, `unreadable`). The same applies to the GoTo targets of `/OpenAction` and `/AA`. The bookmark list is cut after `maxOutlineItems` items (default 50, at most 500); `count` and depth always cover the whole tree. Since 0.32.0, `outlineStart` lists the bookmarks from a later item (counted from 1 in document order), and `outlines.start` says where the returned items begin. Before that, a document with more than 500 bookmarks could not be listed past item 500. On S1000D Issue 4.2 a JSON response with `maxOutlineItems: 500` is cut after 69 items, and its `hint` says `outlineStart: 70`.
 
 ### Get the body text
 
@@ -210,13 +210,13 @@ Since 0.31.0, a bookmark that points at a named destination (ISO 32000-2 §12.3.
 |---|---|---|
 | Tagged PDF | [`extract_structured_text`](/reference/mcp/pdf-reader#extract-structured-text) | Logical content order (the depth-first traversal of ISO 32000-2 §14.8.2.5). The only tool that can answer "what is the text of the H1?" |
 | Tables in a tagged PDF | [`extract_tables`](/reference/mcp/pdf-reader#extract-tables) | `<TR>` → `<TH>`/`<TD>` structure, with kerning whitespace removed (「消 費 税 法」→「消費税法」) |
-| Untagged | [`read_text`](/reference/mcp/pdf-reader#read-text) | Y-coordinate reading order. Multi-column documents split by X coordinate with `split_columns: 2` / `3` |
+| Untagged | [`read_text`](/reference/mcp/pdf-reader#read-text) | Y-coordinate reading order. Multi-column documents split by X coordinate with `splitColumns: 2` / `3` |
 
 Three things to know about `read_text`:
 
 - It resolves `/ActualText` replacements (ISO 32000-2 §14.9.4) on both paths the clause defines: structure elements and `Span` marked content. Ligature-substituted and hyphenation-fixed words come back spelled the way a viewer shows them
 - [`search_text`](/reference/mcp/pdf-reader#search-text) runs over that same text, so hits use the post-replacement spelling
-- Japanese forms indented with fullwidth spaces benefit from `compact_whitespace: true`, which cuts tokens by 20–40%
+- Japanese forms indented with fullwidth spaces benefit from `compactWhitespace: true`, which cuts tokens by 20–40%
 
 **Pages that cannot be read as text go to [`render_page`](/reference/mcp/pdf-reader#render-page) instead.** That covers pages where `read_text` reports `no_text_layer` (a scan) or `not_extractable`, and equally vector art, forms, handwriting and seal impressions.
 
@@ -227,13 +227,13 @@ Six things to know about `extract_structured_text` output:
 - Elements form a flat list with `role` / `depth` / `text` / `pages`. Pre-order plus `depth` encodes the tree exactly
 - An element spanning pages stays **one element**; paragraphs are not split
 - With `pages`, an element that touches the range is returned whole, with its text from pages outside the range. Since 0.31.0 the server reads the text of only the pages the returned elements carry text on, instead of every page (S1000D Issue 4.2, 3,547 tagged pages, `pages: "1"`: 20.0 s and 800 MiB → 6.5 s and 533 MiB). The structure tree is still walked whole
-- With `pages` and `include_bbox`, rectangles cover the pages of the range only (since 0.32.0). An element that reaches past the range (a `Document` spanning the whole document, a paragraph continuing on the next page) lists the pages it was not measured on in `boxesOmittedPages`, in the form `pages` takes. On Issue 4.2, `pages: "1500-1502"` with `include_bbox` went from 35.4 s and 1,372 MiB to 6.2 s and 562 MiB
+- With `pages` and `includeBbox`, rectangles cover the pages of the range only (since 0.32.0). An element that reaches past the range (a `Document` spanning the whole document, a paragraph continuing on the next page) lists the pages it was not measured on in `boxesOmittedPages`, in the form `pages` takes. On Issue 4.2, `pages: "1500-1502"` with `includeBbox` went from 35.4 s and 1,372 MiB to 6.2 s and 562 MiB
 - `alt` is returned separately rather than mixed into `text` (§14.9.3), and `Lbl` (list bullets) goes to `label`
 - Artifacts (page numbers, running heads) are excluded
 
 ### Get a location on the page
 
-`locate_objects` and `extract_structured_text` (`include_bbox: true`) attach a **`basis`** to every rectangle. Each looks like `{x1, y1, x2, y2}`, but they are not the same kind of evidence. Do not treat a text measurement, a `/BBox` the file declared, and a box that only names the whole page as equally precise coordinates. The distinction is in each rectangle's `basis`.
+`locate_objects` and `extract_structured_text` (`includeBbox: true`) attach a **`basis`** to every rectangle. Each looks like `{x1, y1, x2, y2}`, but they are not the same kind of evidence. Do not treat a text measurement, a `/BBox` the file declared, and a box that only names the whole page as equally precise coordinates. The distinction is in each rectangle's `basis`.
 
 `basis` in `extract_structured_text`:
 
@@ -262,7 +262,7 @@ The 166 measured rectangles of *Well-Tagged PDF 1.0*'s `Link` structure elements
 :::
 
 ::: warning "Where is this paragraph?" and "where is object 27?" are different paths
-For content streams, `locate_objects` can only say "the whole page". To point at a paragraph or heading, use `extract_structured_text` with `include_bbox`.
+For content streams, `locate_objects` can only say "the whole page". To point at a paragraph or heading, use `extract_structured_text` with `includeBbox`.
 :::
 
 ### Check the signature fields

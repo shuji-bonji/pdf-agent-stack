@@ -21,7 +21,7 @@ pdf-spec には `PDF_SPEC_DIR` が必須です。pdf-reader（0.35.0 以降）�
 | `PDF_VERIFY_VERAPDF` | pdf-verify | 任意 | veraPDF 実行パス（無ければ PATH 探索 → 内蔵ルール） |
 | `PDF_VERIFY_TRUST_ANCHORS` | pdf-verify | 任意 | 信頼アンカーの証明書。証明書のファイル（`*.pem` `*.crt` `*.cer` `*.der`）か、それを置いたフォルダー。`:`（Windows は `;`）で区切って複数書けます。設定ファイルでは `trustAnchors`。0.36.0 から、ツールの引数では渡せません |
 | `PDF_VERIFY_TRUSTED_OCSP_RESPONDERS` | pdf-verify | 任意 | 信頼する OCSP 応答者の証明書。書き方は上と同じ。設定ファイルでは `trustedOcspResponders` |
-| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | 任意 | `check_revocation: "online"` が接続してよい、公開されていないホスト（カンマ区切り）。設定ファイルでは `privateHosts` |
+| `PDF_VERIFY_PRIVATE_HOSTS` | pdf-verify | 任意 | `checkRevocation: "online"` が接続してよい、公開されていないホスト（カンマ区切り）。設定ファイルでは `privateHosts` |
 | `PDF_WRITER_FONT` | pdf-writer | CJK 出力に実質必須 | 既定フォント（単一フェイス .ttf/.otf） |
 | `PDF_WRITER_MAX_FILE_SIZE_MB` | pdf-writer | 任意 | 入力の PDF の大きさの上限（MiB）。既定 `200`（0.36.0 から。0.35.x までは 100 MiB で、変えられませんでした）。`merge_pdfs` は入力の合計にも同じ上限を当てます。正の数でない値は既定として読みます |
 

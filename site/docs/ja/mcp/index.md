@@ -23,7 +23,7 @@ description: 4 つの MCP サーバーの一覧と層構成 — pdf-spec（正�
 | PDF/A 準拠か判定する                                             | verify                   | validate_conformance                                      |
 | 仕様の条文を引く                                                 | spec                     | search_spec / get_section                                 |
 | Markdown から PDF を作る                                         | writer                   | create_markdown_pdf                                       |
-| **この段落に注釈を付けたい**（座標が必要）                       | reader → writer          | extract_structured_text（`include_bbox`）→ add_annotation |
+| **この段落に注釈を付けたい**（座標が必要）                       | reader → writer          | extract_structured_text（`includeBbox`）→ add_annotation |
 | **署名後に変更されたオブジェクトの位置を示したい**（座標が必要） | verify → reader → writer | verify_integrity → locate_objects → add_annotation        |
 | 信用してよいか総合判定                                           | verify + Skill           | evaluate_policy + [pdf-trust](/ja/skills/pdf-trust)       |
 

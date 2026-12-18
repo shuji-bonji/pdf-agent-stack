@@ -71,23 +71,23 @@ The CRL specimen reaches `trust_and_use` only when `selfmade-ca2.pem` is among t
 Only 2 of 5 files need a deep dive (review / reject). On reject, facts show both Sig1 and the document timestamp as `invalid`.
 
 ::: details Call — evaluate_policy × 5
-Specimens under `docs/specimens/` (pass absolute paths). `response_format`: `"json"`. The server was started with `PDF_VERIFY_TRUST_ANCHORS` set to a folder holding the two CA certificates; no call carries an anchor argument.
+Specimens under `docs/specimens/` (pass absolute paths). `responseFormat`: `"json"`. The server was started with `PDF_VERIFY_TRUST_ANCHORS` set to a folder holding the two CA certificates; no call carries an anchor argument.
 
 ```jsonc
 // trust_and_use
-{ "file_path": "…/selfmade-pades-crl.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-pades-crl.pdf", "profile": "general", "responseFormat": "json" }
 
 // use_with_caution (gazette)
-{ "file_path": "…/kanpo-20260810-h01765-p1.pdf", "profile": "government", "response_format": "json" }
+{ "filePath": "…/kanpo-20260810-h01765-p1.pdf", "profile": "government", "responseFormat": "json" }
 
 // use_with_caution (no CRL)
-{ "file_path": "…/selfmade-pades-lta.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-pades-lta.pdf", "profile": "general", "responseFormat": "json" }
 
 // human_review_required
-{ "file_path": "…/publish-demo-invoice.pdf", "profile": "contract", "response_format": "json" }
+{ "filePath": "…/publish-demo-invoice.pdf", "profile": "contract", "responseFormat": "json" }
 
 // reject
-{ "file_path": "…/selfmade-tampered.pdf", "profile": "general", "response_format": "json" }
+{ "filePath": "…/selfmade-tampered.pdf", "profile": "general", "responseFormat": "json" }
 ```
 
 Returned `verdict` values match the table. The same file, the same `profile` and the same anchor setting always yield the same verdict.

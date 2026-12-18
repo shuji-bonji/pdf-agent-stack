@@ -1,7 +1,7 @@
 ::: details Worked example — "What is in the catalog?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 `catalog` trimmed.
 
@@ -9,8 +9,8 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 

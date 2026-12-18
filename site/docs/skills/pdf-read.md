@@ -28,7 +28,7 @@ graph LR
 | 0 Measure | `summarize` (JSON): page count, tagged?, encrypted?, per-page extractability, and the reader's own `next` suggestions |
 | 1 Branch | encrypted → depends on whether the key could be derived. A document with an empty user password is decrypted and read by the reader, so the Skill goes on and writes in the Read Report that the document was encrypted; a document with a non-empty user password comes back as `isError` (`code: "ENCRYPTED_PDF"`), and the Skill stops. Unreadable pages → Phase 4; tagged → Phase 2; else → Phase 3 |
 | 2 Structure route | `extract_structured_text` (logical content order, real headings), `extract_tables` (page-spanning tables stay whole) |
-| 3 Narrow & extract | past ~50 pages, `search_text` first, then `read_text` with an explicit page range; `split_columns` for untagged multi-column, `compact_whitespace` for Japanese forms |
+| 3 Narrow & extract | past ~50 pages, `search_text` first, then `read_text` with an explicit page range; `splitColumns` for untagged multi-column, `compactWhitespace` for Japanese forms |
 | 4 Image route | `render_page` (PDFium-WASM) rasterises the page; a vision model reads the pixels, and the Report says the content came from an image |
 | 5 Read Report | pages read, route used, extractability tally, **what could not be read and why**, truncation if any |
 

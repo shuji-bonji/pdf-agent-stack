@@ -1,7 +1,7 @@
 ::: details 呼び出し例 — 「署名フィールドの構造を見せて」
 - 実測: v0.15.0
 - 標本: `docs/specimens/selfmade-pades-lta.pdf`（呼び出すときは絶対パス）
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 暗号学的検証はしません。
 
@@ -9,8 +9,8 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 

@@ -5,14 +5,14 @@ This tool **reads** pdfaid / pdfuaid in XMP. "I am PDF/A" written in the file is
 ::: details Worked example — "Does it claim PDF/A or PDF/UA?"
 - Measured: v0.26.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 

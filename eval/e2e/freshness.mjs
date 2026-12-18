@@ -16,10 +16,10 @@ export async function checkFreshness({ writer, reader, verify, dir }) {
   await writer.call('create_text_pdf', { text: 'freshness round 1', title: 'Round 1', outputPath: a });
   await writer.call('create_text_pdf', { text: 'second document page', title: 'B', outputPath: b });
 
-  const meta1 = (await reader.call('get_metadata', { file_path: a, response_format: 'json' })).json;
-  const ann1 = (await reader.call('inspect_annotations', { file_path: a, response_format: 'json' }))
+  const meta1 = (await reader.call('get_metadata', { filePath: a, responseFormat: 'json' })).json;
+  const ann1 = (await reader.call('inspect_annotations', { filePath: a, responseFormat: 'json' }))
     .json;
-  const int1 = (await verify.call('verify_integrity', { file_path: a, response_format: 'json' })).json;
+  const int1 = (await verify.call('verify_integrity', { filePath: a, responseFormat: 'json' })).json;
   if (meta1?.title !== 'Round 1' || meta1?.pageCount !== 1) {
     problems.push(`1 回目の get_metadata が想定と違う: ${JSON.stringify(meta1)}`);
   }
@@ -44,10 +44,10 @@ export async function checkFreshness({ writer, reader, verify, dir }) {
   }
 
   const size = statSync(a).size;
-  const meta2 = (await reader.call('get_metadata', { file_path: a, response_format: 'json' })).json;
-  const ann2 = (await reader.call('inspect_annotations', { file_path: a, response_format: 'json' }))
+  const meta2 = (await reader.call('get_metadata', { filePath: a, responseFormat: 'json' })).json;
+  const ann2 = (await reader.call('inspect_annotations', { filePath: a, responseFormat: 'json' }))
     .json;
-  const int2 = (await verify.call('verify_integrity', { file_path: a, response_format: 'json' })).json;
+  const int2 = (await verify.call('verify_integrity', { filePath: a, responseFormat: 'json' })).json;
 
   if (meta2?.title !== 'Round 2') problems.push(`reader の title が ${meta2?.title}（期待 Round 2）`);
   if (meta2?.pageCount !== 2) problems.push(`reader の pageCount が ${meta2?.pageCount}（期待 2）`);

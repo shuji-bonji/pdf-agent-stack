@@ -160,7 +160,7 @@ graph TD
 
 ### 注釈・透かし・ページ番号を足す
 
-`add_annotation` の座標は PDF 座標系（左下原点、pt）です。[pdf-reader](/ja/mcp/pdf-reader) の `locate_objects` と `extract_structured_text`（`include_bbox`）が返す矩形を、そのまま渡せます。タグ付きの文書では、Annot 構造要素への内包（PDF/UA 7.18.1-1）もします。`preserveSignatures` のときは、その内包も増分に含めます（DocMDP では P=3 のときだけ許可します）。支援技術向けの代替テキストは `alt` です。PDF/UA-2 の文書では、`alt` を注釈の `/Contents` にも書きます。ISO 14289-2 §8.9.4.2 が両者の一致を求めるためです。`alt` と異なる `contents` を渡すと `INVALID_ARGUMENT` で断ります。
+`add_annotation` の座標は PDF 座標系（左下原点、pt）です。[pdf-reader](/ja/mcp/pdf-reader) の `locate_objects` と `extract_structured_text`（`includeBbox`）が返す矩形を、そのまま渡せます。タグ付きの文書では、Annot 構造要素への内包（PDF/UA 7.18.1-1）もします。`preserveSignatures` のときは、その内包も増分に含めます（DocMDP では P=3 のときだけ許可します）。支援技術向けの代替テキストは `alt` です。PDF/UA-2 の文書では、`alt` を注釈の `/Contents` にも書きます。ISO 14289-2 §8.9.4.2 が両者の一致を求めるためです。`alt` と異なる `contents` を渡すと `INVALID_ARGUMENT` で断ります。
 
 `add_watermark` と `stamp_page_numbers` は、タグ付き PDF では Artifact として囲みます。支援技術は、透かしやページ番号を本文として読みません。日本語の文字列には、どちらもフォントが必須です。
 

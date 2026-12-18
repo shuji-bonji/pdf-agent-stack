@@ -28,7 +28,7 @@ graph LR
 | 0 測る | `summarize`（JSON）: ページ数・タグ・暗号化・ページごとの抽出可能性・reader 自身の `next` 提案 |
 | 1 分岐 | 暗号化 → 鍵を導けたかで分かれる。利用者パスワードが空の文書は reader が復号して読むので、停止せずに進み、暗号化されていたことを Read Report に書く。空でない文書は `isError`（`code: "ENCRYPTED_PDF"`）が返るので停止 / 読めないページ → Phase 4 / タグ付き → Phase 2 / それ以外 → Phase 3 |
 | 2 構造ツリーで読む | `extract_structured_text`（論理順・本物の見出し）・`extract_tables`（ページ跨ぎの表も 1 つ） |
-| 3 検索して絞ってから読む | 50 ページ超は `search_text` で絞ってから、明示の pages で `read_text`。タグなし多段組は `split_columns`、帳票は `compact_whitespace` |
+| 3 検索して絞ってから読む | 50 ページ超は `search_text` で絞ってから、明示の pages で `read_text`。タグなし多段組は `splitColumns`、帳票は `compactWhitespace` |
 | 4 画像にして読む | `render_page`（PDFium-WASM）でページを描画し、視覚で読む。Report には「ページ画像からの読み取り」と明記 |
 | 5 Read Report | 読んだ範囲・使った読み方（2〜4 のどれか）・抽出可能性の集計・**読めなかった箇所とその理由**・切り詰めの有無 |
 

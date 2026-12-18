@@ -1,7 +1,7 @@
 ::: details Worked example — "Are there any annotations?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 Zero means "read and found none", not "could not read".
 
@@ -9,8 +9,8 @@ Zero means "read and found none", not "could not read".
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 

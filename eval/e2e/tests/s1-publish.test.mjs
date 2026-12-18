@@ -38,20 +38,20 @@ test('S1 書く → 読み戻す → 採点する → 同じパスに書き直�
   assert.equal(created.isError, false, created.text);
 
   // Phase 2: 読み戻す
-  const text = await reader.call('read_text', { file_path: out, response_format: 'json' });
+  const text = await reader.call('read_text', { filePath: out, responseFormat: 'json' });
   assert.equal(text.isError, false, text.text);
   const body = text.json.pages.map((p) => p.text ?? '').join('\n');
   assert.match(body, /Invoice 2026-001/);
   assert.match(body, /Total: 12,345/);
 
   // Phase 3: 採点する（宣言の識別と、内蔵の規則での採点）
-  const declared1 = await verify.call('identify_conformance', { file_path: out, response_format: 'json' });
+  const declared1 = await verify.call('identify_conformance', { filePath: out, responseFormat: 'json' });
   assert.equal(declared1.json?.pdfUa?.part, '1');
   const scored1 = await verify.call('validate_conformance', {
-    file_path: out,
+    filePath: out,
     flavour: 'pdfua-1',
     engine: 'native',
-    response_format: 'json',
+    responseFormat: 'json',
   });
   assert.equal(scored1.isError, false, scored1.text);
 
@@ -60,20 +60,20 @@ test('S1 書く → 読み戻す → 採点する → 同じパスに書き直�
   assert.equal(rewritten.isError, false, rewritten.text);
   const size = statSync(out).size;
 
-  const meta = await reader.call('get_metadata', { file_path: out, response_format: 'json' });
+  const meta = await reader.call('get_metadata', { filePath: out, responseFormat: 'json' });
   assert.equal(meta.json?.title, 'Invoice (rev 2)', 'reader が書き直す前の title を返した');
   assert.equal(meta.json?.fileSize, size, 'reader がファイルの今の大きさを返していない');
 
-  const integrity = await verify.call('verify_integrity', { file_path: out, response_format: 'json' });
+  const integrity = await verify.call('verify_integrity', { filePath: out, responseFormat: 'json' });
   assert.equal(integrity.json?.fileSize, size, 'verify がファイルの今の大きさを返していない');
-  const declared2 = await verify.call('identify_conformance', { file_path: out, response_format: 'json' });
+  const declared2 = await verify.call('identify_conformance', { filePath: out, responseFormat: 'json' });
   assert.equal(declared2.json?.pdfUa?.part, '1', '書き直しで PDF/UA の宣言が消えた');
 
   const scored2 = await verify.call('validate_conformance', {
-    file_path: out,
+    filePath: out,
     flavour: 'pdfua-1',
     engine: 'native',
-    response_format: 'json',
+    responseFormat: 'json',
   });
   assert.equal(scored2.isError, false, scored2.text);
 });

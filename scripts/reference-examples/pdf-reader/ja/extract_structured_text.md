@@ -2,8 +2,8 @@
 - 実測: v0.15.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
 - `pages`: `"1"`
-- `include_bbox`: `true`
-- `response_format`: `"json"`
+- `includeBbox`: `true`
+- `responseFormat`: `"json"`
 
 `elements` は先頭 2 件だけ残しています。
 
@@ -11,10 +11,10 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "include_bbox": true,
-  "response_format": "json"
+  "includeBbox": true,
+  "responseFormat": "json"
 }
 ```
 

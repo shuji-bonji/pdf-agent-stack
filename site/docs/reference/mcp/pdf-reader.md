@@ -75,7 +75,7 @@ Lightweight: header only.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf"
 }
 ```
 
@@ -117,14 +117,14 @@ Examples:
 ::: details Worked example — "Title, and is it tagged?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -185,7 +185,7 @@ Examples:
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `pages`: `"1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 This specimen is tagged, so when order matters call [`extract_structured_text`](#extract-structured-text) first.
 
@@ -193,9 +193,9 @@ This specimen is tagged, so when order matters call [`extract_structured_text`](
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -257,7 +257,7 @@ Examples:
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `query`: `"請求明細"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 The search runs over the same text `read_text` returns.
 
@@ -265,10 +265,10 @@ The search runs over the same text `read_text` returns.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "query": "請求明細",
-  "max_results": 3,
-  "response_format": "json"
+  "maxResults": 3,
+  "responseFormat": "json"
 }
 ```
 
@@ -423,14 +423,14 @@ Examples:
 ::: details Worked example — "Give me an overview of this PDF"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -498,7 +498,7 @@ Examples:
 ::: details Worked example — "What is in the catalog?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 `catalog` trimmed.
 
@@ -506,8 +506,8 @@ Examples:
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -579,7 +579,7 @@ Examples:
 ::: details Worked example — "Observe the tag structure"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 The full tree is omitted; counts only.
 
@@ -587,8 +587,8 @@ The full tree is omitted; counts only.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -662,14 +662,14 @@ Examples:
 ::: details Worked example — "Which fonts are embedded?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -721,7 +721,7 @@ Examples:
 ::: details Worked example — "Are there any annotations?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 Zero means "read and found none", not "could not read".
 
@@ -729,8 +729,8 @@ Zero means "read and found none", not "could not read".
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -776,7 +776,7 @@ Examples:
 ::: details Worked example — "Show me the signature-field structure"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/selfmade-pades-lta.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 No cryptographic verification is performed.
 
@@ -784,8 +784,8 @@ No cryptographic verification is performed.
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/selfmade-pades-lta.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -868,14 +868,14 @@ Examples:
 ::: details Worked example — "Give me this table as structured data"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 **Parameters**
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "responseFormat": "json"
 }
 ```
 
@@ -1013,8 +1013,8 @@ Examples:
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
 - `pages`: `"1"`
-- `include_bbox`: `true`
-- `response_format`: `"json"`
+- `includeBbox`: `true`
+- `responseFormat`: `"json"`
 
 `elements` trimmed to the first two items.
 
@@ -1022,10 +1022,10 @@ Examples:
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "include_bbox": true,
-  "response_format": "json"
+  "includeBbox": true,
+  "responseFormat": "json"
 }
 ```
 
@@ -1110,8 +1110,8 @@ Examples:
 ::: details Worked example — "Where are objects 7, 9 and 4?"
 - Measured: v0.15.0
 - Specimen: `docs/specimens/publish-demo.pdf` (pass an absolute path)
-- `object_numbers`: `[7, 9, 4]`
-- `response_format`: `"json"`
+- `objectNumbers`: `[7, 9, 4]`
+- `responseFormat`: `"json"`
 
 Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned.
 
@@ -1119,9 +1119,9 @@ Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
-  "object_numbers": [7, 9, 4],
-  "response_format": "json"
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "objectNumbers": [7, 9, 4],
+  "responseFormat": "json"
 }
 ```
 
@@ -1168,7 +1168,7 @@ Typical input is the object numbers pdf-verify-mcp's `verify_integrity` returned
 }
 ```
 
-A `page-content-stream` rectangle is the whole page. To point at a paragraph, use [`extract_structured_text`](#extract-structured-text) with `include_bbox`.
+A `page-content-stream` rectangle is the whole page. To point at a paragraph, use [`extract_structured_text`](#extract-structured-text) with `includeBbox`.
 :::
 
 ## compare_structure

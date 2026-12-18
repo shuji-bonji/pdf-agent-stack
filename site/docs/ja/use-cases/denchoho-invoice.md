@@ -85,7 +85,7 @@ sequenceDiagram
 ```
 
 ```jsonc
-{ "file_path": "denshi-invoice.pdf", "flavour": "pdfa-3b", "response_format": "json" }
+{ "filePath": "denshi-invoice.pdf", "flavour": "pdfa-3b", "responseFormat": "json" }
 ```
 
 ```jsonc

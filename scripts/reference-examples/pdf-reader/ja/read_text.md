@@ -2,7 +2,7 @@
 - 実測: v0.15.0
 - 標本: `docs/specimens/publish-demo.pdf`（呼び出すときは絶対パス）
 - `pages`: `"1"`
-- `response_format`: `"json"`
+- `responseFormat`: `"json"`
 
 この標本はタグ付きなので、順序が要るときは [`extract_structured_text`](#extract-structured-text) が先です。
 
@@ -10,9 +10,9 @@
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo.pdf",
   "pages": "1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 

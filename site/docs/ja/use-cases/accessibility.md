@@ -63,9 +63,9 @@ sequenceDiagram
 
 ```jsonc
 {
-  "file_path": "/absolute/path/to/docs/specimens/publish-demo-invoice.pdf",
+  "filePath": "/absolute/path/to/docs/specimens/publish-demo-invoice.pdf",
   "flavour": "pdfua-1",
-  "response_format": "json"
+  "responseFormat": "json"
 }
 ```
 
@@ -80,7 +80,7 @@ sequenceDiagram
 }
 ```
 
-不合格側は同じ引数で `file_path` を官報にし、`compliant: false`、`failedRules: 10` です。
+不合格側は同じ引数で `filePath` を官報にし、`compliant: false`、`failedRules: 10` です。
 :::
 
 ## 実測例 — `ensure_tagged` の warning（2026-09-16、別ホスト）
