@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.38.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.39.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.38.0 の全 19 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.38.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.39.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -18,10 +18,10 @@ description: "pdf-reader-mcp v0.38.0 の全 19 ツールの引数・型・既定
 |---|---|
 | [`get_page_count`](#get-page-count) | PDF 文書の総ページ数を取得する。 |
 | [`get_metadata`](#get-metadata) | タイトル・作成者・作成日・ページ数・PDF バージョン・構造情報など、PDF 文書のメタデータを抽出する。 |
-| [`read_text`](#read-text) | Y 座標に基づく読み順を保って PDF 文書からテキストを抽出する。 |
+| [`read_text`](#read-text) | Extract text content from a PDF document with Y-coordinate-based reading order preservation. |
 | [`search_text`](#search-text) | PDF 文書内のテキストを検索する。 |
-| [`read_images`](#read-images) | PDF 文書から埋め込み画像を PNG または JPEG ファイルとして抽出する。 |
-| [`read_url`](#read-url) | URL から PDF を取得してテキストを抽出する。 |
+| [`read_images`](#read-images) | Extract embedded images from a PDF document as PNG or JPEG files. |
+| [`read_url`](#read-url) | Fetch a PDF from a URL and extract its text content. |
 | [`render_page`](#render-page) | PDF のページを PNG または JPEG 画像にラスタライズし、MCP の image コンテンツブロックで返す。 |
 | [`summarize`](#summarize) | PDF 文書の概観レポートを手早く生成する。 |
 | [`inspect_structure`](#inspect-structure) | カタログのエントリ・ページツリー・オブジェクト統計など、PDF の内部オブジェクト構造を調べる。 |
@@ -48,8 +48,8 @@ PDF ヘッダのみを読む軽量な操作で、本文全体は読まない。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む形、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -94,8 +94,8 @@ json — { pageCount, scope }。scope.declaredCount はページツリーの根�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -145,36 +145,36 @@ metadataSources は各項目の出どころ（"info"・"xmp"・null）を示す�
 
 **Read PDF Text**
 
-Y 座標に基づく読み順を保って PDF 文書からテキストを抽出する。
+Extract text content from a PDF document with Y-coordinate-based reading order preservation.
 
-テキストはページごとに抽出され、垂直位置（上→下）、次いで水平位置（左→右）で並べ替えられ、自然な読み順になる。
+Text is extracted page by page, sorted by vertical position (top to bottom) then horizontal position (left to right), providing natural reading order.
 
-`/ActualText` 置換（ISO 32000-2 §14.9.4）は、同条項が定義する 2 つの経路 — 構造要素の `/ActualText` と、`Span` マーク付きコンテンツのプロパティリスト内のもの — の両方で解決される。後者はタグなし文書にも現れる。そのため ActualText として運ばれる語（合字の置換・ハイフネーション処理）は、グリフの形ではなく、ページを見る人が目にする綴りで読める。
+`/ActualText` replacements (ISO 32000-2 §14.9.4) are resolved, on both of the paths that clause defines: the `/ActualText` of a structure element, and the one in a `Span` marked-content property list — the latter occurs in untagged documents too. So a word carried as ActualText (ligature substitutes, hyphenation fixes) reads here the way a person viewing the page sees it, not in its glyph form.
 
-**タグ付き** PDF で順序が重要な場合は、依然として `extract_structured_text` の方が適している。あちらは論理コンテンツ順（ISO 32000-2 §14.8.2.5）で返すのに対し、read_text は座標で並べ替えるだけだからである。タグ付き PDF の表は `extract_tables` で読むのが最善。
+For **tagged** PDFs, `extract_structured_text` is still the better tool when order matters: it returns text in logical content order (ISO 32000-2 §14.8.2.5), which this tool does not — read_text sorts by coordinate. Tables in tagged PDFs are best read with `extract_tables`.
 
-**タグなし**の多段組 PDF（構造ツリーを持たない旧式の新旧対照表 PDF など）では、`split_columns: 2` または `3` を渡すと X 座標で左から右へ項目を振り分ける。
+For **untagged** multi-column PDFs (e.g. older 新旧対照表 PDFs that lack a structure tree), pass `splitColumns: 2` or `3` to bucket items by X-coordinate left-to-right.
 
-U+3000 全角空白を視覚的な字下げに使う日本語の帳票・様式 PDF では、`compact_whitespace: true` を渡すと連続する空白が 1 つの ASCII 空白に畳まれる。内容を失わずにトークン消費を 20〜40% 削減できる。
+For Japanese form-style PDFs (帳票・様式) where U+3000 fullwidth spaces are used as visual indentation, pass `compactWhitespace: true` to collapse runs of whitespace to a single ASCII space. Cuts 20–40% of token consumption without losing content.
 
 ### 引数
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
-| `split_columns` | integer (1–3) | 任意 |  | テキスト並べ替えに使う段数。1（既定）= 従来の Y ソート。2 または 3 = X 座標で左から右へ振り分け。Y ソートでは段が交錯するタグなしの新旧対照表 / 2 段組 PDF に使う。適切な `<Table>` マークアップを持つタグ付き PDF は extract_tables を使うこと。 |
-| `compact_whitespace` | boolean | 任意 |  | true にすると連続空白（全角空白 U+3000 含む）を 1 つの ASCII 空白に畳み、各行をトリムする。日本語の帳票様式 PDF でトークン消費を削減する。既定: false（空白の正規化なし）。 |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `splitColumns` | integer (1–3) | 任意 |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
+| `compactWhitespace` | boolean | 任意 |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
 
 ### 戻り値
 
-`{ scope, pages }`。`pages` はページ番号ごとに整理された抽出テキストで、冒頭に抽出可能性の集計が付く。`split_columns >= 2` では列の間が空行で区切られ、下流の LLM が列を見分けられる。
+`{ scope, pages }`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
 
-例:
-- 全テキスト抽出: { file_path: "/path/to/doc.pdf" }
-- タグなしの新旧対照表: { file_path: "/path/to/older-shinkyu.pdf", split_columns: 2 }
-- 日本語の帳票・様式: { file_path: "/path/to/form.pdf", compact_whitespace: true }
+Examples:
+- Extract all text: { filePath: "/path/to/doc.pdf" }
+- Untagged 新旧対照表: { filePath: "/path/to/older-shinkyu.pdf", splitColumns: 2 }
+- Japanese form template: { filePath: "/path/to/form.pdf", compactWhitespace: true }
 
 ::: details 呼び出し例 — 「1 ページ目のテキストを」
 - 実測: v0.15.0
@@ -233,20 +233,20 @@ PDF 文書内のテキストを検索する。一致位置を前後の文脈付�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `query` | string (minLength 1) | **必須** |  | 検索するテキスト（大文字小文字を区別しない） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
-| `context_chars` | integer (0–500) | 任意 | `80` | 各一致の前後に表示する文字数 |
-| `max_results` | integer (1–100) | 任意 | `20` | 返す一致の最大数 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `contextChars` | integer (0–500) | 任意 | `80` | Number of characters to show before and after each match |
+| `maxResults` | integer (1–100) | 任意 | `20` | Maximum number of matches to return |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
-ページ番号・一致テキスト・前後文脈付きの検索結果と、`scope`。`scope` はこの答えの背後にある 2 つの読みのどちらが行われたかを言う —— ページの文字を探すことと、その文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。検索そのものが行えなかったときは、`totalMatches` と `matches` が `0` と `[]` ではなく `null` になる。「探せなかった」と「探して見つからなかった」は別の答えである。
+Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: "could not search" and "searched and found nothing" are different answers.
 
-例:
-- PDF 全体を検索: { file_path: "/path/to/doc.pdf", query: "digital signature" }
-- ページを絞って検索: { file_path: "/path/to/doc.pdf", query: "error", pages: "1-10" }
+Examples:
+- Search entire PDF: { filePath: "/path/to/doc.pdf", query: "digital signature" }
+- Search specific pages: { filePath: "/path/to/doc.pdf", query: "error", pages: "1-10" }
 
 ::: details 呼び出し例 — 「『請求明細』は何ページ？」
 - 実測: v0.15.0
@@ -295,46 +295,46 @@ PDF 文書内のテキストを検索する。一致位置を前後の文脈付�
 
 **Read PDF Images**
 
-PDF 文書から埋め込み画像を PNG または JPEG ファイルとして抽出する。
+Extract embedded images from a PDF document as PNG or JPEG files.
 
-各画像は MCP の image コンテンツブロックで返るため、視覚対応モデルがそのまま見られる。text ブロックには全画像のメタ情報（ページ・インデックス・ファイル内の寸法・返した寸法・色空間・エンコード後バイト数）を一覧する。
+Each image is returned as an MCP image content block, so a vision-capable model can look at it directly. A text block lists the metadata for all of them (page, index, size in the file, size returned, colour space, encoded bytes).
 
-返すのはページが描く画像 XObject であって、ページの絵ではない。内容がベクタ描画のページや、見たいものがテキストであるページは、このツールの対象外。
+These are the image XObjects the page draws, not a picture of the page. A page whose content is vector drawing, or whose text is what you want to see, is not covered by this tool.
 
-応答サイズには上限がある: 1 回の呼び出しにつきエンコード済み画像データで最大 4 MB。予算を超えた画像は text ブロックに理由付きで名指しされ、返されない — 黙って落とされることはない。200 dpi の A4 スキャンはそれだけで約 11.6 MB のピクセルになるため、スキャンを扱うときは `pages`・`max_width`・`max_height` を渡すこと。
+Response size is bounded: at most 4 MB of encoded image data per call. Images beyond the budget are named in the text block with the reason and are not returned — nothing is dropped silently. A 200 dpi A4 scan is ~11.6 MB of pixels on its own, so pass `pages`, `maxWidth` or `maxHeight` when working with scans.
 
 ### 引数
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `format` | `"png"` \| `"jpeg"` | 任意 |  | 返す画像のエンコード形式。png（既定）は可逆。jpeg は小さく、アルファは白に合成して落とす。 |
 | `quality` | integer (1–100) | 任意 |  | JPEG 品質 1-100（既定 80）。format が png のときは無視される。 |
-| `max_width` | integer (1–10000) | 任意 |  | この幅を超える画像を縮小する（元ピクセルの面積平均）。拡大は決してしない。省略時は各画像を元の寸法のまま返す。 |
-| `max_height` | integer (1–10000) | 任意 |  | この高さを超える画像を縮小する。拡大は決してしない。 |
+| `maxWidth` | integer (1–10000) | 任意 |  | Downscale images wider than this, averaging over the source pixels. Images are never enlarged. Omit to return each image at its own size. |
+| `maxHeight` | integer (1–10000) | 任意 |  | Downscale images taller than this. Never enlarges. |
 
 ### 戻り値
 
-メタ情報の表と省略の一覧を載せた text ブロック、続いて返す画像 1 つにつき 1 つの image コンテンツブロック。
+A text block with the metadata table and any omissions, then one image content block per returned image.
 
-例:
-- 全画像抽出: { file_path: "/path/to/doc.pdf" }
-- スキャンページを見られる大きさで: { file_path: "/path/to/scan.pdf", pages: "1", max_width: 1200, format: "jpeg" }
+Examples:
+- Extract all images: { filePath: "/path/to/doc.pdf" }
+- A scanned page, small enough to look at: { filePath: "/path/to/scan.pdf", pages: "1", maxWidth: 1200, format: "jpeg" }
 
 ## read_url
 
 **Read PDF from URL**
 
-URL から PDF を取得してテキストを抽出する。このツールが返すのは**テキストだけ**である — 下記の射程の注記を参照。
+Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.
 
-指定 URL から PDF をダウンロードし、Y 座標に基づく読み順でテキストを抽出する。HTTP / HTTPS に対応。ダウンロードできる大きさは最大 50 MiB で、サーバーを PDF_READER_MAX_DOWNLOAD_SIZE_MB を付けて起動すると変えられる（ローカルのファイルの上限 PDF_READER_MAX_FILE_SIZE_MB は、ここには効かない）。タイムアウトは 30 秒。
+Downloads the PDF from the specified URL, then extracts text with Y-coordinate-based reading order. Supports HTTP and HTTPS. Maximum download size: 50 MiB unless the server is started with PDF_READER_MAX_DOWNLOAD_SIZE_MB (the limit of local files, PDF_READER_MAX_FILE_SIZE_MB, does not apply here). Timeout: 30 seconds.
 
-**取得先:** 公開されているアドレスだけを取得する。URL のホストが、ループバック・プライベート・リンクローカルなどの公開されていないアドレスである場合、または名前解決の結果がそうである場合は、接続する前に断る（INVALID_ARGUMENT、detail.reason は DESTINATION_NOT_PUBLIC）。リダイレクト先も、毎回同じように確かめる。サーバーを起動する人は、PDF_READER_PRIVATE_HOSTS で特定のホストを許可できる。断られたホストに届かせるために、URL の別の書き方を試さないこと。
+**Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.
 
-**射程 (#25):** 取得したバイト列は抽出後に破棄される — このツールは意図的に保存しない。本サーバの他のツールはすべて `file_path` を取るため、URL 上の PDF に search_text・inspect_structure・extract_tables・render_page などを使うには、**先に**ファイルをローカルディスクへダウンロードし（呼び出し側環境が持つ取得手段で）、そのパスを渡すこと。これにより本サーバの全ツールはファイルシステムに対して read-only のままでいられる — ファイルを書くのは reader の仕事ではない。read_url は 1 回きりの問い「この URL の文書には何が書いてあるか」のためにある。
+**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `filePath`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: "what does the document at this URL say?"
 
-`read_text` と同様に、**タグなし**の多段組 PDF 向けの `split_columns: 2 | 3` と、U+3000 / ASCII の連続空白を畳む `compact_whitespace: true` を受け付ける。タグ付き PDF は代わりに `extract_tables` を使うこと。
+Like `read_text`, accepts `splitColumns: 2 | 3` for **untagged** multi-column PDFs and `compactWhitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.
 
 ### 引数
 
@@ -342,18 +342,18 @@ URL から PDF を取得してテキストを抽出する。このツールが�
 |---|---|---|---|---|
 | `url` | string | **必須** |  | PDF ファイルを指す URL（HTTP または HTTPS） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
-| `split_columns` | integer (1–3) | 任意 |  | テキスト並べ替えに使う段数。1（既定）= 従来の Y ソート。2 または 3 = X 座標で左から右へ振り分け。Y ソートでは段が交錯するタグなしの新旧対照表 / 2 段組 PDF に使う。適切な `<Table>` マークアップを持つタグ付き PDF は extract_tables を使うこと。 |
-| `compact_whitespace` | boolean | 任意 |  | true にすると連続空白（全角空白 U+3000 含む）を 1 つの ASCII 空白に畳み、各行をトリムする。日本語の帳票様式 PDF でトークン消費を削減する。既定: false（空白の正規化なし）。 |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `splitColumns` | integer (1–3) | 任意 |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
+| `compactWhitespace` | boolean | 任意 |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
 
 ### 戻り値
 
-`{ scope, pages }`。read_text と同じ形で、`pages` はページ番号ごとの抽出テキスト、`scope` はその背後にある 2 つの読みのどちらが行われたかを言う —— ページから文字を取り出すことと、その文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。どちらも単独で失敗しうる。両方とも行えなかったときだけエラーになり、そのときは 2 つの理由を両方載せる。
+`{ scope, pages }`, the same shape as read_text: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.
 
-例:
-- リモート PDF を読む: { url: "https://example.com/document.pdf" }
-- タグなし 2 段組 PDF: { url: "https://...", split_columns: 2 }
-- 日本語の帳票: { url: "https://...", compact_whitespace: true }
+Examples:
+- Read remote PDF: { url: "https://example.com/document.pdf" }
+- Untagged 2-column PDF: { url: "https://...", splitColumns: 2 }
+- Japanese form: { url: "https://...", compactWhitespace: true }
 
 ## render_page
 
@@ -371,24 +371,24 @@ PDF のページを PNG または JPEG 画像にラスタライズし、MCP の 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string (minLength 1) | **必須** |  | 描画するページ範囲。必須: 全ページの描画が暗黙に起きることはない。 |
 | `dpi` | integer (36–600) | 任意 |  | ラスタライズ密度（既定 150）。PDF のポイントは 1/72 インチ。 |
-| `max_width` | integer (1–10000) | 任意 |  | 描画幅のピクセル上限。dpi より小さくなる場合はこちらが優先。 |
+| `maxWidth` | integer (1–10000) | 任意 |  | Cap on the rendered width in pixels; wins over dpi when smaller. |
 | `format` | `"png"` \| `"jpeg"` | 任意 |  | png（既定・可逆）または jpeg（小さい — スキャンには通常こちら）。 |
 | `quality` | integer (1–100) | 任意 |  | JPEG 品質 1-100（既定 80）。png では無視される。 |
 
 ### 戻り値
 
-text ブロック 1 つ。先頭は "## Scope of this reading"（求められたページ・描画したページ・描画しなかった各ページとその理由。すべてのページを描画したときも出す）で、続いてページごとのメタ情報（pt 寸法・ピクセル寸法・実効 dpi・バイト数）と省略の一覧を載せる。その後に、描画したページ 1 つにつき 1 つの image コンテンツブロック。
+A text block that starts with "## Scope of this reading" (the pages requested, the pages rendered, and each page not rendered with the reason — present even when every page was rendered), then per-page metadata (point size, pixel size, effective dpi, bytes) and any omissions, then one image content block per rendered page.
 
-ページのラスタライズには上限のない時間がかかることがある。関数型シェーディング（ISO 32000-2 §8.7.4.5.2）はピクセルごとに関数を評価し、PostScript 計算機関数（§7.10.5）の長さには条文の上限がない。そのため 1 ページにつき 20 秒の予算を置いてある（`PDF_READER_RENDER_TIMEOUT_MS` で変えられる）。描画は主スレッドの外で走るので、終わらないページがあってもサーバは応答を返し続ける。そのページはそこで止めて、省略の一覧に理由とともに出す。その前に描けたページはそのまま返り、後ろのページは「始めなかった」として別に報告される —— 「描けなかった」と「始めなかった」は別の答えである。
+Rasterising a page can take unbounded time — a function-based shading (ISO 32000-2 §8.7.4.5.2) evaluates its function for every pixel, and a PostScript calculator function (§7.10.5) has no length limit in the clause. Each page therefore gets 20 seconds (`PDF_READER_RENDER_TIMEOUT_MS` overrides it); the rendering runs off the main thread, so a page that does not finish is stopped and named in the omissions rather than taking the server down with it. The pages rendered before it are still returned, and the pages after it are reported separately as not attempted — "could not be rendered" and "never started" are different answers.
 
-描画したページが返っても、ページ上のものがすべて描かれたとは限らない。タイリングパターン（ISO 32000-2 §8.7.3.1）のセルが極端に小さく、領域を埋めるのに非常に多くのタイルが要る場合、レンダラーはそのパターンを描かずに飛ばすことがある。ページは描画済みとして返り、その領域は塗られないまま残り、応答にはそのことが何も書かれない。実測では、500 ポイント四方に `/YStep` 0.01 のパターンは描かれ、0.001 以下は描かれなかった。中身に比べてページが空に見えるときは、`inspect_structure` か `locate_objects` でリソースを調べること。
+A rendered page is not proof that everything on it was drawn. The renderer may skip a tiling pattern (ISO 32000-2 §8.7.3.1) whose cell is so small that filling the area would take an extremely large number of tiles: the page is returned as rendered, with that area left unpainted, and nothing in the response says so. Measured: a pattern with `/YStep` 0.01 over a 500-point square was drawn, one with 0.001 or smaller was not. When a page looks emptier than its content suggests, inspect its resources with `inspect_structure` or `locate_objects`.
 
-例:
-- スキャンページ: { file_path: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
-- 図面を高精細で: { file_path: "/path/to/doc.pdf", pages: "3", dpi: 300 }
+Examples:
+- A scanned page: { filePath: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
+- A diagram at high detail: { filePath: "/path/to/doc.pdf", pages: "3", dpi: 300 }
 
 ## summarize
 
@@ -402,18 +402,18 @@ PDF 文書の概観レポートを手早く生成する。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
-要約の内容: ページ数・PDF バージョン・ファイルサイズ・タグ付き/暗号化/署名フラグ・テキスト有無・文書全体のテキスト抽出可能性・完全には抽出できないページ一覧・画像数・1 ページ目のテキストプレビュー・`next` の提案。
+Summary including: page count, PDF version, file size, tagged/encrypted/signature flags, text presence, per-document text extractability, the pages that are not fully extractable, image count, a text preview from page 1, and the `next` suggestions.
 
-この要約は 5 つの別々の読みから作られる —— 文書情報・1 ページ目のテキスト・画像数・抽出可能性の観測・XMP の宣言 —— で、どれも単独で失敗しうる。どれが行われたかは `scope` が言う。読みが行われなかった項目は `null` であり、`0` でも `false` でも `""` でもない。「読んでいない」と「読んで無かった」は別の答えである。`next` も、観測できなかった前提については何も述べない。
+Five separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `""`: "not read" and "read and found nothing" are different answers, and `next` stays silent about any premise that was not observed.
 
-例:
-- 概観を手早く: { file_path: "/path/to/doc.pdf" }
-- 機械可読で: { file_path: "/path/to/doc.pdf", response_format: "json" }
+Examples:
+- Quick overview: { filePath: "/path/to/doc.pdf" }
+- Machine-readable: { filePath: "/path/to/doc.pdf", responseFormat: "json" }
 
 ::: details 呼び出し例 — 「この PDF の概要を見せて」
 - 実測: v0.15.0
@@ -471,8 +471,8 @@ PDF 文書の概観レポートを手早く生成する。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -542,11 +542,11 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `max_outline_items` | integer (1–500) | 任意 | `50` | 一覧に載せるアウトライン（しおり）項目の数。件数と深さは常にツリー全体で計算する。 |
-| `outline_start` | integer (1–10000) | 任意 | `1` | しおりのどの項目から返すか。文書順（/First と /Next の深さ優先）に 1 から数える。切られた応答が書く値を渡すと、続きから返る。 |
-| `include_xmp` | boolean | 任意 | `false` | XMP パケットの本文そのものを返す（上限 64 KiB）。既定はオフ。宣言された値はどちらでも抽出する。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `maxOutlineItems` | integer (1–500) | 任意 | `50` | How many outline (bookmark) items to list. The count and depth are always computed over the whole tree. |
+| `outlineStart` | integer (1–10000) | 任意 | `1` | Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list. |
+| `includeXmp` | boolean | 任意 | `false` | Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way. |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ## inspect_tags
 
@@ -558,8 +558,8 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -620,8 +620,8 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -642,8 +642,8 @@ PDF 文書で使われている全フォントをプロパティ付きで一覧�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -700,9 +700,9 @@ Extract and categorize all annotations in a PDF document, including annotations 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -754,8 +754,8 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -828,9 +828,9 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -914,50 +914,82 @@ JSON — `{ isTagged, tables: [{ pages, index, headerRows, bodyRows, footerRows 
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。範囲に触れる要素は、範囲外に続いていても丸ごと返る。 |
 | `roles` | string[] | 任意 |  | 含める構造タイプ。例: アウトライン抽出なら ["H1","H2"]。省略時は全 role。 |
-| `include_bbox` | boolean | 任意 | `false` | 各要素の描画位置も boxes として報告する: PDF 既定ユーザー空間（原点は左下・pt・正規化済み）でページごとに 1 矩形 — pdf-writer-mcp の add_annotation が受け取る形。各矩形には basis が付く: "layout-attribute-bbox"（ファイルが宣言する /BBox）または "text-extent"（要素のテキストから実測。画像・ベクター描画は寄与しない）。矩形の無い要素には理由を述べる boxNote が付く。既定は off: 全ページをもう一巡するコストがかかる。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `includeBbox` | boolean | 任意 | `false` | Also report where each element is drawn, as boxes: one rectangle per page in PDF default user space (origin bottom-left, pt, normalised) — the form pdf-writer-mcp add_annotation takes. Each carries a basis: "layout-attribute-bbox" (the /BBox the file declares) or "text-extent" (measured from the element's text; images and vector art contribute nothing). Elements with no rectangle carry boxNote saying why. Off by default: it costs a second pass over every page. |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
-isTagged・文書の言語・論理コンテンツ順の要素のフラットなリスト。
-各要素は role・depth（ネスト。トップレベルは 0）・text・pages と、必要に応じて alt / label / rows / boxes / boxNote を持つ。
+isTagged, the document language, and a flat list of elements in logical content order.
+Each element has: role, depth (nesting; top level is 0), text, pages, and optionally
+alt / label / rows / boxes / boxNote.
 
-`scope` は、この答えの背後にある 2 つの読みのどちらが行われたかを言う —— 構造ツリーを読むことと、その下の文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。構造ツリーを読めなかったときは、`isTagged` と `elements` が `false` と `[]` ではなく `null` になる。「読んでいない」と「読んでタグが無かった」は別の答えである。
+`scope` says which of the two readings behind that answer were done — reading the structure tree, and observing whether the characters under it have a route to Unicode (ISO 32000-2 §9.10.1). When the structure tree could not be read, `isTagged` and `elements` are `null` rather than `false` and `[]`: "not read" and "read and found no tags" are different answers.
 
-リストは入れ子ではなく depth フィールド付きのフラット構造である — 深さ優先の行きがけ順 + depth で木は正確に符号化され、失われるものはない。例外は Table で、rows を持つ。表は二次元であり、depth では「2 行目の 3 列目」を表せないからである。
+The list is flat with a depth field rather than nested — a depth-first pre-order plus
+depth encodes the tree exactly, so nothing is lost. Table is the exception and carries
+rows, because a table is two-dimensional and depth cannot express "row 2, column 3".
 
-主な性質:
-- 順序は文書の構造ツリーの深さ優先走査で、ISO 32000-2 §14.8.2.5 が定義する論理コンテンツ順そのものである。
-- ページをまたぐ要素は 1 つの要素のまま（pages は配列）。改ページで分かれた段落は 2 つではなく 1 つの段落として返る。
-- ActualText があればグリフを置き換える（§14.9.4:「説明ではなく置換」）。Alt は alt に分けて報告され、text には決して入らない — テキストを持たない内容の説明であり（§14.9.3）、本文に漏れてはならない。
-- Lbl（リストの行頭記号や番号）は label に報告され、text には混ざらない。
-- 項目の中の入れ子のリストは、親の項目の直後に独自の L・LI の要素として返り、項目の text には決して畳まれない。項目の LBody の中にあるとき（ISO 32000-1 Table 336）は、LBody 自体を返さないので LI の 1 段下に置かれる。親の L の直接の子のとき（ISO 32000-2 §14.8.4.8.2）は LI と同じ段に置かれる。どちらの場合も、項目の pages と boxes は text と同じく、その項目自身のラベルと本文だけを覆う。入れ子の項目を覆うのは、入れ子の L 自身の pages と boxes である。
-- アーティファクト（ページ番号・柱）は除外される: §14.8.2.5 NOTE 3 が論理コンテンツ順の外に置いている。
+Key properties:
+- Order is a depth-first traversal of the document's structure tree, which is how
+  ISO 32000-2 §14.8.2.5 defines logical content order.
+- An element that spans pages stays ONE element (pages is an array). A paragraph
+  split across a page break is returned as one paragraph, not two.
+- ActualText replaces the glyphs when present (§14.9.4: "a replacement, not a
+  description"). Alt is reported separately in alt and never as text — it describes
+  content that has no text (§14.9.3), so it must not leak into the body.
+- Lbl (a list bullet or number) is reported in label, not mixed into text.
+- A list nested in an item is returned as its own L and LI elements right after the
+  parent item, never folded into the item's text. Inside the item's LBody (ISO 32000-1
+  Table 336) it sits one level below the LI, since LBody itself is not returned; as a
+  direct child of the parent L (ISO 32000-2 §14.8.4.8.2) it sits at the LI's level.
+  Either way the item's pages and boxes cover its own label and body only, like its text;
+  the nested L's own pages and boxes cover the nested items.
+- Artifacts (page numbers, running heads) are excluded: §14.8.2.5 NOTE 3 puts them
+  outside the logical content order.
 
-include_bbox 付き（「この段落はどこにあるか」に答え、注釈を置けるようにする）:
-各要素に boxes が付く — ページごとに 1 矩形。ページをまたぐ要素に単一の矩形は無いからである。各矩形は PDF 既定ユーザー空間（原点は左下・pt・正規化済み）の { page, rect: {x1,y1,x2,y2}, basis } で、pdf-writer-mcp の add_annotation がそのまま受け取る形 — 途中で座標系を解釈し直す必要はない。/Rotate やずれた /CropBox の影響も受けない。
+With includeBbox (answers "where is this paragraph?", so an annotation can be placed on it):
+Each element gains boxes — ONE RECTANGLE PER PAGE, because an element that spans pages
+has no single rectangle. Each is { page, rect: {x1,y1,x2,y2}, basis } in PDF default user
+space (origin bottom-left, pt, already normalised), which is exactly what pdf-writer-mcp
+add_annotation takes: no coordinate system has to be reinterpreted in between. /Rotate and
+a shifted /CropBox do not affect it.
 
-basis は主張の強さを示し、両者は同じ種類の主張ではない:
-  - layout-attribute-bbox — ファイルが要素について宣言する /BBox（ISO 32000-2 Table 379）。生成者による自己申告の幾何で、そのまま報告される。テキストを持たない内容ではこれが唯一の情報源。
-  - text-extent — 要素が持つテキストから実測した値: ベースライン原点とフォントの ascent/descent。つまり行ボックスであり、グリフの輪郭ではない。画像やベクター描画は寄与しない。
+basis says how strong the claim is, and the two are not the same kind of claim:
+  - layout-attribute-bbox — the /BBox the file DECLARES for the element (ISO 32000-2
+    Table 379). A statement by the producer about its own geometry, reported as-is.
+    This is the only source for content that has no text.
+  - text-extent — MEASURED from the text the element owns: baseline origin plus the
+    font's ascent/descent. That is the line box, not the glyph outlines. Images and
+    vector drawings contribute nothing to it.
 
-宣言された /BBox が中で実測されたテキストを覆わない場合、その食い違いは均されず boxNote で報告される。
+When a declared /BBox does not cover the text measured inside it, that disagreement is
+reported in boxNote rather than smoothed over.
 
-矩形を持たない要素は boxes を持たず、理由を述べる boxNote が付く — 画像 1 つを持つ Figure が典型である（§14.8.4.8.5: そのような要素は「BBox 属性を持つべき」）。「無い」は「大きさゼロ」ではなく、推測もしない。
+An element with no rectangle has no boxes and carries boxNote saying why — a Figure
+holding one image is the usual case (§14.8.4.8.5: such an element "should have a BBox
+attribute"). Absent is not zero-sized, and neither is guessed at.
 
-pages も渡したときは、boxes は範囲のページの分だけで、そのページの内容から測る。範囲の外にも続く要素（文書全体にわたる Document や Sect、次のページに続く段落）は、矩形を測らなかったページを boxesOmittedPages に pages の形で書く。その矩形が要るときは、それを pages に渡す。
+With pages as well, boxes cover the pages of the range only, measured from the content on
+those pages. An element that reaches past the range (a Document or Sect spanning the whole
+document, a paragraph continuing on the next page) lists the pages it was not measured on in
+boxesOmittedPages, in the form pages takes; pass them as pages to get those rectangles.
 
-タグなし PDF は理由付きの isTagged: false を返し、要素は返さない。座標からの推測は行わない — §14.8.2.5 NOTE 1 はページ順が論理順と一致するとは限らないと明記しており、推測は信頼できないからである。構造の足場を足すには pdf-writer-mcp の ensure_tagged を使って再試行すること。
+Untagged PDFs return isTagged: false with a reason and no elements. Nothing is guessed
+from coordinates — §14.8.2.5 NOTE 1 is explicit that page order need not match logical
+order, so a guess could not be trusted. To add a structure scaffold, use pdf-writer-mcp
+ensure_tagged and retry.
 
-例:
-- 文書のアウトラインを抽出: { file_path: "/doc.pdf", roles: ["H1","H2","H3"] }
-- リフロー/変換用に構造を保ったまま内容を取得: { file_path: "/doc.pdf" }
-- 特定の節のページのテキストを読む: { file_path: "/doc.pdf", pages: "4-6" }
-- 注釈を置く場所を探す:
-  { file_path: "/doc.pdf", roles: ["P"], include_bbox: true } → 矩形をそのまま pdf-writer-mcp の add_annotation へ。逆方向（差分が報告したオブジェクト番号 → 矩形）は locate_objects を使う。
+Examples:
+- Extract a document outline: { filePath: "/doc.pdf", roles: ["H1","H2","H3"] }
+- Get content for reflow / conversion, structure preserved: { filePath: "/doc.pdf" }
+- Read the text of a specific section's pages: { filePath: "/doc.pdf", pages: "4-6" }
+- Find where to put an annotation:
+  { filePath: "/doc.pdf", roles: ["P"], includeBbox: true } → hand a box straight to
+  pdf-writer-mcp add_annotation. To go the other way, from an object number a diff
+  reported to a rectangle, use locate_objects.
 
 ::: details 呼び出し例 — 「見出しと段落を論理読み順で、位置付きで」
 - 実測: v0.15.0
@@ -1036,9 +1068,9 @@ pages も渡したときは、boxes は範囲のページの分だけで、そ�
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
-| `object_numbers` | integer (1–9007199254740991)[] | **必須** |  | 位置を特定するオブジェクト番号。例: [25, 27]。通常は pdf-verify-mcp の verify_integrity が「変更された」と報告したオブジェクト。 |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `objectNumbers` | integer (1–9007199254740991)[] | **必須** |  | Object numbers to locate, e.g. [25, 27]. Typically the objects pdf-verify-mcp's verify_integrity reported as changed. |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 
@@ -1131,9 +1163,9 @@ pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
-| `file_path_1` | string (minLength 1) | **必須** |  | 比較する 1 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
-| `file_path_2` | string (minLength 1) | **必須** |  | 比較する 2 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
-| `response_format` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `filePath1` | string (minLength 1) | **必須** |  | Path to the first PDF file (absolute, or relative to the input / output folders) |
+| `filePath2` | string (minLength 1) | **必須** |  | Path to the second PDF file (absolute, or relative to the input / output folders) |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### 戻り値
 

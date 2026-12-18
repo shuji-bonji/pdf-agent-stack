@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.38.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.39.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.38.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.38.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.39.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -48,8 +48,8 @@ This is a lightweight operation that only reads the PDF header, not the full con
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -99,8 +99,8 @@ Extract metadata from a PDF document including title, author, creation date, pag
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -158,28 +158,28 @@ Text is extracted page by page, sorted by vertical position (top to bottom) then
 
 For **tagged** PDFs, `extract_structured_text` is still the better tool when order matters: it returns text in logical content order (ISO 32000-2 §14.8.2.5), which this tool does not — read_text sorts by coordinate. Tables in tagged PDFs are best read with `extract_tables`.
 
-For **untagged** multi-column PDFs (e.g. older 新旧対照表 PDFs that lack a structure tree), pass `split_columns: 2` or `3` to bucket items by X-coordinate left-to-right.
+For **untagged** multi-column PDFs (e.g. older 新旧対照表 PDFs that lack a structure tree), pass `splitColumns: 2` or `3` to bucket items by X-coordinate left-to-right.
 
-For Japanese form-style PDFs (帳票・様式) where U+3000 fullwidth spaces are used as visual indentation, pass `compact_whitespace: true` to collapse runs of whitespace to a single ASCII space. Cuts 20–40% of token consumption without losing content.
+For Japanese form-style PDFs (帳票・様式) where U+3000 fullwidth spaces are used as visual indentation, pass `compactWhitespace: true` to collapse runs of whitespace to a single ASCII space. Cuts 20–40% of token consumption without losing content.
 
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
-| `split_columns` | integer (1–3) | no |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
-| `compact_whitespace` | boolean | no |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `splitColumns` | integer (1–3) | no |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
+| `compactWhitespace` | boolean | no |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
 
 ### Returns
 
-`{ scope, pages }`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `split_columns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
+`{ scope, pages }`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
 
 Examples:
-- Extract all text: { file_path: "/path/to/doc.pdf" }
-- Untagged 新旧対照表: { file_path: "/path/to/older-shinkyu.pdf", split_columns: 2 }
-- Japanese form template: { file_path: "/path/to/form.pdf", compact_whitespace: true }
+- Extract all text: { filePath: "/path/to/doc.pdf" }
+- Untagged 新旧対照表: { filePath: "/path/to/older-shinkyu.pdf", splitColumns: 2 }
+- Japanese form template: { filePath: "/path/to/form.pdf", compactWhitespace: true }
 
 ::: details Worked example — "The text of page 1"
 - Measured: v0.15.0
@@ -238,20 +238,20 @@ The search runs over the same text `read_text` returns, so `/ActualText` replace
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `query` | string (minLength 1) | **yes** |  | Text to search for (case-insensitive) |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
-| `context_chars` | integer (0–500) | no | `80` | Number of characters to show before and after each match |
-| `max_results` | integer (1–100) | no | `20` | Maximum number of matches to return |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `contextChars` | integer (0–500) | no | `80` | Number of characters to show before and after each match |
+| `maxResults` | integer (1–100) | no | `20` | Maximum number of matches to return |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
 Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: "could not search" and "searched and found nothing" are different answers.
 
 Examples:
-- Search entire PDF: { file_path: "/path/to/doc.pdf", query: "digital signature" }
-- Search specific pages: { file_path: "/path/to/doc.pdf", query: "error", pages: "1-10" }
+- Search entire PDF: { filePath: "/path/to/doc.pdf", query: "digital signature" }
+- Search specific pages: { filePath: "/path/to/doc.pdf", query: "error", pages: "1-10" }
 
 ::: details Worked example — "Which page is 『請求明細』 on?"
 - Measured: v0.15.0
@@ -306,26 +306,26 @@ Each image is returned as an MCP image content block, so a vision-capable model 
 
 These are the image XObjects the page draws, not a picture of the page. A page whose content is vector drawing, or whose text is what you want to see, is not covered by this tool.
 
-Response size is bounded: at most 4 MB of encoded image data per call. Images beyond the budget are named in the text block with the reason and are not returned — nothing is dropped silently. A 200 dpi A4 scan is ~11.6 MB of pixels on its own, so pass `pages`, `max_width` or `max_height` when working with scans.
+Response size is bounded: at most 4 MB of encoded image data per call. Images beyond the budget are named in the text block with the reason and are not returned — nothing is dropped silently. A 200 dpi A4 scan is ~11.6 MB of pixels on its own, so pass `pages`, `maxWidth` or `maxHeight` when working with scans.
 
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
 | `format` | `"png"` \| `"jpeg"` | no |  | Encoding of the returned images. png (default) is lossless; jpeg is smaller and drops alpha (composited over white). |
 | `quality` | integer (1–100) | no |  | JPEG quality 1-100 (default 80). Ignored when format is png. |
-| `max_width` | integer (1–10000) | no |  | Downscale images wider than this, averaging over the source pixels. Images are never enlarged. Omit to return each image at its own size. |
-| `max_height` | integer (1–10000) | no |  | Downscale images taller than this. Never enlarges. |
+| `maxWidth` | integer (1–10000) | no |  | Downscale images wider than this, averaging over the source pixels. Images are never enlarged. Omit to return each image at its own size. |
+| `maxHeight` | integer (1–10000) | no |  | Downscale images taller than this. Never enlarges. |
 
 ### Returns
 
 A text block with the metadata table and any omissions, then one image content block per returned image.
 
 Examples:
-- Extract all images: { file_path: "/path/to/doc.pdf" }
-- A scanned page, small enough to look at: { file_path: "/path/to/scan.pdf", pages: "1", max_width: 1200, format: "jpeg" }
+- Extract all images: { filePath: "/path/to/doc.pdf" }
+- A scanned page, small enough to look at: { filePath: "/path/to/scan.pdf", pages: "1", maxWidth: 1200, format: "jpeg" }
 
 ## read_url
 
@@ -337,9 +337,9 @@ Downloads the PDF from the specified URL, then extracts text with Y-coordinate-b
 
 **Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.
 
-**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `file_path`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: "what does the document at this URL say?"
+**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `filePath`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: "what does the document at this URL say?"
 
-Like `read_text`, accepts `split_columns: 2 | 3` for **untagged** multi-column PDFs and `compact_whitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.
+Like `read_text`, accepts `splitColumns: 2 | 3` for **untagged** multi-column PDFs and `compactWhitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.
 
 ### Parameters
 
@@ -347,9 +347,9 @@ Like `read_text`, accepts `split_columns: 2 | 3` for **untagged** multi-column P
 |---|---|---|---|---|
 | `url` | string | **yes** |  | URL pointing to a PDF file (HTTP or HTTPS) |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
-| `split_columns` | integer (1–3) | no |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
-| `compact_whitespace` | boolean | no |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `splitColumns` | integer (1–3) | no |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
+| `compactWhitespace` | boolean | no |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
 
 ### Returns
 
@@ -357,8 +357,8 @@ Like `read_text`, accepts `split_columns: 2 | 3` for **untagged** multi-column P
 
 Examples:
 - Read remote PDF: { url: "https://example.com/document.pdf" }
-- Untagged 2-column PDF: { url: "https://...", split_columns: 2 }
-- Japanese form: { url: "https://...", compact_whitespace: true }
+- Untagged 2-column PDF: { url: "https://...", splitColumns: 2 }
+- Japanese form: { url: "https://...", compactWhitespace: true }
 
 ## render_page
 
@@ -376,10 +376,10 @@ Rendering uses PDFium compiled to WebAssembly (optional dependency `@hyzyla/pdfi
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string (minLength 1) | **yes** |  | Page range to render. Required: rendering all pages is never implicit. |
 | `dpi` | integer (36–600) | no |  | Rasterisation density (default 150). PDF points are 1/72 inch. |
-| `max_width` | integer (1–10000) | no |  | Cap on the rendered width in pixels; wins over dpi when smaller. |
+| `maxWidth` | integer (1–10000) | no |  | Cap on the rendered width in pixels; wins over dpi when smaller. |
 | `format` | `"png"` \| `"jpeg"` | no |  | png (default, lossless) or jpeg (smaller — usually right for scans). |
 | `quality` | integer (1–100) | no |  | JPEG quality 1-100 (default 80). Ignored for png. |
 
@@ -392,8 +392,8 @@ Rasterising a page can take unbounded time — a function-based shading (ISO 320
 A rendered page is not proof that everything on it was drawn. The renderer may skip a tiling pattern (ISO 32000-2 §8.7.3.1) whose cell is so small that filling the area would take an extremely large number of tiles: the page is returned as rendered, with that area left unpainted, and nothing in the response says so. Measured: a pattern with `/YStep` 0.01 over a 500-point square was drawn, one with 0.001 or smaller was not. When a page looks emptier than its content suggests, inspect its resources with `inspect_structure` or `locate_objects`.
 
 Examples:
-- A scanned page: { file_path: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
-- A diagram at high detail: { file_path: "/path/to/doc.pdf", pages: "3", dpi: 300 }
+- A scanned page: { filePath: "/path/to/scan.pdf", pages: "1", format: "jpeg" }
+- A diagram at high detail: { filePath: "/path/to/doc.pdf", pages: "3", dpi: 300 }
 
 ## summarize
 
@@ -407,8 +407,8 @@ Combines metadata, text presence check, image count, and a text preview from the
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -417,8 +417,8 @@ Summary including: page count, PDF version, file size, tagged/encrypted/signatur
 Five separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `""`: "not read" and "read and found nothing" are different answers, and `next` stays silent about any premise that was not observed.
 
 Examples:
-- Quick overview: { file_path: "/path/to/doc.pdf" }
-- Machine-readable: { file_path: "/path/to/doc.pdf", response_format: "json" }
+- Quick overview: { filePath: "/path/to/doc.pdf" }
+- Machine-readable: { filePath: "/path/to/doc.pdf", responseFormat: "json" }
 
 ::: details Worked example — "Give me an overview of this PDF"
 - Measured: v0.15.0
@@ -476,8 +476,8 @@ Examine PDF internal object structure including catalog entries, page tree, and 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -547,11 +547,11 @@ List the document-level components hanging off the catalog dictionary (ISO 32000
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `max_outline_items` | integer (1–500) | no | `50` | How many outline (bookmark) items to list. The count and depth are always computed over the whole tree. |
-| `outline_start` | integer (1–10000) | no | `1` | Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list. |
-| `include_xmp` | boolean | no | `false` | Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `maxOutlineItems` | integer (1–500) | no | `50` | How many outline (bookmark) items to list. The count and depth are always computed over the whole tree. |
+| `outlineStart` | integer (1–10000) | no | `1` | Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list. |
+| `includeXmp` | boolean | no | `false` | Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way. |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ## inspect_tags
 
@@ -563,8 +563,8 @@ Analyze the Tagged PDF structure tree for accessibility assessment.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -625,8 +625,8 @@ Count what links page content back to structure elements in a Tagged PDF: the st
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -647,8 +647,8 @@ List all fonts used in a PDF document with their properties.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -705,9 +705,9 @@ Extract and categorize all annotations in a PDF document, including annotations 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -759,8 +759,8 @@ Examine digital signature fields in a PDF document.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -840,9 +840,9 @@ returned whole. Cell text honours `/ActualText` replacements (§14.9.4).
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -932,11 +932,11 @@ inspect_tags (structure, no text) and extract_tables (text, tables only) each ca
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. An element that touches the range is returned whole, even if it continues outside it. |
 | `roles` | string[] | no |  | Structure types to include, e.g. ["H1","H2"] to extract an outline. Omit for all roles. |
-| `include_bbox` | boolean | no | `false` | Also report where each element is drawn, as boxes: one rectangle per page in PDF default user space (origin bottom-left, pt, normalised) — the form pdf-writer-mcp add_annotation takes. Each carries a basis: "layout-attribute-bbox" (the /BBox the file declares) or "text-extent" (measured from the element's text; images and vector art contribute nothing). Elements with no rectangle carry boxNote saying why. Off by default: it costs a second pass over every page. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `includeBbox` | boolean | no | `false` | Also report where each element is drawn, as boxes: one rectangle per page in PDF default user space (origin bottom-left, pt, normalised) — the form pdf-writer-mcp add_annotation takes. Each carries a basis: "layout-attribute-bbox" (the /BBox the file declares) or "text-extent" (measured from the element's text; images and vector art contribute nothing). Elements with no rectangle carry boxNote saying why. Off by default: it costs a second pass over every page. |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -968,7 +968,7 @@ Key properties:
 - Artifacts (page numbers, running heads) are excluded: §14.8.2.5 NOTE 3 puts them
   outside the logical content order.
 
-With include_bbox (answers "where is this paragraph?", so an annotation can be placed on it):
+With includeBbox (answers "where is this paragraph?", so an annotation can be placed on it):
 Each element gains boxes — ONE RECTANGLE PER PAGE, because an element that spans pages
 has no single rectangle. Each is { page, rect: {x1,y1,x2,y2}, basis } in PDF default user
 space (origin bottom-left, pt, already normalised), which is exactly what pdf-writer-mcp
@@ -1001,11 +1001,11 @@ order, so a guess could not be trusted. To add a structure scaffold, use pdf-wri
 ensure_tagged and retry.
 
 Examples:
-- Extract a document outline: { file_path: "/doc.pdf", roles: ["H1","H2","H3"] }
-- Get content for reflow / conversion, structure preserved: { file_path: "/doc.pdf" }
-- Read the text of a specific section's pages: { file_path: "/doc.pdf", pages: "4-6" }
+- Extract a document outline: { filePath: "/doc.pdf", roles: ["H1","H2","H3"] }
+- Get content for reflow / conversion, structure preserved: { filePath: "/doc.pdf" }
+- Read the text of a specific section's pages: { filePath: "/doc.pdf", pages: "4-6" }
 - Find where to put an annotation:
-  { file_path: "/doc.pdf", roles: ["P"], include_bbox: true } → hand a box straight to
+  { filePath: "/doc.pdf", roles: ["P"], includeBbox: true } → hand a box straight to
   pdf-writer-mcp add_annotation. To go the other way, from an object number a diff
   reported to a rectangle, use locate_objects.
 
@@ -1086,9 +1086,9 @@ Bridges "which object" to "which coordinates": pdf-verify-mcp's verify_integrity
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
-| `object_numbers` | integer (1–9007199254740991)[] | **yes** |  | Object numbers to locate, e.g. [25, 27]. Typically the objects pdf-verify-mcp's verify_integrity reported as changed. |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `objectNumbers` | integer (1–9007199254740991)[] | **yes** |  | Object numbers to locate, e.g. [25, 27]. Typically the objects pdf-verify-mcp's verify_integrity reported as changed. |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 
@@ -1181,9 +1181,9 @@ Compare the internal structures of two PDF documents and identify differences.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file_path_1` | string (minLength 1) | **yes** |  | Path to the first PDF file (absolute, or relative to the input / output folders) |
-| `file_path_2` | string (minLength 1) | **yes** |  | Path to the second PDF file (absolute, or relative to the input / output folders) |
-| `response_format` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `filePath1` | string (minLength 1) | **yes** |  | Path to the first PDF file (absolute, or relative to the input / output folders) |
+| `filePath2` | string (minLength 1) | **yes** |  | Path to the second PDF file (absolute, or relative to the input / output folders) |
+| `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 
 ### Returns
 

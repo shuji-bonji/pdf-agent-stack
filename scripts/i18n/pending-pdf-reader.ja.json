@@ -1,14 +1,374 @@
 [
   {
+    "key": "read_text|prose",
+    "src": "e0ce071717f3c818602bece5fa427144",
+    "en": "Extract text content from a PDF document with Y-coordinate-based reading order preservation.\n\nText is extracted page by page, sorted by vertical position (top to bottom) then horizontal position (left to right), providing natural reading order.\n\n`/ActualText` replacements (ISO 32000-2 §14.9.4) are resolved, on both of the paths that clause defines: the `/ActualText` of a structure element, and the one in a `Span` marked-content property list — the latter occurs in untagged documents too. So a word carried as ActualText (ligature substitutes, hyphenation fixes) reads here the way a person viewing the page sees it, not in its glyph form.\n\nFor **tagged** PDFs, `extract_structured_text` is still the better tool when order matters: it returns text in logical content order (ISO 32000-2 §14.8.2.5), which this tool does not — read_text sorts by coordinate. Tables in tagged PDFs are best read with `extract_tables`.\n\nFor **untagged** multi-column PDFs (e.g. older 新旧対照表 PDFs that lack a structure tree), pass `splitColumns: 2` or `3` to bucket items by X-coordinate left-to-right.\n\nFor Japanese form-style PDFs (帳票・様式) where U+3000 fullwidth spaces are used as visual indentation, pass `compactWhitespace: true` to collapse runs of whitespace to a single ASCII space. Cuts 20–40% of token consumption without losing content.",
+    "stale": true
+  },
+  {
+    "key": "read_images|prose",
+    "src": "63b15fc07b0cc33ed30c5f4e5e44f06d",
+    "en": "Extract embedded images from a PDF document as PNG or JPEG files.\n\nEach image is returned as an MCP image content block, so a vision-capable model can look at it directly. A text block lists the metadata for all of them (page, index, size in the file, size returned, colour space, encoded bytes).\n\nThese are the image XObjects the page draws, not a picture of the page. A page whose content is vector drawing, or whose text is what you want to see, is not covered by this tool.\n\nResponse size is bounded: at most 4 MB of encoded image data per call. Images beyond the budget are named in the text block with the reason and are not returned — nothing is dropped silently. A 200 dpi A4 scan is ~11.6 MB of pixels on its own, so pass `pages`, `maxWidth` or `maxHeight` when working with scans.",
+    "stale": true
+  },
+  {
+    "key": "read_url|prose",
+    "src": "ff8c1dcb082888a1106f2e617c10c0d3",
+    "en": "Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.\n\nDownloads the PDF from the specified URL, then extracts text with Y-coordinate-based reading order. Supports HTTP and HTTPS. Maximum download size: 50 MiB unless the server is started with PDF_READER_MAX_DOWNLOAD_SIZE_MB (the limit of local files, PDF_READER_MAX_FILE_SIZE_MB, does not apply here). Timeout: 30 seconds.\n\n**Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.\n\n**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `filePath`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: \"what does the document at this URL say?\"\n\nLike `read_text`, accepts `splitColumns: 2 | 3` for **untagged** multi-column PDFs and `compactWhitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.",
+    "stale": true
+  },
+  {
     "key": "inspect_annotations|prose",
     "src": "172579ac095e88393969692bfca6b7bf",
     "en": "Extract and categorize all annotations in a PDF document, including annotations whose annotation flags (the annotation dictionary's F, ISO 32000-2 Table 167) hide them from the screen.",
     "stale": true
   },
   {
+    "key": "get_page_count|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "get_page_count|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "get_metadata|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "get_metadata|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "read_text|returns",
+    "src": "d5720ca7eff7dec604b3357521370802",
+    "en": "`{ scope, pages }`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.\n\nExamples:\n- Extract all text: { filePath: \"/path/to/doc.pdf\" }\n- Untagged 新旧対照表: { filePath: \"/path/to/older-shinkyu.pdf\", splitColumns: 2 }\n- Japanese form template: { filePath: \"/path/to/form.pdf\", compactWhitespace: true }",
+    "stale": true
+  },
+  {
+    "key": "read_text|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "read_text|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "read_text|param:splitColumns",
+    "src": "0e265b61850b30ea15f4b814bb0f96b6",
+    "en": "Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper <Table> markup should use extract_tables instead.",
+    "stale": false
+  },
+  {
+    "key": "read_text|param:compactWhitespace",
+    "src": "96aa2a2e6e65821e4460f1a4829ebda2",
+    "en": "When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization).",
+    "stale": false
+  },
+  {
+    "key": "search_text|returns",
+    "src": "624a77c6eb4523197fb10b4e45bcc3ab",
+    "en": "Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: \"could not search\" and \"searched and found nothing\" are different answers.\n\nExamples:\n- Search entire PDF: { filePath: \"/path/to/doc.pdf\", query: \"digital signature\" }\n- Search specific pages: { filePath: \"/path/to/doc.pdf\", query: \"error\", pages: \"1-10\" }",
+    "stale": true
+  },
+  {
+    "key": "search_text|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "search_text|param:contextChars",
+    "src": "60a772c3fd65efaade2bf3d78c15bc5f",
+    "en": "Number of characters to show before and after each match",
+    "stale": false
+  },
+  {
+    "key": "search_text|param:maxResults",
+    "src": "b7292a7c5eb2da25b5cc150139de43c5",
+    "en": "Maximum number of matches to return",
+    "stale": false
+  },
+  {
+    "key": "search_text|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "read_images|returns",
+    "src": "c2985eb3dabf94a42faaab22cbb90ec3",
+    "en": "A text block with the metadata table and any omissions, then one image content block per returned image.\n\nExamples:\n- Extract all images: { filePath: \"/path/to/doc.pdf\" }\n- A scanned page, small enough to look at: { filePath: \"/path/to/scan.pdf\", pages: \"1\", maxWidth: 1200, format: \"jpeg\" }",
+    "stale": true
+  },
+  {
+    "key": "read_images|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "read_images|param:maxWidth",
+    "src": "b604fb0c476222574ed525d507be93a8",
+    "en": "Downscale images wider than this, averaging over the source pixels. Images are never enlarged. Omit to return each image at its own size.",
+    "stale": false
+  },
+  {
+    "key": "read_images|param:maxHeight",
+    "src": "5f0990f0a8e9a285bc22d034b3bc65ca",
+    "en": "Downscale images taller than this. Never enlarges.",
+    "stale": false
+  },
+  {
+    "key": "read_url|returns",
+    "src": "4600e6edfa6a39a00283be766190a78d",
+    "en": "`{ scope, pages }`, the same shape as read_text: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.\n\nExamples:\n- Read remote PDF: { url: \"https://example.com/document.pdf\" }\n- Untagged 2-column PDF: { url: \"https://...\", splitColumns: 2 }\n- Japanese form: { url: \"https://...\", compactWhitespace: true }",
+    "stale": true
+  },
+  {
+    "key": "read_url|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "read_url|param:splitColumns",
+    "src": "0e265b61850b30ea15f4b814bb0f96b6",
+    "en": "Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper <Table> markup should use extract_tables instead.",
+    "stale": false
+  },
+  {
+    "key": "read_url|param:compactWhitespace",
+    "src": "96aa2a2e6e65821e4460f1a4829ebda2",
+    "en": "When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization).",
+    "stale": false
+  },
+  {
+    "key": "render_page|returns",
+    "src": "6c908ae620bf7d5f785c9812d10201cc",
+    "en": "A text block that starts with \"## Scope of this reading\" (the pages requested, the pages rendered, and each page not rendered with the reason — present even when every page was rendered), then per-page metadata (point size, pixel size, effective dpi, bytes) and any omissions, then one image content block per rendered page.\n\nRasterising a page can take unbounded time — a function-based shading (ISO 32000-2 §8.7.4.5.2) evaluates its function for every pixel, and a PostScript calculator function (§7.10.5) has no length limit in the clause. Each page therefore gets 20 seconds (`PDF_READER_RENDER_TIMEOUT_MS` overrides it); the rendering runs off the main thread, so a page that does not finish is stopped and named in the omissions rather than taking the server down with it. The pages rendered before it are still returned, and the pages after it are reported separately as not attempted — \"could not be rendered\" and \"never started\" are different answers.\n\nA rendered page is not proof that everything on it was drawn. The renderer may skip a tiling pattern (ISO 32000-2 §8.7.3.1) whose cell is so small that filling the area would take an extremely large number of tiles: the page is returned as rendered, with that area left unpainted, and nothing in the response says so. Measured: a pattern with `/YStep` 0.01 over a 500-point square was drawn, one with 0.001 or smaller was not. When a page looks emptier than its content suggests, inspect its resources with `inspect_structure` or `locate_objects`.\n\nExamples:\n- A scanned page: { filePath: \"/path/to/scan.pdf\", pages: \"1\", format: \"jpeg\" }\n- A diagram at high detail: { filePath: \"/path/to/doc.pdf\", pages: \"3\", dpi: 300 }",
+    "stale": true
+  },
+  {
+    "key": "render_page|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "render_page|param:maxWidth",
+    "src": "8aa7e8311f3a110766043578f6b0b6ea",
+    "en": "Cap on the rendered width in pixels; wins over dpi when smaller.",
+    "stale": false
+  },
+  {
+    "key": "summarize|returns",
+    "src": "cfc5dd3fa303519bdc450bd3dd5b4e44",
+    "en": "Summary including: page count, PDF version, file size, tagged/encrypted/signature flags, text presence, per-document text extractability, the pages that are not fully extractable, image count, a text preview from page 1, and the `next` suggestions.\n\nFive separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `\"\"`: \"not read\" and \"read and found nothing\" are different answers, and `next` stays silent about any premise that was not observed.\n\nExamples:\n- Quick overview: { filePath: \"/path/to/doc.pdf\" }\n- Machine-readable: { filePath: \"/path/to/doc.pdf\", responseFormat: \"json\" }",
+    "stale": true
+  },
+  {
+    "key": "summarize|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "summarize|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_structure|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_structure|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:maxOutlineItems",
+    "src": "4256ded4a877922f2606693289ad9bc1",
+    "en": "How many outline (bookmark) items to list. The count and depth are always computed over the whole tree.",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:outlineStart",
+    "src": "3c9327dc4a7172630c50de02b0a7d2a0",
+    "en": "Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list.",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:includeXmp",
+    "src": "122059e7d780bf26a0adcc50bd74b899",
+    "en": "Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way.",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_tags|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_tags|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_struct_parents|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_struct_parents|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_fonts|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_fonts|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
     "key": "inspect_annotations|returns",
     "src": "745371119301e0b3187500a44b9b44f4",
     "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed).\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
     "stale": true
+  },
+  {
+    "key": "inspect_annotations|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_annotations|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_signatures|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_signatures|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "extract_tables|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "extract_tables|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "extract_structured_text|returns",
+    "src": "f4ed1db3d71794525cc5e110354d845e",
+    "en": "isTagged, the document language, and a flat list of elements in logical content order.\nEach element has: role, depth (nesting; top level is 0), text, pages, and optionally\nalt / label / rows / boxes / boxNote.\n\n`scope` says which of the two readings behind that answer were done — reading the structure tree, and observing whether the characters under it have a route to Unicode (ISO 32000-2 §9.10.1). When the structure tree could not be read, `isTagged` and `elements` are `null` rather than `false` and `[]`: \"not read\" and \"read and found no tags\" are different answers.\n\nThe list is flat with a depth field rather than nested — a depth-first pre-order plus\ndepth encodes the tree exactly, so nothing is lost. Table is the exception and carries\nrows, because a table is two-dimensional and depth cannot express \"row 2, column 3\".\n\nKey properties:\n- Order is a depth-first traversal of the document's structure tree, which is how\n  ISO 32000-2 §14.8.2.5 defines logical content order.\n- An element that spans pages stays ONE element (pages is an array). A paragraph\n  split across a page break is returned as one paragraph, not two.\n- ActualText replaces the glyphs when present (§14.9.4: \"a replacement, not a\n  description\"). Alt is reported separately in alt and never as text — it describes\n  content that has no text (§14.9.3), so it must not leak into the body.\n- Lbl (a list bullet or number) is reported in label, not mixed into text.\n- A list nested in an item is returned as its own L and LI elements right after the\n  parent item, never folded into the item's text. Inside the item's LBody (ISO 32000-1\n  Table 336) it sits one level below the LI, since LBody itself is not returned; as a\n  direct child of the parent L (ISO 32000-2 §14.8.4.8.2) it sits at the LI's level.\n  Either way the item's pages and boxes cover its own label and body only, like its text;\n  the nested L's own pages and boxes cover the nested items.\n- Artifacts (page numbers, running heads) are excluded: §14.8.2.5 NOTE 3 puts them\n  outside the logical content order.\n\nWith includeBbox (answers \"where is this paragraph?\", so an annotation can be placed on it):\nEach element gains boxes — ONE RECTANGLE PER PAGE, because an element that spans pages\nhas no single rectangle. Each is { page, rect: {x1,y1,x2,y2}, basis } in PDF default user\nspace (origin bottom-left, pt, already normalised), which is exactly what pdf-writer-mcp\nadd_annotation takes: no coordinate system has to be reinterpreted in between. /Rotate and\na shifted /CropBox do not affect it.\n\nbasis says how strong the claim is, and the two are not the same kind of claim:\n  - layout-attribute-bbox — the /BBox the file DECLARES for the element (ISO 32000-2\n    Table 379). A statement by the producer about its own geometry, reported as-is.\n    This is the only source for content that has no text.\n  - text-extent — MEASURED from the text the element owns: baseline origin plus the\n    font's ascent/descent. That is the line box, not the glyph outlines. Images and\n    vector drawings contribute nothing to it.\n\nWhen a declared /BBox does not cover the text measured inside it, that disagreement is\nreported in boxNote rather than smoothed over.\n\nAn element with no rectangle has no boxes and carries boxNote saying why — a Figure\nholding one image is the usual case (§14.8.4.8.5: such an element \"should have a BBox\nattribute\"). Absent is not zero-sized, and neither is guessed at.\n\nWith pages as well, boxes cover the pages of the range only, measured from the content on\nthose pages. An element that reaches past the range (a Document or Sect spanning the whole\ndocument, a paragraph continuing on the next page) lists the pages it was not measured on in\nboxesOmittedPages, in the form pages takes; pass them as pages to get those rectangles.\n\nUntagged PDFs return isTagged: false with a reason and no elements. Nothing is guessed\nfrom coordinates — §14.8.2.5 NOTE 1 is explicit that page order need not match logical\norder, so a guess could not be trusted. To add a structure scaffold, use pdf-writer-mcp\nensure_tagged and retry.\n\nExamples:\n- Extract a document outline: { filePath: \"/doc.pdf\", roles: [\"H1\",\"H2\",\"H3\"] }\n- Get content for reflow / conversion, structure preserved: { filePath: \"/doc.pdf\" }\n- Read the text of a specific section's pages: { filePath: \"/doc.pdf\", pages: \"4-6\" }\n- Find where to put an annotation:\n  { filePath: \"/doc.pdf\", roles: [\"P\"], includeBbox: true } → hand a box straight to\n  pdf-writer-mcp add_annotation. To go the other way, from an object number a diff\n  reported to a rectangle, use locate_objects.",
+    "stale": true
+  },
+  {
+    "key": "extract_structured_text|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "extract_structured_text|param:includeBbox",
+    "src": "deb2c62094cc8eecf7ca2280a2d9f1fa",
+    "en": "Also report where each element is drawn, as boxes: one rectangle per page in PDF default user space (origin bottom-left, pt, normalised) — the form pdf-writer-mcp add_annotation takes. Each carries a basis: \"layout-attribute-bbox\" (the /BBox the file declares) or \"text-extent\" (measured from the element's text; images and vector art contribute nothing). Elements with no rectangle carry boxNote saying why. Off by default: it costs a second pass over every page.",
+    "stale": false
+  },
+  {
+    "key": "extract_structured_text|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "locate_objects|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "locate_objects|param:objectNumbers",
+    "src": "961dd497663643709669b0beb363a98b",
+    "en": "Object numbers to locate, e.g. [25, 27]. Typically the objects pdf-verify-mcp's verify_integrity reported as changed.",
+    "stale": false
+  },
+  {
+    "key": "locate_objects|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "compare_structure|param:filePath1",
+    "src": "5373e442c192406a9ca039f1dceb4741",
+    "en": "Path to the first PDF file (absolute, or relative to the input / output folders)",
+    "stale": false
+  },
+  {
+    "key": "compare_structure|param:filePath2",
+    "src": "c72e1bac619dbba74a57a8c8be4ec227",
+    "en": "Path to the second PDF file (absolute, or relative to the input / output folders)",
+    "stale": false
+  },
+  {
+    "key": "compare_structure|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
   }
 ]
