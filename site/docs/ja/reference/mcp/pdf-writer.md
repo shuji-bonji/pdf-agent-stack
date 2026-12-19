@@ -1,5 +1,5 @@
 ---
-description: "pdf-writer-mcp v0.37.1 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-writer-mcp v0.38.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-writer-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-writer-mcp v0.37.1 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.37.1** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.38.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-writer)へ。
@@ -20,11 +20,11 @@ description: "pdf-writer-mcp v0.37.1 の全 20 ツールの引数・型・既定
 | [`create_markdown_pdf`](#create-markdown-pdf) | Markdown から PDF を生成する。 |
 | [`create_table_pdf`](#create-table-pdf) | ヘッダと行データから罫線付きの表 PDF を生成する。 |
 | [`set_metadata`](#set-metadata) | Update an existing PDF's metadata (the Info dictionary). |
-| [`merge_pdfs`](#merge-pdfs) | 複数の PDF を指定順に 1 つへ結合する。 |
-| [`split_pdf`](#split-pdf) | PDF をページ範囲ごとに複数ファイルへ分割する。 |
-| [`extract_pages`](#extract-pages) | 指定ページだけを含む新しい PDF を作る。 |
-| [`delete_pages`](#delete-pages) | 指定ページを削除した新しい PDF を作る。 |
-| [`reorder_pages`](#reorder-pages) | ページを並べ替える。 |
+| [`merge_pdfs`](#merge-pdfs) | Merge multiple PDFs into one, in the given order. |
+| [`split_pdf`](#split-pdf) | Split a PDF into multiple files by page range. |
+| [`extract_pages`](#extract-pages) | Create a new PDF containing only the given pages. |
+| [`delete_pages`](#delete-pages) | Create a new PDF with the given pages removed. |
+| [`reorder_pages`](#reorder-pages) | Reorder pages. |
 | [`add_bookmarks`](#add-bookmarks) | Set the bookmarks (outline) of a PDF. |
 | [`add_annotation`](#add-annotation) | Add one annotation to a page: sticky note (text), highlight, or rectangle (square). |
 | [`stamp_page_numbers`](#stamp-page-numbers) | 各ページにページ番号を刻む。 |
@@ -33,8 +33,8 @@ description: "pdf-writer-mcp v0.37.1 の全 20 ツールの引数・型・既定
 | [`flatten_form`](#flatten-form) | 既存 PDF の対話フォーム（AcroForm）をフラット化し、記入済みの見た目を保ったまま非対話にする。 |
 | [`tag_form_fields`](#tag-form-fields) | Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). |
 | [`ensure_tagged`](#ensure-tagged) | 既存 PDF に、PDF/UA の宣言と文書レベルの要件を足す。 |
-| [`ensure_pdfa`](#ensure-pdfa) | Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). |
-| [`attach_file`](#attach-file) | PDF にファイルを埋め込む(添付する)。 |
+| [`ensure_pdfa`](#ensure-pdfa) | Declare PDF/A on an existing PDF and supply the missing document-level requirements. |
+| [`attach_file`](#attach-file) | Embed (attach) a file into a PDF. |
 | [`rotate_pages`](#rotate-pages) | ページを時計回りに回転する(90/180/270 度)。 |
 
 ## create_text_pdf
@@ -235,9 +235,7 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
 
 **Merge PDFs**
 
-複数の PDF を指定順に 1 つへ結合する。文書メタデータは先頭ファイルから引き継ぐ。出力は入力の版のまま。PDF 2.0 と PDF 1.x が混ざっているときは、pdfVersion が無ければ断る — "2.0" は明示的な変換であり、版を下げることはしない。
-
-ページを新しい文書へ複製するため、文書レベルの情報（タグ付き構造・XMP・添付・AcroForm・しおり等）は引き継がれない。失われたものは warnings で報告されるので、必要なら出力に attach_file / ensure_tagged / add_bookmarks / set_metadata を後がけする。
+Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -300,9 +298,7 @@ XMP の pdfaid / pdfuaid はコピーせず落とします。名乗ったまま�
 
 **Split PDF**
 
-PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各要素が 1 ファイルになり、出力は "`<prefix>`1.pdf", "`<prefix>`2.pdf", ... の連番になる。
-
-ページを新しい文書へ複製するため、文書レベルの情報（タグ付き構造・XMP・添付・AcroForm・しおり等）は引き継がれない。失われたものは warnings で報告されるので、必要なら出力に attach_file / ensure_tagged / add_bookmarks / set_metadata を後がけする。
+Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -327,9 +323,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 **Extract Pages**
 
-指定ページだけを含む新しい PDF を作る。指定順がそのまま出力順になるため、ページの並べ替えを兼ねた抽出もできる。
-
-ページを新しい文書へ複製するため、文書レベルの情報（タグ付き構造・XMP・添付・AcroForm・しおり等）は引き継がれない。失われたものは warnings で報告されるので、必要なら出力に attach_file / ensure_tagged / add_bookmarks / set_metadata を後がけする。
+Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -389,9 +383,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 **Delete Pages**
 
-指定ページを削除した新しい PDF を作る。全ページを削除する指定はエラーになる。
-
-ページを新しい文書へ複製するため、文書レベルの情報（タグ付き構造・XMP・添付・AcroForm・しおり等）は引き継がれない。失われたものは warnings で報告されるので、必要なら出力に attach_file / ensure_tagged / add_bookmarks / set_metadata を後がけする。
+Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -420,9 +412,7 @@ PDF をページ範囲ごとに複数ファイルへ分割する。ranges の各
 
 **Reorder Pages**
 
-ページを並べ替える。order には全ページを新しい順序で 1 回ずつ列挙する。
-
-ページを新しい文書へ複製するため、文書レベルの情報（タグ付き構造・XMP・添付・AcroForm・しおり等）は引き継がれない。失われたものは warnings で報告されるので、必要なら出力に attach_file / ensure_tagged / add_bookmarks / set_metadata を後がけする。
+Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -867,7 +857,7 @@ XMP に pdfuaid を書きます。適合していない文書に適用すると�
 
 **Ensure PDF/A (archival conformance scaffold)**
 
-Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). Choose the flavour: "pdfa-3b" (default) / "pdfa-4" / "pdfa-4f". Supplies only the missing document-level requirements: the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours additionally set the header to PDF 2.0 and delete the Info dictionary** — this is the explicit conversion to PDF 2.0. "pdfa-3b" is refused on a PDF 2.0 input (PDF/A-3 needs a %PDF-1.n header and versions are never lowered). (-4 forbids Info unless the catalog has /PieceInfo — stricter than ISO 32000-2 14.3.3). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"** — plain "pdfa-4" requires every attachment to be PDF/A itself, so bundling CSV or JSON (e.g. an invoice PDF that carries its data) would not conform. **IMPORTANT**: this is preparation for claiming PDF/A, not a guarantee of conformance. Violations such as unembedded fonts, encryption, JavaScript or LZW are not repaired. **Writing pdfaid into XMP is the document claiming "I am PDF/A"** — applied to a non-conforming document it produces **a PDF that lies about itself** (which is why a warning is always returned). Always confirm with pdf-verify-mcp's validate_conformance (flavour: the same value) — the verdict is veraPDF's, and since ISO 19005 clauses cannot be quoted, the strongest statement is "veraPDF judged it so". When the document carries machine-readable attachments, apply it **after** attach_file. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused). However, **the -4 flavours combined with preserveSignatures are refused unless the input is already PDF 2.0** (an incremental update cannot rewrite the file header, and rewriting the header means rewriting the whole file). **The -4 flavours are refused (INVALID_ARGUMENT, next_actions: flavour "pdfa-3b") when the input declares PDF/UA-1**: PDF/A-4 needs a PDF 2.0 header and PDF/UA-1 allows only 1.0 to 1.7 (ISO 14289-1 §6.1). Conversely, **"pdfa-3b" is refused (next_actions: flavour "pdfa-4") when the input declares PDF/UA-2**, which requires PDF 2.0 (ISO 14289-2 §6.1) while PDF/A-3 requires a PDF 1.x header. PDF/A-4 and PDF/UA-2 can both hold (v0.27.0). The result reports previousDeclaration — the PDF/A the input already claimed, { part, conformance } or null (it replaced wasDeclared in v0.24.0).
+Declare PDF/A on an existing PDF and supply the missing document-level requirements. Choose the flavour: "pdfa-3b" (default) / "pdfa-4" / "pdfa-4f". Supplies the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours also set the header to PDF 2.0 and delete the Info dictionary** (the explicit conversion to PDF 2.0; -4 forbids Info unless the catalog has /PieceInfo). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"**: plain "pdfa-4" requires every attachment to be PDF/A itself, so a CSV or JSON attachment would not conform. Attach the files first, then call this. **IMPORTANT**: writing pdfaid is the document claiming "I am PDF/A"; it is not conformance. Unembedded fonts, encryption, JavaScript or LZW are not repaired, and on a non-conforming document the result is **a PDF that lies about itself**. A warning saying so is always returned, naming the check to run; the verdict is veraPDF's ("veraPDF judged it so", since ISO 19005 cannot be quoted). Refused (INVALID_ARGUMENT, with next_actions naming the flavour to use): "pdfa-3b" on a PDF 2.0 input or one declaring PDF/UA-2 (PDF/A-3 needs a %PDF-1.n header; versions are never lowered); the -4 flavours on an input declaring PDF/UA-1 (ISO 14289-1 §6.1 allows only 1.0 to 1.7). PDF/A-4 and PDF/UA-2 can both hold. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused); with the -4 flavours this needs an input that is already PDF 2.0, because an incremental update cannot rewrite the file header. The result reports previousDeclaration: the PDF/A the input already claimed, { part, conformance } or null.
 
 ### 引数
 
@@ -933,7 +923,7 @@ XMP に pdfaid を書きます。フォント未埋め込み・暗号化・JavaS
 
 **Attach File (Embedded File)**
 
-PDF にファイルを埋め込む(添付する)。/Names /EmbeddedFiles と catalog /AF に登録し、AFRelationship を付与する。「人が読む請求書 PDF + 機械可読データ(CSV/XML)」を 1 ファイルに束ねる用途に使う。PDF/A-3(ISO 19005-3)と PDF/A-4f は、この形の添付を認めている。PDF/A も添付も、電子帳簿保存法の要件ではない。電子取引のデータの保存について同法が求めるのは(施行規則 4 条 1 項)、タイムスタンプ、訂正・削除を記録するか防ぐシステム、正当な理由のない訂正・削除を防ぐ事務処理規程のいずれかである。
+Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and the catalog /AF, with an AFRelationship. For workflows that bundle "a human-readable invoice PDF + machine-readable data (CSV/XML)" into one file; PDF/A-3 (ISO 19005-3) and PDF/A-4f permit such attachments.
 
 ### 引数
 

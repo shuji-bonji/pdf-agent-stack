@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-writer-mcp v0.37.1 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-writer-mcp v0.38.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-writer-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-writer-mcp v0.37.1 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.37.1** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.38.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-writer).
@@ -33,7 +33,7 @@ Auto-generated from the `tools/list` handshake of **v0.37.1** (20 tools). Do not
 | [`flatten_form`](#flatten-form) | Flatten an existing PDF's interactive form (AcroForm), keeping the filled appearance while removing interactivity. |
 | [`tag_form_fields`](#tag-form-fields) | Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form structure elements (7.18.4-1), set /Tabs S on the affected pages (7.18.3-1), and give fields alternate names /TU (7.18.1-3). |
 | [`ensure_tagged`](#ensure-tagged) | Put an existing PDF onto the PDF/UA "vessel". |
-| [`ensure_pdfa`](#ensure-pdfa) | Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). |
+| [`ensure_pdfa`](#ensure-pdfa) | Declare PDF/A on an existing PDF and supply the missing document-level requirements. |
 | [`attach_file`](#attach-file) | Embed (attach) a file into a PDF. |
 | [`rotate_pages`](#rotate-pages) | Rotate pages clockwise (90/180/270 degrees). |
 
@@ -235,7 +235,7 @@ To keep signatures, pass `preserveSignatures: true` (incremental update). Set `a
 
 **Merge PDFs**
 
-Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings; follow up on the output with attach_file / ensure_tagged / add_bookmarks / set_metadata as needed.
+Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -298,7 +298,7 @@ pdfaid / pdfuaid in XMP is dropped rather than copied. A file that still claims 
 
 **Split PDF**
 
-Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings; follow up on the output with attach_file / ensure_tagged / add_bookmarks / set_metadata as needed.
+Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -323,7 +323,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Extract Pages**
 
-Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings; follow up on the output with attach_file / ensure_tagged / add_bookmarks / set_metadata as needed.
+Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -383,7 +383,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. `outputF
 
 **Delete Pages**
 
-Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings; follow up on the output with attach_file / ensure_tagged / add_bookmarks / set_metadata as needed.
+Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -412,7 +412,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Reorder Pages**
 
-Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings; follow up on the output with attach_file / ensure_tagged / add_bookmarks / set_metadata as needed.
+Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -840,7 +840,7 @@ Already tagged, so the structure tree was left untouched and only missing docume
 
 **Ensure PDF/A (archival conformance scaffold)**
 
-Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tagged). 
+Declare PDF/A on an existing PDF and supply the missing document-level requirements. 
 
 | `flavour` | What it claims |
 | --- | --- |
@@ -848,7 +848,7 @@ Put an existing PDF onto the PDF/A "vessel" (the PDF/A counterpart of ensure_tag
 | `pdfa-4` | PDF 2.0. Every attachment must itself be PDF/A |
 | `pdfa-4f` | PDF 2.0 with non-PDF/A attachments (CSV / JSON) |
 
- Supplies only the missing document-level requirements: the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours additionally set the header to PDF 2.0 and delete the Info dictionary** — this is the explicit conversion to PDF 2.0. "pdfa-3b" is refused on a PDF 2.0 input (PDF/A-3 needs a %PDF-1.n header and versions are never lowered). (-4 forbids Info unless the catalog has /PieceInfo — stricter than ISO 32000-2 14.3.3). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"** — plain "pdfa-4" requires every attachment to be PDF/A itself, so bundling CSV or JSON (e.g. an invoice PDF that carries its data) would not conform. **IMPORTANT**: this is preparation for claiming PDF/A, not a guarantee of conformance. Violations such as unembedded fonts, encryption, JavaScript or LZW are not repaired. **Writing pdfaid into XMP is the document claiming "I am PDF/A"** — applied to a non-conforming document it produces **a PDF that lies about itself** (which is why a warning is always returned). Always confirm with pdf-verify-mcp's validate_conformance (flavour: the same value) — the verdict is veraPDF's, and since ISO 19005 clauses cannot be quoted, the strongest statement is "veraPDF judged it so". When the document carries machine-readable attachments, apply it **after** attach_file. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused). However, **the -4 flavours combined with preserveSignatures are refused unless the input is already PDF 2.0** (an incremental update cannot rewrite the file header, and rewriting the header means rewriting the whole file). **The -4 flavours are refused (INVALID_ARGUMENT, next_actions: flavour "pdfa-3b") when the input declares PDF/UA-1**: PDF/A-4 needs a PDF 2.0 header and PDF/UA-1 allows only 1.0 to 1.7 (ISO 14289-1 §6.1). Conversely, **"pdfa-3b" is refused (next_actions: flavour "pdfa-4") when the input declares PDF/UA-2**, which requires PDF 2.0 (ISO 14289-2 §6.1) while PDF/A-3 requires a PDF 1.x header. PDF/A-4 and PDF/UA-2 can both hold (v0.27.0). The result reports previousDeclaration — the PDF/A the input already claimed, { part, conformance } or null (it replaced wasDeclared in v0.24.0).
+ Supplies the trailer /ID (ISO 32000-1 14.4), an sRGB OutputIntent (GTS_PDFA1; an ICC profile is generated and embedded), and XMP pdfaid. **The -4 flavours also set the header to PDF 2.0 and delete the Info dictionary** (the explicit conversion to PDF 2.0; -4 forbids Info unless the catalog has /PieceInfo). **Content, structure tree and fonts are never touched.** **Documents with attachments must use "pdfa-4f"**: plain "pdfa-4" requires every attachment to be PDF/A itself, so a CSV or JSON attachment would not conform. Attach the files first, then call this. **IMPORTANT**: writing pdfaid is the document claiming "I am PDF/A"; it is not conformance. Unembedded fonts, encryption, JavaScript or LZW are not repaired, and on a non-conforming document the result is **a PDF that lies about itself**. A warning saying so is always returned, naming the check to run; the verdict is veraPDF's ("veraPDF judged it so", since ISO 19005 cannot be quoted). Refused (INVALID_ARGUMENT, with next_actions naming the flavour to use): "pdfa-3b" on a PDF 2.0 input or one declaring PDF/UA-2 (PDF/A-3 needs a %PDF-1.n header; versions are never lowered); the -4 flavours on an input declaring PDF/UA-1 (ISO 14289-1 §6.1 allows only 1.0 to 1.7). PDF/A-4 and PDF/UA-2 can both hold. For signed PDFs, preserveSignatures: true (approval signatures only; certification signatures are refused); with the -4 flavours this needs an input that is already PDF 2.0, because an incremental update cannot rewrite the file header. The result reports previousDeclaration: the PDF/A the input already claimed, { part, conformance } or null.
 
 ### Parameters
 
@@ -914,7 +914,7 @@ That warning is by design, not an anomaly — do not discard it. The verdict is 
 
 **Attach File (Embedded File)**
 
-Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and the catalog /AF, with an AFRelationship. For workflows that bundle "a human-readable invoice PDF + machine-readable data (CSV/XML)" into one file; PDF/A-3 (ISO 19005-3) and PDF/A-4f permit such attachments. Neither PDF/A nor attachments is a requirement of Japan's Electronic Bookkeeping Act (電子帳簿保存法): its rule for electronic transactions (Enforcement Regulation Art. 4(1)) asks for a timestamp, a system that records or prevents corrections, or internal rules against unjustified changes.
+Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and the catalog /AF, with an AFRelationship. For workflows that bundle "a human-readable invoice PDF + machine-readable data (CSV/XML)" into one file; PDF/A-3 (ISO 19005-3) and PDF/A-4f permit such attachments.
 
 ### Parameters
 
