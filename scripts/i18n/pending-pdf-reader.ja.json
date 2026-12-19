@@ -66,6 +66,18 @@
     "stale": true
   },
   {
+    "key": "read_text|returns",
+    "src": "0f2909cd8ac691bcd67ebd18a5cbdf14",
+    "en": "`{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.\n\nExamples:\n- Extract all text: { filePath: \"/path/to/doc.pdf\" }\n- Untagged 新旧対照表: { filePath: \"/path/to/older-shinkyu.pdf\", splitColumns: 2 }\n- Japanese form template: { filePath: \"/path/to/form.pdf\", compactWhitespace: true }",
+    "stale": true
+  },
+  {
+    "key": "search_text|returns",
+    "src": "601e42157ec8d9074dc760ad31cdde90",
+    "en": "Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: \"could not search\" and \"searched and found nothing\" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.\n\nExamples:\n- Search entire PDF: { filePath: \"/path/to/doc.pdf\", query: \"digital signature\" }\n- Search specific pages: { filePath: \"/path/to/doc.pdf\", query: \"error\", pages: \"1-10\" }",
+    "stale": true
+  },
+  {
     "key": "read_url|returns",
     "src": "3412e7bfc94e4c6b5711a59d3cc914ae",
     "en": "`{ scope, pages }`: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.\n\nExamples:\n- Read remote PDF: { url: \"https://example.com/document.pdf\" }\n- Untagged 2-column PDF: { url: \"https://...\", splitColumns: 2 }\n- Japanese form: { url: \"https://...\", compactWhitespace: true }",
@@ -79,8 +91,8 @@
   },
   {
     "key": "inspect_annotations|returns",
-    "src": "7141c470b799cf0210a6b56ad1d664a6",
-    "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed).\nscope says what was read: scope.annotations ({ status: \"read\" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
+    "src": "ed600ffa901ae3116edba18f7760983f",
+    "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed). rect is the file's Rect as [x1, y1, x2, y2] (lower-left, upper-right), null when absent or not 4 numbers, not the box a viewer draws.\nscope says what was read: scope.annotations ({ status: \"read\" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
     "stale": true
   }
 ]

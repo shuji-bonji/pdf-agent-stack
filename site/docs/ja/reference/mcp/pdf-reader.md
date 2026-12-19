@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.40.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.42.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.40.0 の全 19 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.40.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.42.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -157,12 +157,12 @@ Extract text content from a PDF document with Y-coordinate-based reading order p
 
 ### 戻り値
 
-`{ scope, pages }`。`pages` はページ番号ごとに整理された抽出テキストで、冒頭に抽出可能性の集計が付く。`splitColumns >= 2` では列の間が空行で区切られ、下流の LLM が列を見分けられる。
+`{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
 
-例:
-- 全テキスト抽出: { filePath: "/path/to/doc.pdf" }
-- タグなしの新旧対照表: { filePath: "/path/to/older-shinkyu.pdf", splitColumns: 2 }
-- 日本語の帳票・様式: { filePath: "/path/to/form.pdf", compactWhitespace: true }
+Examples:
+- Extract all text: { filePath: "/path/to/doc.pdf" }
+- Untagged 新旧対照表: { filePath: "/path/to/older-shinkyu.pdf", splitColumns: 2 }
+- Japanese form template: { filePath: "/path/to/form.pdf", compactWhitespace: true }
 
 ::: details 呼び出し例 — 「1 ページ目のテキストを」
 - 実測: v0.15.0
@@ -226,11 +226,11 @@ Search for text within a PDF document. Returns matching locations with surroundi
 
 ### 戻り値
 
-ページ番号・一致テキスト・前後文脈付きの検索結果と、`scope`。`scope` はこの答えの背後にある 2 つの読みのどちらが行われたかを言う —— ページの文字を探すことと、その文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。検索そのものが行えなかったときは、`totalMatches` と `matches` が `0` と `[]` ではなく `null` になる。「探せなかった」と「探して見つからなかった」は別の答えである。
+Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: "could not search" and "searched and found nothing" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.
 
-例:
-- PDF 全体を検索: { filePath: "/path/to/doc.pdf", query: "digital signature" }
-- ページを絞って検索: { filePath: "/path/to/doc.pdf", query: "error", pages: "1-10" }
+Examples:
+- Search entire PDF: { filePath: "/path/to/doc.pdf", query: "digital signature" }
+- Search specific pages: { filePath: "/path/to/doc.pdf", query: "error", pages: "1-10" }
 
 ::: details 呼び出し例 — 「『請求明細』は何ページ？」
 - 実測: v0.15.0
@@ -669,7 +669,7 @@ PDF 文書内の注釈をすべて取り出し、種類別に分類します。�
 
 ### 戻り値
 
-Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed).
+Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed). rect is the file's Rect as [x1, y1, x2, y2] (lower-left, upper-right), null when absent or not 4 numbers, not the box a viewer draws.
 scope says what was read: scope.annotations ({ status: "read" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.
 
 Examples:

@@ -6,7 +6,7 @@
     "layer = 役割 / form = 配布形態（誰が起動するか）。2 軸で見ると、同じ役割を違う形態で",
     "実装したもの（pdf-specialist = plugin / pdf-agent-pipeline = app）が並べて見える。"
   ],
-  "generatedAt": "2026-12-19T11:27:19.521Z",
+  "generatedAt": "2026-12-19T14:37:07.615Z",
   "generatedBy": "scripts/generate-stack.mjs",
   "npmScope": "@shuji-bonji",
   "repos": [
@@ -36,6 +36,25 @@
       "layer": "structure",
       "form": "mcp-server",
       "public": true,
+      "published": "0.42.0",
+      "local": {
+        "version": "0.42.0",
+        "tag": "v0.42.0",
+        "dirty": false,
+        "unpushedCommits": 0
+      },
+      "consistency": {
+        "status": "match",
+        "detail": "0.42.0"
+      }
+    },
+    {
+      "name": "pdf-verify-mcp",
+      "dir": "mcp/pdf-verify-mcp",
+      "npm": "@shuji-bonji/pdf-verify-mcp",
+      "layer": "judgment",
+      "form": "mcp-server",
+      "public": true,
       "published": "0.40.0",
       "local": {
         "version": "0.40.0",
@@ -46,25 +65,6 @@
       "consistency": {
         "status": "match",
         "detail": "0.40.0"
-      }
-    },
-    {
-      "name": "pdf-verify-mcp",
-      "dir": "mcp/pdf-verify-mcp",
-      "npm": "@shuji-bonji/pdf-verify-mcp",
-      "layer": "judgment",
-      "form": "mcp-server",
-      "public": true,
-      "published": "0.39.0",
-      "local": {
-        "version": "0.39.0",
-        "tag": "v0.39.0",
-        "dirty": false,
-        "unpushedCommits": 0
-      },
-      "consistency": {
-        "status": "match",
-        "detail": "0.39.0"
       }
     },
     {
@@ -234,7 +234,7 @@
       "local": {
         "version": null,
         "tag": null,
-        "dirty": false,
+        "dirty": true,
         "unpushedCommits": 0
       },
       "consistency": {
