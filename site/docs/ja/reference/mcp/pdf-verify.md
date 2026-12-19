@@ -1,5 +1,5 @@
 ---
-description: "pdf-verify-mcp v0.38.0 の全 7 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-verify-mcp v0.39.0 の全 7 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-verify-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-verify-mcp v0.38.0 の全 7 ツールの引数・型・既定�
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.38.0** の `tools/list` ハンドシェイクから自動生成（7 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.39.0** の `tools/list` ハンドシェイクから自動生成（7 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-verify)へ。
@@ -20,25 +20,19 @@ description: "pdf-verify-mcp v0.38.0 の全 7 ツールの引数・型・既定�
 
 | ツール | 概要 |
 |---|---|
-| [`verify_signatures`](#verify-signatures) | PDF 文書の電子署名を暗号学的に検証する。 |
-| [`verify_integrity`](#verify-integrity) | 署名後に文書が変更されていないかを分析する。 |
-| [`detect_pades_level`](#detect-pades-level) | 各署名の構造がどの PAdES baseline レベル（ETSI EN 319 142）に一致するかを**観測**する。 |
+| [`verify_signatures`](#verify-signatures) | Cryptographically verify the digital signatures in a PDF document. |
+| [`verify_integrity`](#verify-integrity) | Verify the integrity of a signed PDF: detect tampering and modifications after signing (incremental updates, DocMDP certification violations). |
+| [`detect_pades_level`](#detect-pades-level) | Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches. |
 | [`identify_conformance`](#identify-conformance) | PDF の XMP メタデータに書いてある PDF/A（pdfaid）・PDF/UA（pdfuaid）のラベルを読む。 |
-| [`validate_conformance`](#validate-conformance) | PDF/A フレーバー（ISO 19005・長期保存）または PDF/UA フレーバー（ISO 14289・アクセシビリティ）に対して PDF を検証する。 |
-| [`validate_clauses`](#validate-clauses) | ISO 32000-1/-2 の条文から写像された制約に照らして PDF を検査する。 |
-| [`evaluate_policy`](#evaluate-policy) | PDF に対する決定論的な 4 値信頼判定（trust_and_use / use_with_caution / human_review_required / reject）を下す。 |
+| [`validate_conformance`](#validate-conformance) | Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavour (ISO 14289, accessibility). |
+| [`validate_clauses`](#validate-clauses) | Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from those clauses — the body of the PDF specification itself, not PDF/A or PDF/UA. |
+| [`evaluate_policy`](#evaluate-policy) | Evaluate a trust policy over the verification facts and produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF. |
 
 ## verify_signatures
 
 **Verify PDF Digital Signatures (cryptographic)**
 
-PDF 文書の電子署名を暗号学的に検証する。各署名について行うこと:
-
-- ByteRange ダイジェストを再計算し、CMS の messageDigest 属性と照合する
-- 署名者証明書に対して CMS/PKCS#7 署名値を検証する
-- RFC 3161 署名タイムスタンプを検証する
-- 信頼アンカーに対して証明書チェーンを評価する
-- 失効状態を確認する
+Cryptographically verify the digital signatures in a PDF document.
 
 ### 引数
 
@@ -124,56 +118,7 @@ PDF 文書の電子署名を暗号学的に検証する。各署名について�
 
 **Verify PDF Integrity (tamper detection)**
 
-署名後に文書が変更されていないかを分析する。報告するのは:
-
-- リビジョン数（増分更新の回数）
-- 各署名の署名済み範囲の後にバイトが追加されたか
-- 最後の署名がファイル全体を覆っているか
-- DocMDP 認証の許可と違反
-- DSS の有無
-
-DocMDP は、P 値が実際に許可する範囲（ISO 32000-2 Table 257）に照らして評価する。
-
-| P | 許可する範囲 |
-| --- | --- |
-| `1` | 何も許可しない |
-| `2` | フォーム記入と署名 |
-| `3` | さらに注釈の作成・削除・変更 |
-
-後続の変更はオブジェクトレベル差分（changeClass）から分類するので、P=2 文書への注釈追加は違反と報告し、P=3 文書への同じ変更は違反にしない。許可された変更に伴って必ず書き換わるオブジェクト（/Annots が増えたページ・カタログ・/Info・XMP ストリーム）は housekeeping に分類し、それ自体は違反にしない。なお ISO 32000-2 §12.8.2.2 により、P=1 認証後の DSS / 文書タイムスタンプの増分更新は違反では**ない**（laterChangesAppearLtvOnly の印が付く）。
-
-| `violationAssessment` | 意味 |
-| --- | --- |
-| `permitted` | 後続の変更は P が許可する範囲内 |
-| `violated` | 後続の変更が P の許可を超えた |
-| `indeterminate` | 合格ではない。チェーンを歩けなかった、または変更されたオブジェクトの種類を読めず、規格破りを見つけられていない（＝問題なし、ではない） |
-
-boolean の violatedByLaterChanges は後方互換のため indeterminate を false に潰しているので、「判定できなかった」と「問題なし」を区別すべき場面では violationAssessment の方を読むこと。
-
-増分更新チェーンのオブジェクトレベル差分も報告する。リビジョンごとに、追加・書き換え・解放されたオブジェクトを /Type と平易な役割名（注釈・フォームフィールド Widget・ページオブジェクト・コンテンツストリーム等）付きで列挙し、最後の署名済み範囲の後に書かれたオブジェクトの短いリスト（objectChangesAfterLastSignature）も返す。相互参照・オブジェクトストリームには bookkeeping の印が付く。オブジェクトがページ上のどこにあるかは pdf-reader-mcp の担当である。
-
-差分は観測であり、判定ではない:
-
-- 増分更新は PDF として正当な操作である（ISO 32000-2 §7.5.6）。書き換えられたオブジェクトは「レビューすべき点」を示すだけで、改ざんを意味しない。差分によって判定は動かない
-- revisions: null は相互参照チェーンを歩けなかったことを意味する（revisionChain.status: 'unwalkable'）。「判定不能」であって「変更なし」では**ない**
-
-| `revisionChain.status` | 意味 |
-| --- | --- |
-| `complete` | 最新の相互参照節から元のリビジョンまで歩き切った。「一覧に無い = その変更は行われていない」と読めるのはこのときだけ |
-| `partial` | リストは返った。欠けている端は `revisionChain.missing`（`oldest` / `newest` / 両方） |
-| `unwalkable` | `revisions` は `null`。「判定不能」であって「変更なし」ではない |
-
-- **「一覧に出てこない = その変更は行われていない」と読めるのは 'complete' のときだけ。** チェーンが途中で切れた場合、生き残ったリビジョンは元版として報告される —— changeCount: 0・changes: null・objectChangesAfterLastSignature は空 —— ため、他の機械が読めるフィールドは全部「何も追記されていない」と言う。revisions は古い順に並ぶ。チェーンが切れた原因（壊れた / 巡回する /Prev・リビジョン上限・解析できない節）は notes に残る
-- オブジェクトストリーム内のオブジェクトは inObjectStream: true・型なしで列挙される
-`revisionCount` は "startxref" キーワードの個数を数え、`revisions` はチェーンが到達した相互参照節を列挙する。2 つは合法に食い違う。
-
-| `revisionCountAgreement.status` | 意味 |
-| --- | --- |
-| `agree` | `revisionCount` と歩いたリビジョンが一致 |
-| `accounted` | 食い違いは説明付き（`linearised` と `chain-incomplete` のいずれか、または両方） |
-| `unaccounted` | 歩いたチェーンが到達しない startxref がファイルにある — 実際に開いて見るべきケース |
-
-- 線形化ファイル（ISO 32000-2 Annex F）は 1 回の保存で 2 つの相互参照節を持つため、更新として報告せず 1 リビジョンに畳む。したがって revisionCount は保存回数より 1 大きくなる
+Verify the integrity of a signed PDF: detect tampering and modifications after signing (incremental updates, DocMDP certification violations).
 
 ### 引数
 
@@ -241,18 +186,7 @@ signatureCount は署名を数え、文書タイムスタンプは含めない�
 
 **Detect PAdES Baseline Level**
 
-各署名の構造がどの PAdES baseline レベル（ETSI EN 319 142）に一致するかを**観測**する。
-
-**これは観測であり、準拠判定ではない。** ETSI EN 319 142 は family の仕様コーパスに無く、PDF/A と違って委譲できる第三者検証器も存在しない。したがって結果は「構造が B-LT に一致する」であって「PAdES B-LT に準拠」ではない。これを明示するため、全レポートに normativeBasis: "T3" が付く。
-
-| レベル | 構造（上の行に追加） |
-| --- | --- |
-| `B-B` | CAdES 署名 |
-| `B-T` | + RFC 3161 署名タイムスタンプ |
-| `B-LT` | + 検証データ入り DSS |
-| `B-LTA` | + 文書タイムスタンプ |
-
-旧式の `adbe.pkcs7.detached` 署名は非 PAdES として報告する。
+Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches.
 
 ### 引数
 
@@ -382,14 +316,7 @@ xmpNamespaces（v0.31.0）: パケットが宣言するすべての名前空間�
 
 **Validate PDF/A and PDF/UA Conformance**
 
-PDF/A フレーバー（ISO 19005・長期保存）または PDF/UA フレーバー（ISO 14289・アクセシビリティ）に対して PDF を検証する。
-
-ハイブリッドエンジン: veraPDF があれば（`PDF_VERIFY_VERAPDF` または PATH）委譲して権威ある結果を得る。無ければ内蔵ルールのサブセット。
-
-| フレーバー | ネイティブルール |
-| --- | --- |
-| PDF/A（15） | 暗号化・ファイル ID・LZW・フォント埋め込み・JavaScript/禁止アクション・OutputIntent・A-1 の透明性・XFA など |
-| PDF/UA（12） | MarkInfo/Marked・StructTreeRoot・pdfuaid 宣言・/Lang・DisplayDocTitle・文書タイトル・Figure /Alt・画像のタグ付け・見出し階層・表の TH/TR・Link /Contents |
+Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavour (ISO 14289, accessibility).
 
 ### 引数
 
@@ -399,7 +326,7 @@ PDF/A フレーバー（ISO 19005・長期保存）または PDF/UA フレーバ
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 | `flavour` | string | 任意 |  | 検証するフレーバー。PDF/A: "pdfa-1b", "pdfa-1a", "pdfa-2b", "pdfa-2u", "pdfa-3b" など。PDF/A-4 は conformance level を取らない —— "pdfa-4"、または変種の "pdfa-4e" / "pdfa-4f" を使う（"pdfa-4b" は存在しない）。PDF/UA: "pdfua-1", "pdfua-2"。省略時は文書の XMP 宣言を使う（両方宣言されていれば PDF/A 優先。無ければ pdfa-2b にフォールバック）。 |
 | `engine` | `"auto"` \| `"native"` \| `"verapdf"` | 任意 | `"auto"` | 検証エンジン: "auto"（veraPDF があればそちら、無ければネイティブサブセット）、"verapdf"（veraPDF 必須）、"native"（内蔵ルールサブセット）。 |
-| `password` | string | 任意 |  | 暗号化 PDF のパスワード。権限のみの暗号化 PDF では省略可（空のユーザーパスワードを自動で試す）。これを渡さないと、鍵を導けない文書の PDF/A 検証はエンジンにかかわらず ENCRYPTED_PDF を返す（v0.35.0）。PDF/UA 検証は、構造依存のルールを未検査として報告する。 |
+| `password` | string | 任意 |  | Password for an encrypted PDF. Omit for permission-encrypted PDFs (an empty user password is tried automatically). PDF/UA: the decrypted document is judged; without a derivable key the structure-dependent rules are reported as not checked. PDF/A: encryption itself is a violation, so the file as received is never judged by veraPDF; without a derivable key the call returns ENCRYPTED_PDF whatever the engine (detail.keyDerived: false). |
 
 ### 戻り値
 
@@ -473,13 +400,7 @@ ISO 19005 はコーパスにありません。PDF/A の結果は veraPDF の判�
 
 **Check ISO 32000 Clause Constraints**
 
-ISO 32000-1/-2 の条文から写像された制約に照らして PDF を検査する。対象は PDF/A や PDF/UA のプロファイルではなく、PDF 仕様の本体である。
-
-veraPDF が見ない領域を覆う。veraPDF は PDF/A・PDF/UA プロファイルを判定するが、それに合格しながら ISO 32000 に違反する文書は作れる（例: CFF フォントプログラムを /FontFile2 に埋め込む。Table 124 が禁じている）。
-
-写像とその評価は @shuji-bonji/pdf-constraints にあり、本ツールはどの版が判定したかを報告する。同じファイルと同じ与件からは常に同じ結果が出る。
-
-同梱ドメイン: font-embedding, document-metadata, annotation
+Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from those clauses — the body of the PDF specification itself, not PDF/A or PDF/UA.
 
 ### 引数
 
@@ -556,14 +477,7 @@ bundled の制約だけを見ます。失敗が無いことは適合の証明で
 
 **Evaluate Trust Policy (deterministic verdict)**
 
-PDF に対する決定論的な 4 値信頼判定を下す。
-
-- `trust_and_use`
-- `use_with_caution`
-- `human_review_required`
-- `reject`
-
-内部で verify_signatures・verify_integrity・detect_pades_level を実行し（長期保存プロファイルでは validate_conformance も）、得られた事実を固定のルール表に通す。同じ事実と同じプロファイルからは常に同じ判定が出る。判定は完全にコードが下す。返される firedRules / advisories は結果の説明に使い、判定の上書きには使わないこと。判定の対象は真正性と完全性のみで、文書の内容の真偽は判定しない。
+Evaluate a trust policy over the verification facts and produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF.
 
 ### 引数
 
@@ -578,22 +492,22 @@ PDF に対する決定論的な 4 値信頼判定を下す。
 
 ### 戻り値
 
-どの報告も先頭に file_path が付く（受け取ったとおりのパス。並べて呼んだときに応答と入力を対応づけるためのもので、markdown では見出しの下に「File:」として示す）。続いて scope オブジェクトが付く。**判定ではなく、どこまで読んだか**である: 相互参照チェーンを最後まで歩けたか（chainStop）、相互参照表をこのツールが組み直したか（reconstructed —— true のとき、その表はこのツールが作ったものであって、ファイルが持っているものではない）、読めたオブジェクトと節の数、暗号化文書を開けたか。判定より先に読むこと —— 組み直した表の上での「違反なし」は、ファイル自身の表の上での「違反なし」と同じ文ではない。
+Every report begins with file_path (the path as received, so answers to side-by-side calls can be matched to their inputs; markdown shows it as "File:" under the heading), then a "scope" object - how far the reading got, not a verdict: whether the cross-reference chain could be walked to the end (chainStop), whether this tool had to rebuild the cross-reference table itself (reconstructed - when true, the table is this tool's reconstruction and not the one the file carries), how many objects and sections were read, and whether an encrypted document could be opened. Read it before the verdict: "no violations" over a rebuilt table is not the same statement as "no violations" over the file's own table.
 
-大きさ（v0.29.0）: 判定は**すべての署名**で計算する。facts.signatures の一覧は最大 32 件で、切ったときは facts.signaturesTruncated = { returned, total } を出す。JSON は文字数では切らない。
+Size (v0.29.0): the verdict is computed over EVERY signature; facts.signatures lists at most 32 of them and facts.signaturesTruncated = { returned, total } says when it was cut. JSON is never cut by length.
 
-facts.signatureCount は署名を数え、文書タイムスタンプ（facts.documentTimestampCount）は含めない。facts.signatures は両方を並べるので、その長さは facts.signatureCount より大きくなることがある。文書が暗号化されていて鍵を導けなかったときは、この 3 つ（facts.signatureCount・facts.documentTimestampCount・facts.signatures）が null になって facts.note が付き、POL-CAUTION-UNSIGNED は発火せず、代わりに POL-REVIEW-SIGNATURES-NOT-READ（human_review_required）が発火する（v0.35.0）。「見られなかった」は「署名が無い」ではない。
+facts.signatureCount counts signatures and leaves out document timestamps (facts.documentTimestampCount); facts.signatures lists both, so its length can be larger. When the document is encrypted and the key could not be derived, the three are null with facts.note (so are facts.hasDss and facts.padesLevels, and facts.content when not one object could be read), POL-CAUTION-UNSIGNED does not fire, and POL-REVIEW-SIGNATURES-NOT-READ (human_review_required) does instead (v0.35.0): "could not look" is not "unsigned".
 
-| フィールド | 内容 |
+| Field | Content |
 | --- | --- |
-| `verdict` | 上の 4 値のいずれか |
-| `firedRules` | ルール ID とルール別の判定・理由 |
-| `advisories` | 判定に影響しない推奨 |
-| facts | 根拠となった事実の要約 |
+| `verdict` | one of the four values above |
+| `firedRules` | rule IDs with per-rule verdict and reason |
+| `advisories` | recommendations that do not affect the verdict |
+| facts | underlying facts summary |
 
-内容の棚卸し（v0.30.0）: facts.content は、文書が持つ「動作するもの」と「未完のもの」を ISO 32000-2 §12.8.7 Table 264 と同じ区分で数える —— JavaScriptActions・LaunchActions・URIActions・GoToRemoteActions・HideAnnotationActions・MovieActions・SoundActions、加えて SubmitFormActions。併せて JavaScript の総バイト数、URI のホスト、/OpenAction または文書の /AA の有無、注釈の数、ファイルに残っている /Subtype /Redact 注釈の数を返す。これを読むルールは 2 つ: POL-CAUTION-REDACT-PENDING（Redact 注釈が残っている。ISO 32000-2 §12.5.6.23 により、その注釈が指す内容は削除されていない）と POL-CAUTION-ACTIVE-CONTENT（ECMAScript・Launch・リモート GoTo・SubmitForm/ImportData のアクションがある）。どちらも use_with_caution。URI アクションは判定を変えず、ホストを advisory に出す。棚卸しができなかったときは facts.content が null になり、advisories に「not counted」と書く —— 0 にはしない。
+Content inventory (v0.30.0): facts.content counts what the document carries that acts or is unfinished, the way ISO 32000-2 §12.8.7 Table 264 does — JavaScriptActions, LaunchActions, URIActions, GoToRemoteActions, HideAnnotationActions, MovieActions, SoundActions, plus SubmitFormActions — with the JavaScript byte total, URI hosts, whether /OpenAction or a document /AA is present, the annotation count, and the number of /Subtype /Redact annotations still in the file. Two rules read it: POL-CAUTION-REDACT-PENDING (a redaction annotation is still present, so per ISO 32000-2 §12.5.6.23 the content it marks was never removed) and POL-CAUTION-ACTIVE-CONTENT (ECMAScript, Launch, remote go-to or SubmitForm/ImportData actions present). Both are use_with_caution. URI actions never change the verdict; their hosts go to an advisory. facts.content is null when the inventory could not be taken, and the advisories then say "not counted" — never 0.
 
-PDF/A と XMP 拡張スキーマ（v0.31.0）: 長期保存の検査で ISO 19005 の拡張スキーマ規則（19005-2/-3/-4 の 6.6.2.3、19005-1 の 6.7.8）に違反が出たとき、違反の detail と advisory に原因の名前空間を書く —— 例: W3C TDMRep の名前空間。PDF/A は pdfaExtension:schemas で記述されている場合に限りこれを受け入れる。
+PDF/A and XMP extension schemas (v0.31.0): when the long-term check finds the ISO 19005 extension-schema rule failing (19005-2/-3/-4 6.6.2.3, 19005-1 6.7.8), the violation detail and an advisory name the namespace behind it — e.g. the W3C TDMRep namespace, which PDF/A accepts only when pdfaExtension:schemas describes it.
 
 ::: warning 判定は `evaluate_policy` が返す。LLM は説明文だけを書く
 `firedRules` / `advisories` は結果の説明に使います。判定の上書きには使いません。advisory を失敗と読まないでください。advisory が無いことを合格と読まないでください。

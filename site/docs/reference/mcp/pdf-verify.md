@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-verify-mcp v0.38.0 — parameters, types, defaults and returns of all 7 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-verify-mcp v0.39.0 — parameters, types, defaults and returns of all 7 tools, generated from the server's tools/list."
 ---
 
 # pdf-verify-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-verify-mcp v0.38.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.38.0** (7 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.39.0** (7 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-verify).
@@ -21,26 +21,18 @@ Every report begins with `scope`: whether the cross-reference chain could be wal
 | Tool | Summary |
 |---|---|
 | [`verify_signatures`](#verify-signatures) | Cryptographically verify the digital signatures in a PDF document. |
-| [`verify_integrity`](#verify-integrity) | Analyze a PDF for modifications after signing. |
-| [`detect_pades_level`](#detect-pades-level) | Observe which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches. |
+| [`verify_integrity`](#verify-integrity) | Verify the integrity of a signed PDF: detect tampering and modifications after signing (incremental updates, DocMDP certification violations). |
+| [`detect_pades_level`](#detect-pades-level) | Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches. |
 | [`identify_conformance`](#identify-conformance) | Identify declared PDF/A (pdfaid) and PDF/UA (pdfuaid) conformance in a PDF's XMP metadata. |
 | [`validate_conformance`](#validate-conformance) | Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavour (ISO 14289, accessibility). |
-| [`validate_clauses`](#validate-clauses) | Check a PDF against constraints mapped from ISO 32000-1/-2 clauses — the body of the PDF specification itself, not PDF/A or PDF/UA. |
-| [`evaluate_policy`](#evaluate-policy) | Produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF. |
+| [`validate_clauses`](#validate-clauses) | Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from those clauses — the body of the PDF specification itself, not PDF/A or PDF/UA. |
+| [`evaluate_policy`](#evaluate-policy) | Evaluate a trust policy over the verification facts and produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF. |
 
 ## verify_signatures
 
 **Verify PDF Digital Signatures (cryptographic)**
 
 Cryptographically verify the digital signatures in a PDF document.
-
-For each signature this tool:
-
-- recomputes the ByteRange digest and compares it with the CMS messageDigest attribute
-- verifies the CMS/PKCS#7 signature value against the signer certificate
-- verifies any RFC 3161 signature timestamp
-- evaluates the certificate chain against trust anchors
-- checks revocation status
 
 ### Parameters
 
@@ -126,57 +118,7 @@ If `revocation.status` is `unknown`, you cannot say the certificate is not revok
 
 **Verify PDF Integrity (tamper detection)**
 
-Analyze a PDF for modifications after signing.
-
-Reports:
-
-- number of revisions (incremental updates)
-- whether bytes were added after each signature's signed range
-- whether the last signature covers the entire file
-- DocMDP certification permissions and violations
-- DSS presence
-
-DocMDP is assessed against what the P value actually permits (ISO 32000-2 Table 257).
-
-| P | Permits |
-| --- | --- |
-| `1` | nothing |
-| `2` | form fill-in and signing |
-| `3` | additionally annotation creation / deletion / modification |
-
-The later changes are classified from the object-level diff (changeClass), so adding an annotation to a P=2 document is reported as a violation while the same change to a P=3 document is not. Objects a permitted change necessarily drags along — the page whose /Annots grew, the catalog, /Info, the XMP stream — are classified as housekeeping and do not by themselves constitute a violation. Per ISO 32000-2 §12.8.2.2, DSS/document-timestamp incremental updates after a P=1 certification are NOT violations (flagged as laterChangesAppearLtvOnly).
-
-| `violationAssessment` | Meaning |
-| --- | --- |
-| `permitted` | later changes stay within what P allows |
-| `violated` | a later change exceeds what P allows |
-| `indeterminate` | not a pass — the chain could not be walked, or a changed object's kind could not be read, so nothing could be disproved |
-
-The boolean violatedByLaterChanges collapses indeterminate to false for backward compatibility; read violationAssessment when "could not tell" must not be mistaken for "fine".
-
-Also reports an object-level diff of the incremental-update chain: for each revision, which objects were added, rewritten or freed, with the object's /Type and a plain-language role (annotation, form field widget, page object, content stream, …), plus the shortlist of objects written after the last signed range (objectChangesAfterLastSignature). Cross-reference and object streams are flagged as bookkeeping. Where the objects sit on the page is pdf-reader-mcp's answer, not this server's.
-
-Limits of the diff — it is an observation, never a verdict:
-- Incremental updates are legal in PDF (ISO 32000-2 §7.5.6). A rewritten object says what to review, not that the file was tampered with. No verdict moves because of it.
-- revisions: null means the cross-reference chain could not be walked (revisionChain.status: 'unwalkable') — "not determined", NOT "nothing changed".
-
-| `revisionChain.status` | Meaning |
-| --- | --- |
-| `complete` | walked from the newest cross-reference section back to the original revision — only then does "not in the list" mean "that change was not made" |
-| `partial` | a list came back; `revisionChain.missing` names the absent end (`oldest` / `newest` / both) |
-| `unwalkable` | `revisions` is `null` — "not determined", not "nothing changed" |
-
-- **Only 'complete' makes "no such change appears in the list" mean "that change was not made."** With a cut chain the surviving revision is reported as the original one — changeCount: 0, changes: null, objectChangesAfterLastSignature empty — so every other field reads as "nothing was appended". revisions are listed oldest first. Why the chain was cut (a damaged or cyclic /Prev, the revision cap, an unparseable section) stays in notes.
-- Objects stored inside an object stream are listed with inObjectStream: true and no type.
-`revisionCount` counts "startxref" keywords; `revisions` lists the cross-reference sections the chain reached. The two differ lawfully.
-
-| `revisionCountAgreement.status` | Meaning |
-| --- | --- |
-| `agree` | `revisionCount` matches the walked revisions |
-| `accounted` | the difference is explained (`linearised` and/or `chain-incomplete`) |
-| `unaccounted` | the file holds a startxref the walked chain does not reach — look at the file |
-
-- Linearised files (ISO 32000-2 Annex F) carry two cross-reference sections for one save; they are merged back into one revision rather than reported as an update, so revisionCount is one higher than the number of saves.
+Verify the integrity of a signed PDF: detect tampering and modifications after signing (incremental updates, DocMDP certification violations).
 
 ### Parameters
 
@@ -244,18 +186,7 @@ Changed object numbers can be passed to pdf-reader-mcp's `locate_objects`.
 
 **Detect PAdES Baseline Level**
 
-Observe which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches.
-
-**This is an observation, not a conformance verdict.** ETSI EN 319 142 is not in this family's spec corpus, and unlike PDF/A there is no third-party validator to delegate to — so the result says "the structure matches B-LT", never "conforms to PAdES B-LT". Every report carries normativeBasis: "T3" to make that explicit.
-
-| Level | Structure (each row adds to the one above) |
-| --- | --- |
-| `B-B` | CAdES signature |
-| `B-T` | + RFC 3161 signature timestamp |
-| `B-LT` | + DSS with validation data |
-| `B-LTA` | + document timestamp |
-
-Legacy `adbe.pkcs7.detached` signatures are reported as non-PAdES.
+Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches.
 
 ### Parameters
 
@@ -387,13 +318,6 @@ This tool **reads** pdfaid / pdfuaid in XMP. "I am PDF/A" written in the file is
 
 Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavour (ISO 14289, accessibility).
 
-Hybrid engine: veraPDF when installed (`PDF_VERIFY_VERAPDF` or PATH) for an authoritative result; otherwise a built-in subset.
-
-| Flavour | Native rules |
-| --- | --- |
-| PDF/A (15) | encryption, file ID, LZW, font embedding, JavaScript/prohibited actions, OutputIntent, transparency for A-1, XFA, and more |
-| PDF/UA (12) | MarkInfo/Marked, StructTreeRoot, pdfuaid declaration, /Lang, DisplayDocTitle, document title, Figure /Alt, image tagging, heading hierarchy, table TH/TR, Link /Contents |
-
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
@@ -402,7 +326,7 @@ Hybrid engine: veraPDF when installed (`PDF_VERIFY_VERAPDF` or PATH) for an auth
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 | `flavour` | string | no |  | Flavour to validate against. PDF/A: "pdfa-1b", "pdfa-1a", "pdfa-2b", "pdfa-2u", "pdfa-3b", etc. PDF/A-4 takes no conformance level — use "pdfa-4", or "pdfa-4e" / "pdfa-4f" for the variants ("pdfa-4b" does not exist). PDF/UA: "pdfua-1", "pdfua-2". Omit to use the document's XMP declaration (PDF/A takes precedence when both are declared; falls back to pdfa-2b). |
 | `engine` | `"auto"` \| `"native"` \| `"verapdf"` | no | `"auto"` | Validation engine: "auto" (veraPDF when installed, else native subset), "verapdf" (require veraPDF), "native" (built-in rule subset). |
-| `password` | string | no |  | Password for an encrypted PDF. Omit for permission-encrypted PDFs (an empty user password is tried automatically). Without it, a PDF/A validation of a document whose key cannot be derived returns ENCRYPTED_PDF whatever the engine (v0.35.0); PDF/UA validation reports the structure-dependent rules as not checked. |
+| `password` | string | no |  | Password for an encrypted PDF. Omit for permission-encrypted PDFs (an empty user password is tried automatically). PDF/UA: the decrypted document is judged; without a derivable key the structure-dependent rules are reported as not checked. PDF/A: encryption itself is a violation, so the file as received is never judged by veraPDF; without a derivable key the call returns ENCRYPTED_PDF whatever the engine (detail.keyDerived: false). |
 
 ### Returns
 
@@ -476,13 +400,7 @@ The same specimen with `flavour: "pdfa-3b"` was 146/146, `compliant: true`, vera
 
 **Check ISO 32000 Clause Constraints**
 
-Check a PDF against constraints mapped from ISO 32000-1/-2 clauses — the body of the PDF specification itself, not PDF/A or PDF/UA.
-
-This covers what veraPDF does not look at. veraPDF judges PDF/A and PDF/UA profiles; a document can pass those and still violate ISO 32000 (for example embedding a CFF font program under /FontFile2, which Table 124 forbids).
-
-The mapping and its evaluation live in @shuji-bonji/pdf-constraints; this tool reports which version decided the result. Same file plus same given facts always produce the same result.
-
-Bundled domains: font-embedding, document-metadata, annotation
+Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from those clauses — the body of the PDF specification itself, not PDF/A or PDF/UA.
 
 ### Parameters
 
@@ -559,14 +477,7 @@ Only the bundled constraints are looked at. Absence of failures is not proof of 
 
 **Evaluate Trust Policy (deterministic verdict)**
 
-Produce a deterministic 4-value trust verdict for a PDF.
-
-- `trust_and_use`
-- `use_with_caution`
-- `human_review_required`
-- `reject`
-
-Runs verify_signatures, verify_integrity and detect_pades_level internally (plus validate_conformance for long-term-preservation profiles) and folds the facts through a fixed rule table — the same facts and profile always yield the same verdict. The verdict is decided entirely by code; use the returned firedRules/advisories to explain the outcome, never to override it. It judges authenticity and integrity only, never the truth of the document's content.
+Evaluate a trust policy over the verification facts and produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF.
 
 ### Parameters
 
@@ -585,7 +496,7 @@ Every report begins with file_path (the path as received, so answers to side-by-
 
 Size (v0.29.0): the verdict is computed over EVERY signature; facts.signatures lists at most 32 of them and facts.signaturesTruncated = { returned, total } says when it was cut. JSON is never cut by length.
 
-facts.signatureCount counts signatures and leaves out document timestamps (facts.documentTimestampCount); facts.signatures lists both, so its length can be larger. When the document is encrypted and the key could not be derived, the three are null with facts.note, POL-CAUTION-UNSIGNED does not fire, and POL-REVIEW-SIGNATURES-NOT-READ (human_review_required) does instead (v0.35.0): "could not look" is not "unsigned".
+facts.signatureCount counts signatures and leaves out document timestamps (facts.documentTimestampCount); facts.signatures lists both, so its length can be larger. When the document is encrypted and the key could not be derived, the three are null with facts.note (so are facts.hasDss and facts.padesLevels, and facts.content when not one object could be read), POL-CAUTION-UNSIGNED does not fire, and POL-REVIEW-SIGNATURES-NOT-READ (human_review_required) does instead (v0.35.0): "could not look" is not "unsigned".
 
 | Field | Content |
 | --- | --- |

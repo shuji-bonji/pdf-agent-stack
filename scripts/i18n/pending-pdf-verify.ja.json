@@ -1,0 +1,50 @@
+[
+  {
+    "key": "verify_signatures|prose",
+    "src": "2c06ffa32b677a3b8a8d16c151113279",
+    "en": "Cryptographically verify the digital signatures in a PDF document.",
+    "stale": true
+  },
+  {
+    "key": "verify_integrity|prose",
+    "src": "59650bda62e377ff8b854a83bece4b2b",
+    "en": "Verify the integrity of a signed PDF: detect tampering and modifications after signing (incremental updates, DocMDP certification violations).",
+    "stale": true
+  },
+  {
+    "key": "detect_pades_level|prose",
+    "src": "7150ededad7729ae4e1e923f5a62c0e7",
+    "en": "Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of each signature matches.",
+    "stale": true
+  },
+  {
+    "key": "validate_conformance|prose",
+    "src": "4282abb883c6695f00c7d42fee203620",
+    "en": "Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavour (ISO 14289, accessibility).",
+    "stale": true
+  },
+  {
+    "key": "validate_clauses|prose",
+    "src": "6c2018f0bfab50e04e9fd480888a4418",
+    "en": "Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from those clauses — the body of the PDF specification itself, not PDF/A or PDF/UA.",
+    "stale": true
+  },
+  {
+    "key": "evaluate_policy|prose",
+    "src": "49371e4611095ceecda0cd4a4991c375",
+    "en": "Evaluate a trust policy over the verification facts and produce a deterministic 4-value trust verdict (trust_and_use / use_with_caution / human_review_required / reject) for a PDF.",
+    "stale": true
+  },
+  {
+    "key": "validate_conformance|param:password",
+    "src": "c1c5ae703dfeebbee76424f9ad03c308",
+    "en": "Password for an encrypted PDF. Omit for permission-encrypted PDFs (an empty user password is tried automatically). PDF/UA: the decrypted document is judged; without a derivable key the structure-dependent rules are reported as not checked. PDF/A: encryption itself is a violation, so the file as received is never judged by veraPDF; without a derivable key the call returns ENCRYPTED_PDF whatever the engine (detail.keyDerived: false).",
+    "stale": true
+  },
+  {
+    "key": "evaluate_policy|returns",
+    "src": "f1382ee390cde3d251f6e52053c00e4e",
+    "en": "Every report begins with file_path (the path as received, so answers to side-by-side calls can be matched to their inputs; markdown shows it as \"File:\" under the heading), then a \"scope\" object - how far the reading got, not a verdict: whether the cross-reference chain could be walked to the end (chainStop), whether this tool had to rebuild the cross-reference table itself (reconstructed - when true, the table is this tool's reconstruction and not the one the file carries), how many objects and sections were read, and whether an encrypted document could be opened. Read it before the verdict: \"no violations\" over a rebuilt table is not the same statement as \"no violations\" over the file's own table.\n\nSize (v0.29.0): the verdict is computed over EVERY signature; facts.signatures lists at most 32 of them and facts.signaturesTruncated = { returned, total } says when it was cut. JSON is never cut by length.\n\nfacts.signatureCount counts signatures and leaves out document timestamps (facts.documentTimestampCount); facts.signatures lists both, so its length can be larger. When the document is encrypted and the key could not be derived, the three are null with facts.note (so are facts.hasDss and facts.padesLevels, and facts.content when not one object could be read), POL-CAUTION-UNSIGNED does not fire, and POL-REVIEW-SIGNATURES-NOT-READ (human_review_required) does instead (v0.35.0): \"could not look\" is not \"unsigned\".\n\nverdict, firedRules (rule IDs with per-rule verdict and reason), advisories (recommendations that do not affect the verdict), and the underlying facts summary.\n\nContent inventory (v0.30.0): facts.content counts what the document carries that acts or is unfinished, the way ISO 32000-2 §12.8.7 Table 264 does — JavaScriptActions, LaunchActions, URIActions, GoToRemoteActions, HideAnnotationActions, MovieActions, SoundActions, plus SubmitFormActions — with the JavaScript byte total, URI hosts, whether /OpenAction or a document /AA is present, the annotation count, and the number of /Subtype /Redact annotations still in the file. Two rules read it: POL-CAUTION-REDACT-PENDING (a redaction annotation is still present, so per ISO 32000-2 §12.5.6.23 the content it marks was never removed) and POL-CAUTION-ACTIVE-CONTENT (ECMAScript, Launch, remote go-to or SubmitForm/ImportData actions present). Both are use_with_caution. URI actions never change the verdict; their hosts go to an advisory. facts.content is null when the inventory could not be taken, and the advisories then say \"not counted\" — never 0.\n\nPDF/A and XMP extension schemas (v0.31.0): when the long-term check finds the ISO 19005 extension-schema rule failing (19005-2/-3/-4 6.6.2.3, 19005-1 6.7.8), the violation detail and an advisory name the namespace behind it — e.g. the W3C TDMRep namespace, which PDF/A accepts only when pdfaExtension:schemas describes it.\n\nExamples:\n- Gate incoming invoices before filing them (profile: financial)\n- Decide whether a countersigned contract can be relied on (profile: contract, with the counterparty CA configured as a trust anchor)\n- Batch-audit a folder of received PDFs with a reproducible, model-independent verdict",
+    "stale": true
+  }
+]
