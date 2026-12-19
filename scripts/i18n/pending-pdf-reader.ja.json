@@ -1,0 +1,86 @@
+[
+  {
+    "key": "get_page_count|prose",
+    "src": "e741849799dd055e2d73352544f62bbe",
+    "en": "Get the total number of pages in a PDF document.",
+    "stale": true
+  },
+  {
+    "key": "read_text|prose",
+    "src": "0eae72edcf5fe3fff1ee3fc44b178add",
+    "en": "Extract text content from a PDF document with Y-coordinate-based reading order preservation.",
+    "stale": true
+  },
+  {
+    "key": "search_text|prose",
+    "src": "b3e2ab735236adc082400f8a801a6b5b",
+    "en": "Search for text within a PDF document. Returns matching locations with surrounding context.",
+    "stale": true
+  },
+  {
+    "key": "read_images|prose",
+    "src": "ce512cda1d708dc34a2d4d82381e4856",
+    "en": "Extract embedded images from a PDF document as PNG or JPEG files.",
+    "stale": true
+  },
+  {
+    "key": "read_url|prose",
+    "src": "00235d5abbb123efad338f7347e28407",
+    "en": "Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.",
+    "stale": true
+  },
+  {
+    "key": "render_page|prose",
+    "src": "29150da6b72fd2f24231e5f535be87f9",
+    "en": "Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content blocks.",
+    "stale": true
+  },
+  {
+    "key": "summarize|prose",
+    "src": "87f6f01ca6065994892f6998f61bc460",
+    "en": "Generate a quick overview report of a PDF document.",
+    "stale": true
+  },
+  {
+    "key": "inspect_catalog|prose",
+    "src": "5839569483e1ca8ec1c2f82e480e0b7a",
+    "en": "List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship), bookmarks (outline), layers, XMP declarations and open actions — the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) that page-oriented readers drop.",
+    "stale": true
+  },
+  {
+    "key": "extract_tables|prose",
+    "src": "c04a05a365b9bb8daa09990807167cca",
+    "en": "Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list,\noptionally rendered as Markdown tables.",
+    "stale": true
+  },
+  {
+    "key": "extract_structured_text|prose",
+    "src": "4da9d096c24b9a56bf54e757d1448c19",
+    "en": "Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type.",
+    "stale": true
+  },
+  {
+    "key": "locate_objects|prose",
+    "src": "aa613a110d76c5cd727b63c39904d248",
+    "en": "Report where the given objects sit on the page.",
+    "stale": true
+  },
+  {
+    "key": "read_url|returns",
+    "src": "3412e7bfc94e4c6b5711a59d3cc914ae",
+    "en": "`{ scope, pages }`: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.\n\nExamples:\n- Read remote PDF: { url: \"https://example.com/document.pdf\" }\n- Untagged 2-column PDF: { url: \"https://...\", splitColumns: 2 }\n- Japanese form: { url: \"https://...\", compactWhitespace: true }",
+    "stale": true
+  },
+  {
+    "key": "inspect_tags|returns",
+    "src": "92b47cafa09494dfd5200e462e2a8a8d",
+    "en": "Whether the PDF is tagged, the structure tree hierarchy with roles, max nesting depth, total element count, and role distribution (e.g., Document, P, H1, Table, Figure).\nFor an encrypted PDF whose key cannot be derived from the empty user password, isTagged and the counts are null and a note says why: the structure tree could not be read, which is not the same answer as \"not tagged\".\nscope.structureTree is { status: \"read\" }, or { status: \"failed\", code, reason } when the structure tree could not be read.\n\nExamples:\n- Check if a PDF is tagged for accessibility (PDF/UA)\n- Inspect the tag hierarchy and role distribution\n- Assess document structure quality",
+    "stale": true
+  },
+  {
+    "key": "inspect_annotations|returns",
+    "src": "7141c470b799cf0210a6b56ad1d664a6",
+    "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed).\nscope says what was read: scope.annotations ({ status: \"read\" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
+    "stale": true
+  }
+]

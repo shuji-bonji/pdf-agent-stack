@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-spec-mcp v0.14.0 — parameters, types, defaults and returns of all 8 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-spec-mcp v0.15.0 — parameters, types, defaults and returns of all 8 tools, generated from the server's tools/list."
 ---
 
 # pdf-spec-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-spec-mcp v0.14.0 — parameters, types, de
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.14.0** (8 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.15.0** (8 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-spec).
@@ -29,7 +29,7 @@ Auto-generated from the `tools/list` handshake of **v0.14.0** (8 tools). Do not 
 
 **List available specifications**
 
-List all available PDF specification documents. Returns document IDs, titles, page counts, and categories, plus `coverage.gaps` — the normative areas this corpus does NOT contain (PDF/A, PAdES). Read the gaps before concluding that a requirement does not exist. Use the returned IDs as the `spec` parameter in other tools. `unrecognizedFiles` names the PDFs in PDF_SPEC_DIR that no pattern recognised — they were NOT read. Every other tool returns the id of the spec it read as `spec` (the default when `spec` was omitted); compare_versions returns `specs`.
+List all available PDF specification documents. Returns document IDs, titles, page counts, and categories, plus `coverage.gaps` — the normative areas this corpus does NOT contain (PDF/A, PAdES). Read the gaps before concluding that a requirement does not exist. Use the returned IDs as the `spec` parameter in other tools. `pages` and `outlineEntries` are null while `loaded` is false: the spec has not been opened by this process yet (not that it could not be read). `unrecognizedFiles` names the PDFs in PDF_SPEC_DIR that no pattern recognised — they were NOT read. Every other tool returns the id of the spec it read as `spec` (the default when `spec` was omitted); compare_versions returns `specs`.
 
 ### Parameters
 
@@ -101,7 +101,7 @@ Get the content of a specific section from the PDF specification (ISO 32000-2). 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `spec` | string (minLength 1) | no |  | Spec ID (e.g. "iso32000-2", "pdf17"). Omit for the default spec. |
-| `section` | string (minLength 1) | **yes** |  | Section number, e.g. "12.5.6.10" or "Annex A". |
+| `section` | string (minLength 1) | **yes** |  | Section number, e.g. "12.5.6.10", "Annex A", or an Annex subsection by its number ("F.1"). |
 
 ::: details Worked example — "Which clause defines reading order in tagged PDF?" (§14.8.2.5.1)
 - Measured: v0.6.0
@@ -259,7 +259,7 @@ When you want the body, call [`get_section`](#get-section) with the most specifi
 
 **Extract normative requirements**
 
-Reads the STANDARD, not your file. Extract normative requirements (shall/must/may) from the PDF specification (ISO 32000-2). Returns structured requirements with the sentence context, section, and requirement level. It tells you what the specification requires, never whether a given PDF satisfies it — to check a file, use pdf-verify-mcp (validate_conformance / evaluate_policy).
+Reads the STANDARD, not your file. Extract normative requirements (shall/must/may) from the PDF specification (ISO 32000-2). Returns structured requirements with the sentence context, section, and requirement level. It tells you what the specification requires, never whether a given PDF satisfies it — checking a file is pdf-verify-mcp's job. Ids R-`<section>`-`<n>` number the sentences in the order found here; the `<n>` does NOT correspond to a veraPDF ruleId (match on the section number only).
 
 ### Parameters
 
@@ -320,7 +320,7 @@ The section number is the top hit from [`search_spec`](#search-spec) (§7.5.6). 
 
 **Get term definitions**
 
-Get term definitions from the "Terms and definitions" clause of the PDF specification (clause 3 of ISO 32000-2, clause 4 of ISO 32000-1 / pdf17). Returns structured definitions with term, definition text, notes, and sources.
+Get term definitions from the "Terms and definitions" clause of the PDF specification (clause 3 of ISO 32000-2, clause 4 of ISO 32000-1 / pdf17). Returns structured definitions with term, definition text, notes, and sources. Only that clause is searched: no definitions means the term has no entry there, not that the spec never uses it — the response then names `searchedSection` and points to search_spec.
 
 ### Parameters
 

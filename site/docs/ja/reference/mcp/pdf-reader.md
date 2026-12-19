@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.39.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.40.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.39.0 の全 19 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.39.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.40.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -16,33 +16,31 @@ description: "pdf-reader-mcp v0.39.0 の全 19 ツールの引数・型・既定
 
 | ツール | 概要 |
 |---|---|
-| [`get_page_count`](#get-page-count) | PDF 文書の総ページ数を取得する。 |
+| [`get_page_count`](#get-page-count) | Get the total number of pages in a PDF document. |
 | [`get_metadata`](#get-metadata) | タイトル・作成者・作成日・ページ数・PDF バージョン・構造情報など、PDF 文書のメタデータを抽出する。 |
-| [`read_text`](#read-text) | Y 座標に基づく読み順を保って PDF 文書からテキストを抽出する。 |
-| [`search_text`](#search-text) | PDF 文書内のテキストを検索する。 |
-| [`read_images`](#read-images) | PDF 文書から埋め込み画像を PNG または JPEG ファイルとして抽出する。 |
-| [`read_url`](#read-url) | URL から PDF を取得してテキストを抽出する。 |
-| [`render_page`](#render-page) | PDF のページを PNG または JPEG 画像にラスタライズし、MCP の image コンテンツブロックで返す。 |
-| [`summarize`](#summarize) | PDF 文書の概観レポートを手早く生成する。 |
+| [`read_text`](#read-text) | Extract text content from a PDF document with Y-coordinate-based reading order preservation. |
+| [`search_text`](#search-text) | Search for text within a PDF document. |
+| [`read_images`](#read-images) | Extract embedded images from a PDF document as PNG or JPEG files. |
+| [`read_url`](#read-url) | Fetch a PDF from a URL and extract its text content. |
+| [`render_page`](#render-page) | Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content blocks. |
+| [`summarize`](#summarize) | Generate a quick overview report of a PDF document. |
 | [`inspect_structure`](#inspect-structure) | カタログのエントリ・ページツリー・オブジェクト統計など、PDF の内部オブジェクト構造を調べる。 |
-| [`inspect_catalog`](#inspect-catalog) | catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの構成要素を一覧する —— ページ内容ではなく、ページ単位で読むリーダーが落としてしまう部分: しおり、レイヤー、添付ファイル、XMP パケット、文書を開いたときに実行されるアクション。 |
+| [`inspect_catalog`](#inspect-catalog) | List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship), bookmarks (outline), layers, XMP declarations and open actions — the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) that page-oriented readers drop. |
 | [`inspect_tags`](#inspect-tags) | アクセシビリティ評価のために、タグ付き PDF の構造ツリーを分析する。 |
 | [`inspect_struct_parents`](#inspect-struct-parents) | タグ付き PDF で、ページの内容を構造要素へ結び付けているものを数える。 |
 | [`inspect_fonts`](#inspect-fonts) | PDF 文書で使われている全フォントをプロパティ付きで一覧する。 |
 | [`inspect_annotations`](#inspect-annotations) | PDF 文書内の注釈をすべて取り出し、種類別に分類します。 |
 | [`inspect_signatures`](#inspect-signatures) | PDF 文書のデジタル署名フィールドを調べる。 |
-| [`extract_tables`](#extract-tables) | タグ付き PDF の全 `<Table>` サブツリーを、構造化された行/セルのリストとして抽出する。 |
-| [`extract_structured_text`](#extract-structured-text) | タグ付き PDF のテキストを論理コンテンツ順で抽出し、各断片に構造タイプのラベルを付ける。 |
-| [`locate_objects`](#locate-objects) | 指定したオブジェクトがページ上のどこにあるかを報告する。 |
+| [`extract_tables`](#extract-tables) | Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list, optionally rendered as Markdown tables. |
+| [`extract_structured_text`](#extract-structured-text) | Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type. |
+| [`locate_objects`](#locate-objects) | Report where the given objects sit on the page. |
 | [`compare_structure`](#compare-structure) | 2 つの PDF 文書の内部構造を比較し、差分を特定する。 |
 
 ## get_page_count
 
 **Get PDF Page Count**
 
-PDF 文書の総ページ数を取得する。
-
-PDF ヘッダのみを読む軽量な操作で、本文全体は読まない。
+Get the total number of pages in a PDF document.
 
 ### 引数
 
@@ -145,17 +143,7 @@ metadataSources は各項目の出どころ（"info"・"xmp"・null）を示す�
 
 **Read PDF Text**
 
-Y 座標に基づく読み順を保って PDF 文書からテキストを抽出する。
-
-テキストはページごとに抽出され、垂直位置（上→下）、次いで水平位置（左→右）で並べ替えられ、自然な読み順になる。
-
-`/ActualText` 置換（ISO 32000-2 §14.9.4）は、同条項が定義する 2 つの経路 — 構造要素の `/ActualText` と、`Span` マーク付きコンテンツのプロパティリスト内のもの — の両方で解決される。後者はタグなし文書にも現れる。そのため ActualText として運ばれる語（合字の置換・ハイフネーション処理）は、グリフの形ではなく、ページを見る人が目にする綴りで読める。
-
-**タグ付き** PDF で順序が重要な場合は、依然として `extract_structured_text` の方が適している。あちらは論理コンテンツ順（ISO 32000-2 §14.8.2.5）で返すのに対し、read_text は座標で並べ替えるだけだからである。タグ付き PDF の表は `extract_tables` で読むのが最善。
-
-**タグなし**の多段組 PDF（構造ツリーを持たない旧式の新旧対照表 PDF など）では、`splitColumns: 2` または `3` を渡すと X 座標で左から右へ項目を振り分ける。
-
-U+3000 全角空白を視覚的な字下げに使う日本語の帳票・様式 PDF では、`compactWhitespace: true` を渡すと連続する空白が 1 つの ASCII 空白に畳まれる。内容を失わずにトークン消費を 20〜40% 削減できる。
+Extract text content from a PDF document with Y-coordinate-based reading order preservation.
 
 ### 引数
 
@@ -223,11 +211,7 @@ U+3000 全角空白を視覚的な字下げに使う日本語の帳票・様式 
 
 **Search PDF Text**
 
-PDF 文書内のテキストを検索する。一致位置を前後の文脈付きで返す。
-
-全ページまたは指定ページを対象に、大文字小文字を区別せず検索する。各一致にはページ番号・一致テキスト・設定可能な前後文脈が含まれる。
-
-検索は `read_text` が返すのと同じテキストに対して走るため、`/ActualText` 置換（ISO 32000-2 §14.9.4）後の綴りでヒットする。ActualText として運ばれる語（合字の置換・ハイフネーション処理）は、グリフの形ではなくビューアが表示する綴りで見つかる。まれにページのマーク付きコンテンツを抽出テキストと突き合わせられず、置換が未解決のまま残ることがある。ヒット 0 件の検索でそれが起きた場合、結果に該当ページを名指しする `note` が付く。
+Search for text within a PDF document. Returns matching locations with surrounding context.
 
 ### 引数
 
@@ -295,13 +279,7 @@ PDF 文書内のテキストを検索する。一致位置を前後の文脈付�
 
 **Read PDF Images**
 
-PDF 文書から埋め込み画像を PNG または JPEG ファイルとして抽出する。
-
-各画像は MCP の image コンテンツブロックで返るため、視覚対応モデルがそのまま見られる。text ブロックには全画像のメタ情報（ページ・インデックス・ファイル内の寸法・返した寸法・色空間・エンコード後バイト数）を一覧する。
-
-返すのはページが描く画像 XObject であって、ページの絵ではない。内容がベクタ描画のページや、見たいものがテキストであるページは、このツールの対象外。
-
-応答サイズには上限がある: 1 回の呼び出しにつきエンコード済み画像データで最大 4 MB。予算を超えた画像は text ブロックに理由付きで名指しされ、返されない — 黙って落とされることはない。200 dpi の A4 スキャンはそれだけで約 11.6 MB のピクセルになるため、スキャンを扱うときは `pages`・`maxWidth`・`maxHeight` を渡すこと。
+Extract embedded images from a PDF document as PNG or JPEG files.
 
 ### 引数
 
@@ -326,15 +304,7 @@ PDF 文書から埋め込み画像を PNG または JPEG ファイルとして�
 
 **Read PDF from URL**
 
-URL から PDF を取得してテキストを抽出する。このツールが返すのは**テキストだけ**である — 下記の射程の注記を参照。
-
-指定 URL から PDF をダウンロードし、Y 座標に基づく読み順でテキストを抽出する。HTTP / HTTPS に対応。ダウンロードできる大きさは最大 50 MiB で、サーバーを PDF_READER_MAX_DOWNLOAD_SIZE_MB を付けて起動すると変えられる（ローカルのファイルの上限 PDF_READER_MAX_FILE_SIZE_MB は、ここには効かない）。タイムアウトは 30 秒。
-
-**取得先:** 公開されているアドレスだけを取得する。URL のホストが、ループバック・プライベート・リンクローカルなどの公開されていないアドレスである場合、または名前解決の結果がそうである場合は、接続する前に断る（INVALID_ARGUMENT、detail.reason は DESTINATION_NOT_PUBLIC）。リダイレクト先も、毎回同じように確かめる。サーバーを起動する人は、PDF_READER_PRIVATE_HOSTS で特定のホストを許可できる。断られたホストに届かせるために、URL の別の書き方を試さないこと。
-
-**射程 (#25):** 取得したバイト列は抽出後に破棄される — このツールは意図的に保存しない。本サーバの他のツールはすべて `filePath` を取るため、URL 上の PDF に search_text・inspect_structure・extract_tables・render_page などを使うには、**先に**ファイルをローカルディスクへダウンロードし（呼び出し側環境が持つ取得手段で）、そのパスを渡すこと。これにより本サーバの全ツールはファイルシステムに対して read-only のままでいられる — ファイルを書くのは reader の仕事ではない。read_url は 1 回きりの問い「この URL の文書には何が書いてあるか」のためにある。
-
-`read_text` と同様に、**タグなし**の多段組 PDF 向けの `splitColumns: 2 | 3` と、U+3000 / ASCII の連続空白を畳む `compactWhitespace: true` を受け付ける。タグ付き PDF は代わりに `extract_tables` を使うこと。
+Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.
 
 ### 引数
 
@@ -348,24 +318,18 @@ URL から PDF を取得してテキストを抽出する。このツールが�
 
 ### 戻り値
 
-`{ scope, pages }`。read_text と同じ形で、`pages` はページ番号ごとの抽出テキスト、`scope` はその背後にある 2 つの読みのどちらが行われたかを言う —— ページから文字を取り出すことと、その文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。どちらも単独で失敗しうる。両方とも行えなかったときだけエラーになり、そのときは 2 つの理由を両方載せる。
+`{ scope, pages }`: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.
 
-例:
-- リモート PDF を読む: { url: "https://example.com/document.pdf" }
-- タグなし 2 段組 PDF: { url: "https://...", splitColumns: 2 }
-- 日本語の帳票: { url: "https://...", compactWhitespace: true }
+Examples:
+- Read remote PDF: { url: "https://example.com/document.pdf" }
+- Untagged 2-column PDF: { url: "https://...", splitColumns: 2 }
+- Japanese form: { url: "https://...", compactWhitespace: true }
 
 ## render_page
 
 **Render PDF Page**
 
-PDF のページを PNG または JPEG 画像にラスタライズし、MCP の image コンテンツブロックで返す。
-
-テキストとして読めない文書のためのツールである: `read_text` が `no_text_layer` や `not_extractable` と報告するページ、ベクタ図形、フォーム、手書き、印影。`read_images` がページの埋め込む画像 XObject を取り出すだけなのに対し、こちらは**ページそのもの** — その上のすべて — を描く。
-
-描画には WebAssembly にコンパイルされた PDFium（optionalDependencies の `@hyzyla/pdfium`）を使う。これは本サーバがテキストを読むのに使う pdf.js とは**別のエンジン**である点に注意 — 壊れたファイルに対する両者の挙動が異なる場合、一方の出力はもう一方の証拠にならない。依存が未インストールなら、このツールはその旨を返し、他のツールはすべて通常どおり動く。
-
-`pages` は必須 — 描画はこのサーバで最も高価な操作であり、大きなスキャンの「全ページ」は既定値ではなく判断であるべきだから。応答が運ぶエンコード済み画像は最大 4 MB。予算を超えたページは理由付きで名指しされ、黙って落とされることはない。
+Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content blocks.
 
 ### 引数
 
@@ -394,9 +358,7 @@ text ブロック 1 つ。先頭は "## Scope of this reading"（求められた
 
 **Summarize PDF**
 
-PDF 文書の概観レポートを手早く生成する。
-
-メタデータ・テキスト有無の確認・画像数・1 ページ目のテキストプレビューを 1 つの要約にまとめる。どの詳細ツールを使うか決める前の最初の一手に向く。
+Generate a quick overview report of a PDF document.
 
 ### 引数
 
@@ -536,7 +498,7 @@ PDF 文書の概観レポートを手早く生成する。
 
 **Inspect PDF Catalog**
 
-catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの構成要素を一覧する —— ページ内容ではなく、ページ単位で読むリーダーが落としてしまう部分: しおり、レイヤー、添付ファイル、XMP パケット、文書を開いたときに実行されるアクション。
+List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship), bookmarks (outline), layers, XMP declarations and open actions — the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) that page-oriented readers drop.
 
 ### 引数
 
@@ -563,13 +525,14 @@ catalog 辞書（ISO 32000-2 §7.7.2、Table 29）に連なる文書レベルの
 
 ### 戻り値
 
-タグ付きかどうか・role 付き構造ツリー階層・最大ネスト深さ・要素総数・role 分布（例: Document, P, H1, Table, Figure）。
-暗号化 PDF で、空の利用者パスワードから鍵を導けないときは、isTagged と各数が null になり、note が理由を述べる: 構造ツリーを読めなかったということで、「タグ付きでない」とは別の答えである。
+Whether the PDF is tagged, the structure tree hierarchy with roles, max nesting depth, total element count, and role distribution (e.g., Document, P, H1, Table, Figure).
+For an encrypted PDF whose key cannot be derived from the empty user password, isTagged and the counts are null and a note says why: the structure tree could not be read, which is not the same answer as "not tagged".
+scope.structureTree is { status: "read" }, or { status: "failed", code, reason } when the structure tree could not be read.
 
-例:
-- アクセシビリティ（PDF/UA）向けにタグ付きか確認
-- タグ階層と role 分布を調べる
-- 文書構造の品質を評価する
+Examples:
+- Check if a PDF is tagged for accessibility (PDF/UA)
+- Inspect the tag hierarchy and role distribution
+- Assess document structure quality
 
 ::: details 呼び出し例 — 「タグ構造を観測して」
 - 実測: v0.15.0
@@ -706,12 +669,13 @@ PDF 文書内の注釈をすべて取り出し、種類別に分類します。�
 
 ### 戻り値
 
-注釈の総数、種類別（Link, Widget, Highlight, Text など）とページ別の内訳、リンク・フォーム・マークアップの有無、各注釈の詳細を返します。各注釈には annotationFlags（F の値。無いときは 0）と annotationFlagNames（例: ["Print", "NoView"] は画面には表示されず、印刷はされる）が付きます。
+Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed).
+scope says what was read: scope.annotations ({ status: "read" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.
 
-例:
-- フォームフィールド（Widget 注釈）の有無を確認する
-- 文書内のリンクをすべて探す
-- マークアップ注釈（ハイライト・コメント）を棚卸しする
+Examples:
+- Check for form fields (Widget annotations)
+- Find all links in a document
+- Inventory markup annotations (highlights, comments)
 
 ::: details 呼び出し例 — 「注釈はあるか」
 - 実測: v0.15.0
@@ -818,11 +782,8 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 **Extract Tables (Tagged PDF)**
 
-タグ付き PDF の全 `<Table>` サブツリーを、構造化された行/セルのリストとして抽出する。オプションで Markdown 表としても描画できる。
-
-仕組み: 文書の StructTreeRoot を深さ優先で走査し（`extract_structured_text` / `inspect_tags` と同じウォーカー）、各 `<TR>` → `<TH>`/`<TD>` のセルテキストを取り出し、カーニング空白を畳む（例: "消 費 税 法" → "消費税法"）。これにより多段組の表（新旧対照表 PDF に典型）で読み順抽出が陥る失敗モードを回避する。
-
-改ページをまたいで続く表は 1 つの表である（ISO 32000-2 §14.8.2.5 NOTE 2）— `pages` は配列であり、指定ページ範囲に触れる表は丸ごと返る。セルテキストは `/ActualText` 置換（§14.9.4）を反映する。
+Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list,
+optionally rendered as Markdown tables.
 
 ### 引数
 
@@ -906,9 +867,7 @@ JSON — `{ isTagged, tables: [{ pages, index, headerRows, bodyRows, footerRows 
 
 **Extract Structured Text**
 
-タグ付き PDF のテキストを論理コンテンツ順で抽出し、各断片に構造タイプのラベルを付ける。
-
-「H1 のテキストは何か」に答えるツールである — read_text（フラット・座標順）、inspect_tags（構造のみ・テキストなし）、extract_tables（テキストは表のみ）のいずれにもできない。
+Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type.
 
 ### 引数
 
@@ -1028,9 +987,7 @@ pages も渡したときは、boxes は範囲のページの分だけで、そ�
 
 **Locate PDF Objects (object number → page and rectangle)**
 
-指定したオブジェクトがページ上のどこにあるかを報告する。
-
-「どのオブジェクトか」を「どの座標か」へ橋渡しする: pdf-verify-mcp の verify_integrity は増分更新が変更したオブジェクトを名指しし、pdf-writer-mcp の add_annotation はページ番号と矩形を要求する。矩形は PDF ユーザー空間（原点は左下・pt・x1 < x2 かつ y1 < y2 — ISO 32000-1 §7.9.5 の正規化形）で返り、これはまさに add_annotation が受け取る形である。
+Report where the given objects sit on the page.
 
 ### 引数
 

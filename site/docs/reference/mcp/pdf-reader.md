@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.39.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.40.0 — parameters, types, defaults and returns of all 19 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.39.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.39.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.40.0** (19 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -25,7 +25,7 @@ Auto-generated from the `tools/list` handshake of **v0.39.0** (19 tools). Do not
 | [`render_page`](#render-page) | Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content blocks. |
 | [`summarize`](#summarize) | Generate a quick overview report of a PDF document. |
 | [`inspect_structure`](#inspect-structure) | Examine PDF internal object structure including catalog entries, page tree, and object statistics. |
-| [`inspect_catalog`](#inspect-catalog) | List the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) — the parts of a PDF that are not page content and that page-oriented readers drop: bookmarks, layers, attachments, the XMP packet, and the actions that run when the document is opened. |
+| [`inspect_catalog`](#inspect-catalog) | List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship), bookmarks (outline), layers, XMP declarations and open actions — the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) that page-oriented readers drop. |
 | [`inspect_tags`](#inspect-tags) | Analyze the Tagged PDF structure tree for accessibility assessment. |
 | [`inspect_struct_parents`](#inspect-struct-parents) | Count what links page content back to structure elements in a Tagged PDF: the structural parent tree (/ParentTree, ISO 32000-2 §14.7.5.4) and the pages, annotations and XObjects whose StructParents / StructParent key points into it. |
 | [`inspect_fonts`](#inspect-fonts) | List all fonts used in a PDF document with their properties. |
@@ -41,8 +41,6 @@ Auto-generated from the `tools/list` handshake of **v0.39.0** (19 tools). Do not
 **Get PDF Page Count**
 
 Get the total number of pages in a PDF document.
-
-This is a lightweight operation that only reads the PDF header, not the full content.
 
 ### Parameters
 
@@ -152,16 +150,6 @@ Examples:
 
 Extract text content from a PDF document with Y-coordinate-based reading order preservation.
 
-Text is extracted page by page, sorted by vertical position (top to bottom) then horizontal position (left to right), providing natural reading order.
-
-`/ActualText` replacements (ISO 32000-2 §14.9.4) are resolved, on both of the paths that clause defines: the `/ActualText` of a structure element, and the one in a `Span` marked-content property list — the latter occurs in untagged documents too. So a word carried as ActualText (ligature substitutes, hyphenation fixes) reads here the way a person viewing the page sees it, not in its glyph form.
-
-For **tagged** PDFs, `extract_structured_text` is still the better tool when order matters: it returns text in logical content order (ISO 32000-2 §14.8.2.5), which this tool does not — read_text sorts by coordinate. Tables in tagged PDFs are best read with `extract_tables`.
-
-For **untagged** multi-column PDFs (e.g. older 新旧対照表 PDFs that lack a structure tree), pass `splitColumns: 2` or `3` to bucket items by X-coordinate left-to-right.
-
-For Japanese form-style PDFs (帳票・様式) where U+3000 fullwidth spaces are used as visual indentation, pass `compactWhitespace: true` to collapse runs of whitespace to a single ASCII space. Cuts 20–40% of token consumption without losing content.
-
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
@@ -229,10 +217,6 @@ If `extractability.state` is `no_text_layer` or `not_extractable`, the next call
 **Search PDF Text**
 
 Search for text within a PDF document. Returns matching locations with surrounding context.
-
-Case-insensitive search across all or specified pages. Each match includes the page number, the matched text, and configurable surrounding context.
-
-The search runs over the same text `read_text` returns, so `/ActualText` replacements (ISO 32000-2 §14.9.4) match: a word carried as ActualText (ligature substitutes, hyphenation fixes) is found under the spelling a viewer shows, not under its glyph form. Rarely, a page's marked content cannot be aligned with the extracted text and the replacement is left unresolved; when that happens on a search with no hits, the result carries a `note` naming those pages.
 
 ### Parameters
 
@@ -302,12 +286,6 @@ The search runs over the same text `read_text` returns.
 
 Extract embedded images from a PDF document as PNG or JPEG files.
 
-Each image is returned as an MCP image content block, so a vision-capable model can look at it directly. A text block lists the metadata for all of them (page, index, size in the file, size returned, colour space, encoded bytes).
-
-These are the image XObjects the page draws, not a picture of the page. A page whose content is vector drawing, or whose text is what you want to see, is not covered by this tool.
-
-Response size is bounded: at most 4 MB of encoded image data per call. Images beyond the budget are named in the text block with the reason and are not returned — nothing is dropped silently. A 200 dpi A4 scan is ~11.6 MB of pixels on its own, so pass `pages`, `maxWidth` or `maxHeight` when working with scans.
-
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
@@ -333,14 +311,6 @@ Examples:
 
 Fetch a PDF from a URL and extract its text content. Text is ALL this tool returns — see the scope note below.
 
-Downloads the PDF from the specified URL, then extracts text with Y-coordinate-based reading order. Supports HTTP and HTTPS. Maximum download size: 50 MiB unless the server is started with PDF_READER_MAX_DOWNLOAD_SIZE_MB (the limit of local files, PDF_READER_MAX_FILE_SIZE_MB, does not apply here). Timeout: 30 seconds.
-
-**Destinations:** only public addresses are fetched. A URL whose host is, or resolves to, a loopback, private, link-local or other non-public address is refused before any connection (INVALID_ARGUMENT, detail.reason DESTINATION_NOT_PUBLIC), and every redirect target is checked the same way. The operator can allow specific hosts with PDF_READER_PRIVATE_HOSTS; do not try another URL form to reach a refused host.
-
-**Scope (#25):** the fetched bytes are discarded after extraction; this tool deliberately does not save them. Every other tool of this server takes a `filePath`, so to use search_text, inspect_structure, extract_tables, render_page or anything else on a URL's PDF, download the file to local disk FIRST (with whatever fetch capability the calling environment has) and pass its path. This keeps every tool of this server read-only with respect to the file system — writing files is not a reader's job. read_url exists for the one-shot case: "what does the document at this URL say?"
-
-Like `read_text`, accepts `splitColumns: 2 | 3` for **untagged** multi-column PDFs and `compactWhitespace: true` to collapse U+3000 / ASCII whitespace runs. Tagged PDFs should use `extract_tables` instead.
-
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
@@ -353,7 +323,7 @@ Like `read_text`, accepts `splitColumns: 2 | 3` for **untagged** multi-column PD
 
 ### Returns
 
-`{ scope, pages }`, the same shape as read_text: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.
+`{ scope, pages }`: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.
 
 Examples:
 - Read remote PDF: { url: "https://example.com/document.pdf" }
@@ -365,12 +335,6 @@ Examples:
 **Render PDF Page**
 
 Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content blocks.
-
-This is the tool for documents whose text cannot be read as text: pages `read_text` reports as `no_text_layer` or `not_extractable`, vector drawings, forms, handwriting, stamps. It draws the PAGE — everything on it — where `read_images` only extracts the image XObjects a page happens to embed.
-
-Rendering uses PDFium compiled to WebAssembly (optional dependency `@hyzyla/pdfium`). Note this is a different engine from the pdf.js this server reads text with; where their behaviour on a damaged file differs, neither output is evidence about the other. If the dependency is not installed, this tool says so and every other tool works normally.
-
-`pages` is required — rendering is the most expensive operation here, and "all pages" of a large scan should be a decision, not a default. The response carries at most 4 MB of encoded images; pages past the budget are named with the reason, not dropped.
 
 ### Parameters
 
@@ -400,8 +364,6 @@ Examples:
 **Summarize PDF**
 
 Generate a quick overview report of a PDF document.
-
-Combines metadata, text presence check, image count, and a text preview from the first page into a single summary. Useful as a first step before deciding which detailed tools to use.
 
 ### Parameters
 
@@ -541,7 +503,7 @@ Examples:
 
 **Inspect PDF Catalog**
 
-List the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) — the parts of a PDF that are not page content and that page-oriented readers drop: bookmarks, layers, attachments, the XMP packet, and the actions that run when the document is opened.
+List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship), bookmarks (outline), layers, XMP declarations and open actions — the document-level components hanging off the catalog dictionary (ISO 32000-2 §7.7.2, Table 29) that page-oriented readers drop.
 
 ### Parameters
 
@@ -570,6 +532,7 @@ Analyze the Tagged PDF structure tree for accessibility assessment.
 
 Whether the PDF is tagged, the structure tree hierarchy with roles, max nesting depth, total element count, and role distribution (e.g., Document, P, H1, Table, Figure).
 For an encrypted PDF whose key cannot be derived from the empty user password, isTagged and the counts are null and a note says why: the structure tree could not be read, which is not the same answer as "not tagged".
+scope.structureTree is { status: "read" }, or { status: "failed", code, reason } when the structure tree could not be read.
 
 Examples:
 - Check if a PDF is tagged for accessibility (PDF/UA)
@@ -712,6 +675,7 @@ Extract and categorize all annotations in a PDF document, including annotations 
 ### Returns
 
 Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. ["Print", "NoView"]: not shown on screen but printed).
+scope says what was read: scope.annotations ({ status: "read" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.
 
 Examples:
 - Check for form fields (Widget annotations)
@@ -826,16 +790,6 @@ Whether a signature is mathematically valid is pdf-verify-mcp's `verify_signatur
 Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list,
 optionally rendered as Markdown tables.
 
-How it works: walks the document's StructTreeRoot depth-first (the same walker
-as `extract_structured_text` / `inspect_tags`) and pulls cell text for each
-`<TR>` → `<TH>/<TD>`, then collapses kerning whitespace (e.g. "消 費 税 法" →
-"消費税法"). This sidesteps reading-order extraction's failure mode on
-multi-column tables (typical of 新旧対照表 PDFs).
-
-A Table that continues across a page break is ONE table (ISO 32000-2 §14.8.2.5
-NOTE 2) — `pages` is an array, and a table touching the requested page range is
-returned whole. Cell text honours `/ActualText` replacements (§14.9.4).
-
 ### Parameters
 
 | Parameter | Type | Required | Default | Description |
@@ -924,9 +878,6 @@ On an untagged PDF the tables array is empty and a `note` is attached.
 **Extract Structured Text**
 
 Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type.
-
-This answers "what is the text of the H1?" — which read_text (flat, coordinate order),
-inspect_tags (structure, no text) and extract_tables (text, tables only) each cannot.
 
 ### Parameters
 
@@ -1079,8 +1030,6 @@ Examples:
 **Locate PDF Objects (object number → page and rectangle)**
 
 Report where the given objects sit on the page.
-
-Bridges "which object" to "which coordinates": pdf-verify-mcp's verify_integrity names the objects an incremental update changed, and pdf-writer-mcp's add_annotation wants a page number and a rectangle. The rectangle is returned in PDF user space (origin bottom-left, pt, x1 < x2 and y1 < y2 — ISO 32000-1 §7.9.5 normalised form), which is exactly what add_annotation takes.
 
 ### Parameters
 

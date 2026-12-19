@@ -1,5 +1,5 @@
 ---
-description: "pdf-spec-mcp v0.14.0 の全 8 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-spec-mcp v0.15.0 の全 8 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-spec-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-spec-mcp v0.14.0 の全 8 ツールの引数・型・既定値
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.14.0** の `tools/list` ハンドシェイクから自動生成（8 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.15.0** の `tools/list` ハンドシェイクから自動生成（8 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-spec)へ。
@@ -16,12 +16,12 @@ description: "pdf-spec-mcp v0.14.0 の全 8 ツールの引数・型・既定値
 
 | ツール | 概要 |
 |---|---|
-| [`list_specs`](#list-specs) | 利用可能な PDF 仕様文書を一覧する。 |
+| [`list_specs`](#list-specs) | List all available PDF specification documents. |
 | [`get_structure`](#get-structure) | PDF 仕様（ISO 32000-2）の節階層を取得する。 |
 | [`get_section`](#get-section) | PDF 仕様（ISO 32000-2）の指定節の本文を取得する。 |
 | [`search_spec`](#search-spec) | PDF 仕様（ISO 32000-2）をキーワード・フレーズで検索する。 |
-| [`get_requirements`](#get-requirements) | あなたのファイルではなく**規格**を読む。 |
-| [`get_definitions`](#get-definitions) | PDF 仕様の「用語と定義」の節（ISO 32000-2 は第 3 節、ISO 32000-1 / pdf17 は第 4 節）から用語定義を取得する。 |
+| [`get_requirements`](#get-requirements) | Reads the STANDARD, not your file. |
+| [`get_definitions`](#get-definitions) | Get term definitions from the "Terms and definitions" clause of the PDF specification (clause 3 of ISO 32000-2, clause 4 of ISO 32000-1 / pdf17). |
 | [`get_tables`](#get-tables) | PDF 仕様（ISO 32000-2）の指定節から表構造を抽出する。 |
 | [`compare_versions`](#compare-versions) | PDF 1.7（ISO 32000-1）と PDF 2.0（ISO 32000-2）の節を比較する。 |
 
@@ -29,7 +29,7 @@ description: "pdf-spec-mcp v0.14.0 の全 8 ツールの引数・型・既定値
 
 **List available specifications**
 
-利用可能な PDF 仕様文書を一覧する。文書 ID・タイトル・ページ数・カテゴリに加え、`coverage.gaps` — このコーパスに**存在しない**規範領域（PDF/A・PAdES）— を返す。「要求が存在しない」と結論づける前に gaps を読むこと。返された ID は他ツールの `spec` 引数に使う。`unrecognizedFiles` は、PDF_SPEC_DIR にある PDF のうち、どのパターンにも当てはまらなかったものを名指す — それらは読んでいない。ほかのツールはすべて、読んだ仕様の ID を `spec` として返す（`spec` を省いたときは既定の仕様）。compare_versions は `specs` を返す。
+List all available PDF specification documents. Returns document IDs, titles, page counts, and categories, plus `coverage.gaps` — the normative areas this corpus does NOT contain (PDF/A, PAdES). Read the gaps before concluding that a requirement does not exist. Use the returned IDs as the `spec` parameter in other tools. `pages` and `outlineEntries` are null while `loaded` is false: the spec has not been opened by this process yet (not that it could not be read). `unrecognizedFiles` names the PDFs in PDF_SPEC_DIR that no pattern recognised — they were NOT read. Every other tool returns the id of the spec it read as `spec` (the default when `spec` was omitted); compare_versions returns `specs`.
 
 ### 引数
 
@@ -101,7 +101,7 @@ PDF 仕様（ISO 32000-2）の指定節の本文を取得する。見出し・�
 | 引数 | 型 | 必須 | 既定値 | 説明 |
 |---|---|---|---|---|
 | `spec` | string (minLength 1) | 任意 |  | Spec ID（例: "iso32000-2"・"pdf17"）。省略時は既定の仕様。 |
-| `section` | string (minLength 1) | **必須** |  | 節番号。例: "12.5.6.10" または "Annex A"。 |
+| `section` | string (minLength 1) | **必須** |  | Section number, e.g. "12.5.6.10", "Annex A", or an Annex subsection by its number ("F.1"). |
 
 ::: details 呼び出し例 — 「タグ付き PDF の読み順はどの条文？」（§14.8.2.5.1）
 - 実測: v0.6.0
@@ -259,7 +259,7 @@ PDF 仕様（ISO 32000-2）をキーワード・フレーズで検索する。�
 
 **Extract normative requirements**
 
-あなたのファイルではなく**規格**を読む。PDF 仕様（ISO 32000-2）から規範的要求（shall/must/may）を抽出する。文の文脈・節・要求レベル付きの構造化要求を返す。仕様が何を要求するかを教えるだけで、特定の PDF がそれを満たすかは決して答えない — ファイルの検査は pdf-verify-mcp（validate_conformance / evaluate_policy）へ。
+Reads the STANDARD, not your file. Extract normative requirements (shall/must/may) from the PDF specification (ISO 32000-2). Returns structured requirements with the sentence context, section, and requirement level. It tells you what the specification requires, never whether a given PDF satisfies it — checking a file is pdf-verify-mcp's job. Ids R-`<section>`-`<n>` number the sentences in the order found here; the `<n>` does NOT correspond to a veraPDF ruleId (match on the section number only).
 
 ### 引数
 
@@ -320,7 +320,7 @@ PDF 仕様（ISO 32000-2）をキーワード・フレーズで検索する。�
 
 **Get term definitions**
 
-PDF 仕様の「用語と定義」の節（ISO 32000-2 は第 3 節、ISO 32000-1 / pdf17 は第 4 節）から用語定義を取得する。用語・定義文・注記・出典付きの構造化定義を返す。
+Get term definitions from the "Terms and definitions" clause of the PDF specification (clause 3 of ISO 32000-2, clause 4 of ISO 32000-1 / pdf17). Returns structured definitions with term, definition text, notes, and sources. Only that clause is searched: no definitions means the term has no entry there, not that the spec never uses it — the response then names `searchedSection` and points to search_spec.
 
 ### 引数
 
