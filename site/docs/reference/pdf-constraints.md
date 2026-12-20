@@ -40,7 +40,7 @@ Lining up the question each server answers puts the library in place:
 |---|---|---|---|
 | `font-embedding` | §9.9.1 / §9.9.2 / §9.7.4.2 (including Tables 124 and 125) | 5 | The embedding key matching the font format inside it, six-letter subset name tags, `Length1` |
 | `document-metadata` | §14.3.2 / §14.3.3 / §14.3.4 / §7.9.4 | 6 | Metadata stream type, date syntax, Info ↔ XMP equivalence, `Trapped` |
-| `annotation` | §12.5.2 / §12.5.3 / §12.5.5 / §12.5.6.2 / §12.5.6.10 (including Tables 166, 167, 172 and 182) | 16 | The appearance dictionary `/AP` a writer owes, paragraph breaks in `/Contents`, colour and flag syntax, `/QuadPoints` winding, `Popup` / `IRT` relationships |
+| `annotation` | §12.5.2 / §12.5.3 / §12.5.5 / §12.5.6.2 / §12.5.6.10 (including Tables 166, 167, 172 and 182) | 17 | The appearance dictionary `/AP` a writer owes, paragraph breaks in `/Contents`, colour and flag syntax, `/QuadPoints` winding, `Popup` / `IRT` relationships |
 <!-- /constraints:tables -->
 
 The tables are plain JSON, so they can be read without going through the evaluator:
