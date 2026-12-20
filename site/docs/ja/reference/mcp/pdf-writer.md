@@ -1,5 +1,5 @@
 ---
-description: "pdf-writer-mcp v0.41.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-writer-mcp v0.42.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-writer-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-writer-mcp v0.41.0 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.41.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.42.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-writer)へ。
@@ -218,6 +218,7 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info XMP がある文書では dc:title 等も同期します
 Info 辞書だけを変えて XMP と食い違わないようにします。`title` / `author` / `subject` / `keywords` / `creator` の少なくとも 1 つが必須です。
@@ -247,6 +248,7 @@ Merge multiple PDFs into one, in the given order. Document metadata is carried o
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -310,6 +312,7 @@ Split a PDF into multiple files by page range. Each element of ranges becomes on
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `prefix` | string (minLength 1) | 任意 |  | 出力ファイル名の接頭辞（フォルダーの区切り文字は使えない）。既定は "<入力ファイル名>-part"。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら各出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -335,6 +338,7 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -395,6 +399,7 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -424,6 +429,7 @@ Reorder pages. order must list every page exactly once, in the new order. Pages 
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 文書レベル情報は引き継がれない
 ページを新しい文書へ複製するため、タグ付き構造・XMP・AcroForm・しおり等は引き継がれません。失われたものは warnings で報告されます。必要なら出力に `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` を後がけしてください。
@@ -454,6 +460,7 @@ Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning 既存のしおりを置換します
 追加ではなく置き換えです。
@@ -497,6 +504,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info 座標は PDF 座標系
 左下原点・pt です。pdf-reader-mcp の `locate_objects` / `extract_structured_text`（`includeBbox`）が返す矩形をそのまま渡せます。タグ付き文書では Annot 構造要素への内包（PDF/UA 7.18.1-1）も行い、支援技術向けの代替テキストは `alt` で渡します。
@@ -565,6 +573,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip タグ付き PDF では Artifact
 ページ番号は Artifact として囲むため、PDF/UA 準拠が保たれます。日本語を含む `format` にはフォントが必須です。
@@ -602,6 +611,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip タグ付き PDF では Artifact
 透かしは Artifact として囲むため、PDF/UA 準拠が保たれます。日本語の文字列にはフォントが必須です。
@@ -668,6 +678,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip フィールド名が分からないとき
 存在しない名前を 1 つ渡すと、エラーに全フィールド名と型が列挙されます。メッセージ文字列ではなく `code` で分岐してください。
@@ -727,6 +738,7 @@ AcroForm だけです。`flatten: true` をタグ付き PDF に使うと PDF/UA 
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning タグ付き PDF では既定で拒否
 Widget 注釈が消えて Form 構造要素が宙に浮くためです。`allowBreakingTags: true` で強行できますが、PDF/UA 準拠でなくなります。
@@ -757,6 +769,7 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info タグ無し文書は対象外
 タグ付き PDF のフォームを PDF/UA-1 へ修復します（Widget を Form へ内包、`/Tabs S`、`/TU`）。何度実行しても結果は同じです。タグ無しなら先に `ensure_tagged` か、作成時の `tagged: true` です。
@@ -799,6 +812,7 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: danger 書いたのは宣言。適合の証明ではない
 XMP に pdfuaid を書きます。適合していない文書に適用すると、適合していないのに適合を名乗った PDF になります。書いたら必ず pdf-verify-mcp の `validate_conformance`（`flavour: "pdfua-1"`）で測ってください。測れないなら宣言を書かないでください。
@@ -870,6 +884,7 @@ Declare PDF/A on an existing PDF and supply the missing document-level requireme
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: danger 書いたのは宣言。適合の証明ではない
 XMP に pdfaid を書きます。フォント未埋め込み・暗号化・JavaScript などは直りません。適合していない文書に適用すると、適合していないのに適合を名乗った PDF になります。書いたら必ず pdf-verify-mcp の `validate_conformance` で測ってください。flavour にはここに渡したものと同じ文字列を指定します。測れないなら宣言を書かないでください。PDF/A の結果は「veraPDF が COMPLIANT と判定した」までです。
@@ -940,6 +955,7 @@ Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and t
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning PDF/A-3 では `relationship` に意味のある値が必須
 `Source` / `Data` / `Alternative` / `Supplement` を渡してください。省略すると警告が返り、値は `Unspecified` です（ISO 19005-3 §6.8）。
@@ -1010,6 +1026,7 @@ Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and t
 | `overwrite` | boolean | 任意 |  | 既にあるファイルを置き換える。既定は false で、ファイルが既にあるときは呼び出しを断り（INVALID_ARGUMENT、detail.reason は OUTPUT_EXISTS）、何も書かない。 |
 | `returnBase64` | boolean | 任意 |  | true の場合、保存に加えて base64 文字列も結果に含める。 |
 | `allowBreakingSignatures` | boolean | 任意 |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | 任意 |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning `outputFile` は必ず渡す
 省略すると PDF 全体が base64 で返り、応答が大きくなりすぎます。`outputFile` は、書くフォルダー（`PDF_OUTPUT_DIR`）からの相対のファイル名（`report.pdf` など）です。絶対パスは断られます。同じ名前のファイルがあるときは、`overwrite: true` を付けたときだけ置き換えます。

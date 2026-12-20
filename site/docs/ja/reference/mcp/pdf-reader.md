@@ -48,6 +48,7 @@ Get the total number of pages in a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む形、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -94,6 +95,7 @@ json — { pageCount, scope }。scope.declaredCount はページツリーの根�
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -154,6 +156,7 @@ Extract text content from a PDF document with Y-coordinate-based reading order p
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
 | `splitColumns` | integer (1–3) | 任意 |  | テキスト並べ替えに使う段数。1（既定）= 従来の Y ソート。2 または 3 = X 座標で左から右へ振り分け。Y ソートでは段が交錯するタグなしの新旧対照表 / 2 段組 PDF に使う。適切な `<Table>` マークアップを持つタグ付き PDF は extract_tables を使うこと。 |
 | `compactWhitespace` | boolean | 任意 |  | true にすると連続空白（全角空白 U+3000 含む）を 1 つの ASCII 空白に畳み、各行をトリムする。日本語の帳票様式 PDF でトークン消費を削減する。既定: false（空白の正規化なし）。 |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -223,6 +226,7 @@ Search for text within a PDF document. Returns matching locations with surroundi
 | `contextChars` | integer (0–500) | 任意 | `80` | 各一致の前後に表示する文字数 |
 | `maxResults` | integer (1–100) | 任意 | `20` | 返す一致の最大数 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -291,6 +295,7 @@ Extract embedded images from a PDF document as PNG or JPEG files.
 | `quality` | integer (1–100) | 任意 |  | JPEG 品質 1-100（既定 80）。format が png のときは無視される。 |
 | `maxWidth` | integer (1–10000) | 任意 |  | この幅を超える画像を縮小する（元ピクセルの面積平均）。拡大は決してしない。省略時は各画像を元の寸法のまま返す。 |
 | `maxHeight` | integer (1–10000) | 任意 |  | この高さを超える画像を縮小する。拡大は決してしない。 |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -341,6 +346,7 @@ Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content bl
 | `maxWidth` | integer (1–10000) | 任意 |  | 描画幅のピクセル上限。dpi より小さくなる場合はこちらが優先。 |
 | `format` | `"png"` \| `"jpeg"` | 任意 |  | png（既定・可逆）または jpeg（小さい — スキャンには通常こちら）。 |
 | `quality` | integer (1–100) | 任意 |  | JPEG 品質 1-100（既定 80）。png では無視される。 |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -366,6 +372,7 @@ Generate a quick overview report of a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -435,6 +442,7 @@ Generate a quick overview report of a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -509,6 +517,7 @@ List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship
 | `outlineStart` | integer (1–10000) | 任意 | `1` | しおりのどの項目から返すか。文書順（/First と /Next の深さ優先）に 1 から数える。切られた応答が書く値を渡すと、続きから返る。 |
 | `includeXmp` | boolean | 任意 | `false` | XMP パケットの本文そのものを返す（上限 64 KiB）。既定はオフ。宣言された値はどちらでも抽出する。 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ## inspect_tags
 
@@ -522,6 +531,7 @@ List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -585,6 +595,7 @@ Examples:
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -607,6 +618,7 @@ PDF 文書で使われている全フォントをプロパティ付きで一覧�
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -666,6 +678,7 @@ PDF 文書内の注釈をすべて取り出し、種類別に分類します。�
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -720,6 +733,7 @@ PDF 文書のデジタル署名フィールドを調べる。
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -792,6 +806,7 @@ optionally rendered as Markdown tables.
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `pages` | string | 任意 |  | 処理するページ範囲。形式: "1-5"・"3"・"1,3,5-7"。省略時は全ページ。 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -878,6 +893,7 @@ Extract a tagged PDF's text in logical content order, with each piece labelled b
 | `roles` | string[] | 任意 |  | 含める構造タイプ。例: アウトライン抽出なら ["H1","H2"]。省略時は全 role。 |
 | `includeBbox` | boolean | 任意 | `false` | 各要素の描画位置も boxes として報告する: PDF 既定ユーザー空間（原点は左下・pt・正規化済み）でページごとに 1 矩形 — pdf-writer-mcp の add_annotation が受け取る形。各矩形には basis が付く: "layout-attribute-bbox"（ファイルが宣言する /BBox）または "text-extent"（要素のテキストから実測。画像・ベクター描画は寄与しない）。矩形の無い要素には理由を述べる boxNote が付く。既定は off: 全ページをもう一巡するコストがかかる。 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -996,6 +1012,7 @@ Report where the given objects sit on the page.
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `objectNumbers` | integer (1–9007199254740991)[] | **必須** |  | 位置を特定するオブジェクト番号。例: [25, 27]。通常は pdf-verify-mcp の verify_integrity が「変更された」と報告したオブジェクト。 |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -1091,6 +1108,7 @@ pdf-verify-mcp の `verify_integrity` が返した番号を渡す想定です。
 | `filePath1` | string (minLength 1) | **必須** |  | 比較する 1 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
 | `filePath2` | string (minLength 1) | **必須** |  | 比較する 2 つ目の PDF ファイルのパス（絶対パス、または読むフォルダー・書くフォルダーからの相対パス） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 

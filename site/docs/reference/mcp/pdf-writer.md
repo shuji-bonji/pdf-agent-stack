@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-writer-mcp v0.41.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-writer-mcp v0.42.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-writer-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-writer-mcp v0.41.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.41.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.42.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-writer).
@@ -218,6 +218,7 @@ Update an existing PDF's metadata (the Info dictionary). Only the given fields c
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info Documents with XMP also sync dc:title and similar
 Only the Info dictionary would otherwise diverge from XMP. At least one of `title` / `author` / `subject` / `keywords` / `creator` is required.
@@ -247,6 +248,7 @@ Merge multiple PDFs into one, in the given order. Document metadata is carried o
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -310,6 +312,7 @@ Split a PDF into multiple files by page range. Each element of ranges becomes on
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `prefix` | string (minLength 1) | no |  | Output filename prefix (no folder separators). Default "<input name>-part". |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on each output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -335,6 +338,7 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -395,6 +399,7 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -424,6 +429,7 @@ Reorder pages. order must list every page exactly once, in the new order. Pages 
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Document-level information is not carried over
 Pages are copied into a new document, so tagged structure, XMP, AcroForm, bookmarks and similar are not carried over. What was lost is reported in warnings — follow up on the output with `attach_file` / `ensure_tagged` / `add_bookmarks` / `set_metadata` as needed.
@@ -454,6 +460,7 @@ Set the bookmarks (outline) of a PDF. Existing bookmarks are replaced. Nest with
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Existing bookmarks are replaced
 This is a replace, not an append.
@@ -497,6 +504,7 @@ Add one annotation to a page: sticky note (text), highlight, or rectangle (squar
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info Coordinates are PDF space
 Origin bottom-left, pt. Pass the rectangles pdf-reader-mcp's `locate_objects` / `extract_structured_text` (`includeBbox`) return as-is. In tagged documents the annotation is enclosed in an Annot structure element (PDF/UA 7.18.1-1); alt text for assistive technology goes in `alt`.
@@ -565,6 +573,7 @@ Stamp a page number on each page. In tagged PDFs the stamp is wrapped as an Arti
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip Artifact in tagged PDFs
 The stamp is wrapped as an Artifact, preserving PDF/UA conformance. Formats containing CJK text need a font.
@@ -602,6 +611,7 @@ Overlay a diagonal watermark across the middle of each page ("社外秘" / "DRAF
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip Artifact in tagged PDFs
 The watermark is wrapped as an Artifact, preserving PDF/UA conformance. CJK strings need a font.
@@ -664,6 +674,7 @@ Fill field values into an existing PDF's interactive form (AcroForm). If you do 
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: tip When you do not know the field names
 Pass one nonexistent name — the error lists every field name and type. Branch on `code`; do not parse the message text.
@@ -721,6 +732,7 @@ Flatten an existing PDF's interactive form (AcroForm), keeping the filled appear
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Tagged PDFs are refused by default
 Widget annotations disappear and Form structure elements are left dangling. `allowBreakingTags: true` forces it, and the file is no longer PDF/UA-conformant.
@@ -751,6 +763,7 @@ Repair a tagged PDF's form to PDF/UA-1: enclose Widget annotations in Form struc
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: info Untagged documents are out of scope
 This repairs a tagged PDF's form to PDF/UA-1 (Widgets enclosed in Form, `/Tabs S`, `/TU`). It is idempotent. For an untagged file, run `ensure_tagged` first or build with `tagged: true`.
@@ -782,6 +795,7 @@ Put an existing PDF onto the PDF/UA "vessel". If it is already tagged, the struc
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: danger This writes a declaration, not proof of conformance
 It writes pdfuaid into XMP. Applied to a non-conforming document it produces a PDF claiming conformance it does not have. After writing, always measure with pdf-verify-mcp `validate_conformance` (`flavour: "pdfua-1"`). If you cannot measure it, do not write the declaration.
@@ -861,6 +875,7 @@ Declare PDF/A on an existing PDF and supply the missing document-level requireme
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: danger This writes a declaration, not proof of conformance
 It writes pdfaid into XMP. Unembedded fonts, encryption and JavaScript are not repaired. Applied to a non-conforming document it produces a PDF claiming conformance it does not have. After writing, always measure with pdf-verify-mcp `validate_conformance`, passing the same flavour string. If you cannot measure it, do not write the declaration. A PDF/A result stops at "veraPDF judged it COMPLIANT".
@@ -931,6 +946,7 @@ Embed (attach) a file into a PDF. Registers it under /Names /EmbeddedFiles and t
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning PDF/A-3 requires a meaningful `relationship`
 Pass `Source` / `Data` / `Alternative` / `Supplement`. Omitting it warns and the value is `Unspecified` (ISO 19005-3 §6.8).
@@ -1001,6 +1017,7 @@ Rotate pages clockwise (90/180/270 degrees). All pages when pages is omitted.
 | `overwrite` | boolean | no |  | Replace an existing file. Default false: when the file already exists the call is refused (INVALID_ARGUMENT, detail.reason OUTPUT_EXISTS) and nothing is written. |
 | `returnBase64` | boolean | no |  | When true, include a base64 string in the result in addition to saving. |
 | `allowBreakingSignatures` | boolean | no |  | When the target holds a signature dictionary (a /ByteRange array), the default is an error. Set true to rewrite the whole file anyway, which invalidates the signatures: the signature dictionaries stay in the output, but the bytes their /ByteRange pointed to are rewritten. |
+| `allowLargeFile` | boolean | no |  | true edits an input over the size limit (PDF_WRITER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_WRITER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the input. Ask the user first. Default false. |
 
 ::: warning Always pass `outputFile`
 Omitting it returns the whole PDF as base64 and will overflow the chat. `outputFile` is a file name relative to the output folder (`PDF_OUTPUT_DIR`), e.g. `report.pdf`; absolute paths are refused. An existing file is replaced only with `overwrite: true`.

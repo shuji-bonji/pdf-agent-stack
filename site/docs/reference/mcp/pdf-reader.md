@@ -48,6 +48,7 @@ Get the total number of pages in a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -99,6 +100,7 @@ Extract metadata from a PDF document including title, author, creation date, pag
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -159,6 +161,7 @@ Extract text content from a PDF document with Y-coordinate-based reading order p
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
 | `splitColumns` | integer (1–3) | no |  | Number of columns to use when reordering text. 1 (default) = existing Y-sort. 2 or 3 = bucket by X-coordinate left-to-right. Use for untagged 新旧対照表 / two-column PDFs where Y-sort would interleave columns. Tagged PDFs with proper `<Table>` markup should use extract_tables instead. |
 | `compactWhitespace` | boolean | no |  | When true, collapse runs of whitespace (incl. fullwidth space U+3000) to a single ASCII space and trim each line. Reduces token consumption on Japanese form-style PDFs. Default: false (no whitespace normalization). |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -228,6 +231,7 @@ Search for text within a PDF document. Returns matching locations with surroundi
 | `contextChars` | integer (0–500) | no | `80` | Number of characters to show before and after each match |
 | `maxResults` | integer (1–100) | no | `20` | Maximum number of matches to return |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -296,6 +300,7 @@ Extract embedded images from a PDF document as PNG or JPEG files.
 | `quality` | integer (1–100) | no |  | JPEG quality 1-100 (default 80). Ignored when format is png. |
 | `maxWidth` | integer (1–10000) | no |  | Downscale images wider than this, averaging over the source pixels. Images are never enlarged. Omit to return each image at its own size. |
 | `maxHeight` | integer (1–10000) | no |  | Downscale images taller than this. Never enlarges. |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -346,6 +351,7 @@ Rasterise pages of a PDF to PNG or JPEG images, returned as MCP image content bl
 | `maxWidth` | integer (1–10000) | no |  | Cap on the rendered width in pixels; wins over dpi when smaller. |
 | `format` | `"png"` \| `"jpeg"` | no |  | png (default, lossless) or jpeg (smaller — usually right for scans). |
 | `quality` | integer (1–100) | no |  | JPEG quality 1-100 (default 80). Ignored for png. |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -371,6 +377,7 @@ Generate a quick overview report of a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -440,6 +447,7 @@ Examine PDF internal object structure including catalog entries, page tree, and 
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -514,6 +522,7 @@ List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship
 | `outlineStart` | integer (1–10000) | no | `1` | Which outline item to start the list at, counted from 1 in document order (depth-first over /First and /Next). Pass the value a cut response names to continue the list. |
 | `includeXmp` | boolean | no | `false` | Return the XMP packet text itself (capped at 64 KiB). Off by default: the declared values are extracted either way. |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ## inspect_tags
 
@@ -527,6 +536,7 @@ Analyze the Tagged PDF structure tree for accessibility assessment.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -590,6 +600,7 @@ Count what links page content back to structure elements in a Tagged PDF: the st
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -612,6 +623,7 @@ List all fonts used in a PDF document with their properties.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -671,6 +683,7 @@ Extract and categorize all annotations in a PDF document, including annotations 
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -725,6 +738,7 @@ Examine digital signature fields in a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -797,6 +811,7 @@ optionally rendered as Markdown tables.
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `pages` | string | no |  | Page range to process. Format: "1-5", "3", or "1,3,5-7". Omit for all pages. |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -888,6 +903,7 @@ Extract a tagged PDF's text in logical content order, with each piece labelled b
 | `roles` | string[] | no |  | Structure types to include, e.g. ["H1","H2"] to extract an outline. Omit for all roles. |
 | `includeBbox` | boolean | no | `false` | Also report where each element is drawn, as boxes: one rectangle per page in PDF default user space (origin bottom-left, pt, normalised) — the form pdf-writer-mcp add_annotation takes. Each carries a basis: "layout-attribute-bbox" (the /BBox the file declares) or "text-extent" (measured from the element's text; images and vector art contribute nothing). Elements with no rectangle carry boxNote saying why. Off by default: it costs a second pass over every page. |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -1038,6 +1054,7 @@ Report where the given objects sit on the page.
 | `filePath` | string (minLength 1) | **yes** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
 | `objectNumbers` | integer (1–9007199254740991)[] | **yes** |  | Object numbers to locate, e.g. [25, 27]. Typically the objects pdf-verify-mcp's verify_integrity reported as changed. |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 
@@ -1133,6 +1150,7 @@ Compare the internal structures of two PDF documents and identify differences.
 | `filePath1` | string (minLength 1) | **yes** |  | Path to the first PDF file (absolute, or relative to the input / output folders) |
 | `filePath2` | string (minLength 1) | **yes** |  | Path to the second PDF file (absolute, or relative to the input / output folders) |
 | `responseFormat` | `"markdown"` \| `"json"` | no | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | no |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### Returns
 

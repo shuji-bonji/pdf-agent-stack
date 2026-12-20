@@ -66,10 +66,28 @@
     "stale": true
   },
   {
+    "key": "get_page_count|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "get_metadata|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
     "key": "read_text|returns",
     "src": "0f2909cd8ac691bcd67ebd18a5cbdf14",
     "en": "`{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.\n\nExamples:\n- Extract all text: { filePath: \"/path/to/doc.pdf\" }\n- Untagged 新旧対照表: { filePath: \"/path/to/older-shinkyu.pdf\", splitColumns: 2 }\n- Japanese form template: { filePath: \"/path/to/form.pdf\", compactWhitespace: true }",
     "stale": true
+  },
+  {
+    "key": "read_text|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
   },
   {
     "key": "search_text|returns",
@@ -78,10 +96,46 @@
     "stale": true
   },
   {
+    "key": "search_text|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "read_images|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
     "key": "read_url|returns",
     "src": "3412e7bfc94e4c6b5711a59d3cc914ae",
     "en": "`{ scope, pages }`: `pages` is the extracted text by page number, and `scope` says which of the two readings behind it were done — taking the characters off the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). Either can fail on its own; only when neither could be done is this an error, and it then names both reasons.\n\nExamples:\n- Read remote PDF: { url: \"https://example.com/document.pdf\" }\n- Untagged 2-column PDF: { url: \"https://...\", splitColumns: 2 }\n- Japanese form: { url: \"https://...\", compactWhitespace: true }",
     "stale": true
+  },
+  {
+    "key": "render_page|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "summarize|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_structure|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_catalog|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
   },
   {
     "key": "inspect_tags|returns",
@@ -90,9 +144,63 @@
     "stale": true
   },
   {
+    "key": "inspect_tags|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_struct_parents|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_fonts|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
     "key": "inspect_annotations|returns",
     "src": "ed600ffa901ae3116edba18f7760983f",
     "en": "Total annotation count, breakdown by subtype (Link, Widget, Highlight, Text, etc.) and by page, flags for links/forms/markup presence, and individual annotation details. Each annotation carries annotationFlags (the F value, 0 when absent) and annotationFlagNames (e.g. [\"Print\", \"NoView\"]: not shown on screen but printed). rect is the file's Rect as [x1, y1, x2, y2] (lower-left, upper-right), null when absent or not 4 numbers, not the box a viewer draws.\nscope says what was read: scope.annotations ({ status: \"read\" }) and scope.pagesRead (the pages read, in the form pages takes). A response cut at the length limit also has scope.notReturnedPages, equal to truncation.omittedPages.\n\nExamples:\n- Check for form fields (Widget annotations)\n- Find all links in a document\n- Inventory markup annotations (highlights, comments)",
     "stale": true
+  },
+  {
+    "key": "inspect_annotations|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_signatures|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "extract_tables|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "extract_structured_text|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "locate_objects|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "compare_structure|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
   }
 ]

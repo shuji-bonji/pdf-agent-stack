@@ -1,5 +1,5 @@
 ---
-description: "pdf-verify-mcp v0.42.0 の全 7 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-verify-mcp v0.43.0 の全 7 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-verify-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-verify-mcp v0.42.0 の全 7 ツールの引数・型・既定�
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.42.0** の `tools/list` ハンドシェイクから自動生成（7 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.43.0** の `tools/list` ハンドシェイクから自動生成（7 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-verify)へ。
@@ -40,6 +40,7 @@ Cryptographically verify the digital signatures in a PDF document.
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 | `checkRevocation` | `"none"` \| `"embedded"` \| `"online"` | 任意 | `"embedded"` | 失効確認: "none"、"embedded"（PDF/CMS 内の OCSP/CRL データ。既定）、"online"（さらに OCSP レスポンダと CRL 配布点へ HTTP で問い合わせる）。 |
 | `revocationFreshness` | integer (0–9007199254740991) | 任意 | `86400` | 検証時刻からさかのぼって何秒前までに発行（thisUpdate）された CRL / OCSP 応答を「good」の根拠にするか。既定は 86400（24 時間）。0 にすると、検証時刻以降に発行された失効情報だけを使う。それより古い失効情報は「unknown」になる。 |
 | `password` | string | 任意 |  | 暗号化 PDF のパスワード。権限のみの暗号化 PDF では省略可（空のユーザーパスワードを自動で試す）。 |
@@ -126,6 +127,7 @@ Verify the integrity of a signed PDF: detect tampering and modifications after s
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -194,6 +196,7 @@ Detect (observe) which PAdES baseline level (ETSI EN 319 142) the structure of e
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -266,6 +269,7 @@ PDF の XMP メタデータに書いてある PDF/A（pdfaid）・PDF/UA（pdfua
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 
 ### 戻り値
 
@@ -324,6 +328,7 @@ Validate a PDF against a PDF/A flavour (ISO 19005, archiving) or a PDF/UA flavou
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 | `flavour` | string | 任意 |  | 検証するフレーバー。PDF/A: "pdfa-1b", "pdfa-1a", "pdfa-2b", "pdfa-2u", "pdfa-3b" など。PDF/A-4 は conformance level を取らない —— "pdfa-4"、または変種の "pdfa-4e" / "pdfa-4f" を使う（"pdfa-4b" は存在しない）。PDF/UA: "pdfua-1", "pdfua-2"。省略時は文書の XMP 宣言を使う（両方宣言されていれば PDF/A 優先。無ければ pdfa-2b にフォールバック）。 |
 | `engine` | `"auto"` \| `"native"` \| `"verapdf"` | 任意 | `"auto"` | 検証エンジン: "auto"（veraPDF があればそちら、無ければネイティブサブセット）、"verapdf"（veraPDF 必須）、"native"（内蔵ルールサブセット）。 |
 | `password` | string | 任意 |  | Password for an encrypted PDF. Omit for permission-encrypted PDFs (an empty user password is tried automatically). PDF/UA: the decrypted document is judged; without a derivable key the structure-dependent rules are reported as not checked. PDF/A: encryption itself is a violation, so the file as received is never judged by veraPDF; without a derivable key the call returns ENCRYPTED_PDF whatever the engine (detail.keyDerived: false). |
@@ -408,6 +413,7 @@ Validate a PDF against ISO 32000-1/-2 clauses: checks constraints mapped from th
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 | `domains` | string[] | 任意 |  | 適用する制約ドメイン。省略時は同梱の全ドメイン（font-embedding, document-metadata, annotation）を適用。 |
 | `given` | object | 任意 |  | ファイル内に無いが一部の条文の決定に必要な事実。例: { "isSubset": true }。欠けた事実に適用可否が依存する条文は needs_external_fact として報告される —— 合格に既定されることは決してない。 |
 
@@ -485,6 +491,7 @@ Evaluate a trust policy over the verification facts and produce a deterministic 
 |---|---|---|---|---|
 | `filePath` | string (minLength 1) | **必須** |  | ローカルの PDF ファイルのパス。絶対パス、または、サーバーの起動時に設定した読むフォルダー・書くフォルダーからの相対パス（例: "contracts/signed.pdf"） |
 | `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | 出力形式: "markdown" は人が読む用、"json" は構造化データ |
+| `allowLargeFile` | boolean | 任意 |  | true checks a file over the size limit (PDF_VERIFY_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_VERIFY_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
 | `profile` | `"general"` \| `"contract"` \| `"financial"` \| `"legal"` \| `"medical"` \| `"government"` | 任意 | `"general"` | 判定プロファイル: "general"（既定の閾値）、"contract"（署名必須・本人性重視）、"financial"（長期保存の検査）、"legal"、"medical"（最も保守的。caution は review に格上げ）、"government"（長期保存の検査・無署名は許容）。 |
 | `checkRevocation` | `"none"` \| `"embedded"` \| `"online"` | 任意 | `"embedded"` | 失効確認: "none"、"embedded"（既定）、"online"（OCSP/CRL エンドポイントへ HTTP で問い合わせる）。 |
 | `revocationFreshness` | integer (0–9007199254740991) | 任意 | `86400` | 検証時刻からさかのぼって何秒前までに発行（thisUpdate）された CRL / OCSP 応答を「good」の根拠にするか。既定は 86400（24 時間）。0 にすると、検証時刻以降に発行された失効情報だけを使う。それより古い失効情報は「unknown」になる。 |
