@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.44.0 の全 19 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.45.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.44.0 の全 19 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.44.0** の `tools/list` ハンドシェイクから自動生成（19 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.45.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -31,6 +31,7 @@ description: "pdf-reader-mcp v0.44.0 の全 19 ツールの引数・型・既定
 | [`inspect_fonts`](#inspect-fonts) | PDF 文書で使われている全フォントをプロパティ付きで一覧する。 |
 | [`inspect_annotations`](#inspect-annotations) | PDF 文書内の注釈をすべて取り出し、種類別に分類します。 |
 | [`inspect_signatures`](#inspect-signatures) | PDF 文書のデジタル署名フィールドを調べる。 |
+| [`inspect_form`](#inspect-form) | Read the fields of a PDF interactive form (AcroForm): name, kind, and value. |
 | [`extract_tables`](#extract-tables) | Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list, optionally rendered as Markdown tables. |
 | [`extract_structured_text`](#extract-structured-text) | Extract a tagged PDF's text in logical content order, with each piece labelled by its structure type. |
 | [`locate_objects`](#locate-objects) | Report where the given objects sit on the page. |
@@ -791,6 +792,26 @@ PDF 文書のデジタル署名フィールドを調べる。
 
 署名が数学的に有効かは pdf-verify-mcp の `verify_signatures` / `verify_integrity` です。
 :::
+
+## inspect_form
+
+**Inspect PDF Form Fields**
+
+Read the fields of a PDF interactive form (AcroForm): name, kind, and value.
+
+### 引数
+
+| 引数 | 型 | 必須 | 既定値 | 説明 |
+|---|---|---|---|---|
+| `filePath` | string (minLength 1) | **必須** |  | Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., "contracts/signed.pdf") |
+| `responseFormat` | `"markdown"` \| `"json"` | 任意 | `"markdown"` | Output format: "markdown" for human-readable, "json" for structured data |
+| `allowLargeFile` | boolean | 任意 |  | true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false. |
+
+### 戻り値
+
+totalFields and one entry per terminal field (ISO 32000-2 §12.7.4): name (the fully qualified name, partial names joined with "."), kind (text / checkbox / radio / dropdown / optionlist / button / signature / unknown), value, defaultValue, options, flags (readOnly / required / noExport), alternateName (/TU), and widgets (page, objectNumber, appearanceState = /AS). Values use the shape a form-filling tool takes: text as a string, checkbox as true/false, radio as the /Opt export value (or the state name when there is no /Opt), choice fields as an array of strings. Signature and push-button fields carry no value. Also hasXfa and needAppearances.
+
+When the fields could not be looked for (an encrypted document whose key cannot be derived, an unreadable catalog, or a file cut short so that /Fields or /Kids points to missing objects), totalFields and fields are null and scope.formFields says why: this is not a document without fields. This tool reports what the file holds; it does not judge whether values and appearances agree.
 
 ## extract_tables
 

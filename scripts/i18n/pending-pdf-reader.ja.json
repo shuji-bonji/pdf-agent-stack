@@ -48,6 +48,12 @@
     "stale": true
   },
   {
+    "key": "inspect_form|prose",
+    "src": "ae13bef5b77408e8102ba002784837c3",
+    "en": "Read the fields of a PDF interactive form (AcroForm): name, kind, and value.",
+    "stale": false
+  },
+  {
     "key": "extract_tables|prose",
     "src": "c04a05a365b9bb8daa09990807167cca",
     "en": "Extract every `<Table>` subtree from a Tagged PDF as a structured row/cell list,\noptionally rendered as Markdown tables.",
@@ -175,6 +181,30 @@
   },
   {
     "key": "inspect_signatures|param:allowLargeFile",
+    "src": "a05cdeeddc8840238cc4f848ab3fddce",
+    "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
+    "stale": false
+  },
+  {
+    "key": "inspect_form|returns",
+    "src": "d288c21c7fbd7babfcd8a3d4ee5cff27",
+    "en": "totalFields and one entry per terminal field (ISO 32000-2 §12.7.4): name (the fully qualified name, partial names joined with \".\"), kind (text / checkbox / radio / dropdown / optionlist / button / signature / unknown), value, defaultValue, options, flags (readOnly / required / noExport), alternateName (/TU), and widgets (page, objectNumber, appearanceState = /AS). Values use the shape a form-filling tool takes: text as a string, checkbox as true/false, radio as the /Opt export value (or the state name when there is no /Opt), choice fields as an array of strings. Signature and push-button fields carry no value. Also hasXfa and needAppearances.\n\nWhen the fields could not be looked for (an encrypted document whose key cannot be derived, an unreadable catalog, or a file cut short so that /Fields or /Kids points to missing objects), totalFields and fields are null and scope.formFields says why: this is not a document without fields. This tool reports what the file holds; it does not judge whether values and appearances agree.",
+    "stale": false
+  },
+  {
+    "key": "inspect_form|param:filePath",
+    "src": "6092380f26d46c3330d242e780a068dc",
+    "en": "Path to a local PDF file: absolute, or relative to the input folders / output folder set when the server was started (e.g., \"contracts/signed.pdf\")",
+    "stale": false
+  },
+  {
+    "key": "inspect_form|param:responseFormat",
+    "src": "c7a8f32a1936716e2c56515f7cab88d9",
+    "en": "Output format: \"markdown\" for human-readable, \"json\" for structured data",
+    "stale": false
+  },
+  {
+    "key": "inspect_form|param:allowLargeFile",
     "src": "a05cdeeddc8840238cc4f848ab3fddce",
     "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
     "stale": false
