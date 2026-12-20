@@ -4,7 +4,7 @@ description: pdf-constraints — ISO 32000 の条文を機械検査できる制�
 
 # 制約テーブル (pdf-constraints)
 
-- npm: `@shuji-bonji/pdf-constraints` / 現行 v0.7.4
+- npm: `@shuji-bonji/pdf-constraints` / 現行 v0.8.0
 - GitHub: [shuji-bonji/pdf-constraints](https://github.com/shuji-bonji/pdf-constraints)
 - 形態: **ライブラリ**（MCP サーバーではない）
 
@@ -41,7 +41,7 @@ PDF Agent Stack の各サーバーが答える問いを並べると、このラ�
 |---|---|---|---|
 | `font-embedding` | §9.9.1 / §9.9.2 / §9.7.4.2（Table 124・125 含む） | 5 | 埋め込みキーと中身のフォント形式の一致、サブセット名の 6 文字タグ、`Length1` |
 | `document-metadata` | §14.3.2 / §14.3.3 / §14.3.4 / §7.9.4 | 6 | メタデータストリームの型、日付書式、Info ↔ XMP の等価、`Trapped` |
-| `annotation` | §12.5.2 / §12.5.3 / §12.5.5 / §12.5.6.2 / §12.5.6.10（Table 166・167・172・182 含む） | 15 | 外観辞書 `/AP` の義務、`/Contents` の段落区切り、色とフラグの構文、`/QuadPoints` の頂点順序、`Popup` / `IRT` の関係 |
+| `annotation` | §12.5.2 / §12.5.3 / §12.5.5 / §12.5.6.2 / §12.5.6.10（Table 166・167・172・182 含む） | 16 | 外観辞書 `/AP` の義務、`/Contents` の段落区切り、色とフラグの構文、`/QuadPoints` の頂点順序、`Popup` / `IRT` の関係 |
 <!-- /constraints:tables -->
 
 テーブルは素の JSON なので、判定器を通さずに読むこともできます。
