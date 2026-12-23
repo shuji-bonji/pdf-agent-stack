@@ -1,5 +1,5 @@
 ---
-description: The MCP that observes what is inside a PDF and where it is (19 tools) — text, tables, tags, fonts, signature fields, bboxes. Observation, never judgment
+description: The MCP that observes what is inside a PDF and where it is (20 tools) — text, tables, tags, fonts, signature fields, bboxes. Observation, never judgment
 ---
 
 # pdf-reader-mcp
@@ -161,6 +161,7 @@ Parameters, types and defaults are in the [tools reference](/reference/mcp/pdf-r
 | 2 | [`inspect_fonts`](/reference/mcp/pdf-reader#inspect-fonts) | Fonts and embedding status |
 | 2 | [`inspect_annotations`](/reference/mcp/pdf-reader#inspect-annotations) | Annotation classification and inventory |
 | 2 | [`inspect_signatures`](/reference/mcp/pdf-reader#inspect-signatures) | **Structural** observation of signature fields |
+| 2 | [`inspect_form`](/reference/mcp/pdf-reader#inspect-form) | Interactive form (AcroForm) fields: name, kind, value, flags, and each widget's appearance state `/AS` (since 0.45.0) |
 | 2 | [`locate_objects`](/reference/mcp/pdf-reader#locate-objects) | Object number → page + rectangle |
 | 3 | [`compare_structure`](/reference/mcp/pdf-reader#compare-structure) | Structural comparison of two PDFs |
 

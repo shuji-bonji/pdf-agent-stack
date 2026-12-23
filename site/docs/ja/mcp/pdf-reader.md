@@ -1,5 +1,5 @@
 ---
-description: PDF の中身と位置を観測する MCP（19 ツール） — テキスト・表・タグ・フォント・署名フィールド・bbox。観測であり判定ではない
+description: PDF の中身と位置を観測する MCP（20 ツール） — テキスト・表・タグ・フォント・署名フィールド・bbox。観測であり判定ではない
 ---
 
 # pdf-reader-mcp
@@ -167,6 +167,7 @@ Node.js 22 以降が必要です（0.25.0 から）。
 | 2    | [`inspect_fonts`](/ja/reference/mcp/pdf-reader#inspect-fonts)                     | フォントと埋め込み状況                                               |
 | 2    | [`inspect_annotations`](/ja/reference/mcp/pdf-reader#inspect-annotations)         | 注釈の分類・棚卸し                                                   |
 | 2    | [`inspect_signatures`](/ja/reference/mcp/pdf-reader#inspect-signatures)           | 署名フィールドの**構造**観測                                         |
+| 2    | [`inspect_form`](/ja/reference/mcp/pdf-reader#inspect-form)                       | 対話型フォーム（AcroForm）のフィールドの名前・種類・値・フラグと、ウィジェットごとの外観状態 `/AS`（0.45.0 から） |
 | 2    | [`locate_objects`](/ja/reference/mcp/pdf-reader#locate-objects)                   | オブジェクト番号 → ページ + 矩形                                     |
 | 3    | [`compare_structure`](/ja/reference/mcp/pdf-reader#compare-structure)             | 2 PDF の構造比較                                                     |
 
