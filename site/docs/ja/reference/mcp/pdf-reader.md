@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.46.1 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.47.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.46.1 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.46.1** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.47.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -600,12 +600,13 @@ Examples:
 
 ### 戻り値
 
-- parentTree: ノードの数、葉の数、深さ、エントリの数、最小と最大のキー、/ParentTreeNextKey、数の木の決まりから外れている箇所の記録。
-- holders: StructParents を持つページの数、StructParent / StructParents を持つ注釈と XObject の数、それぞれの種類ごとに、そのキーが親ツリーに無いものの数。
-- keysHeldByMoreThanOneObject と、キーが親ツリーに無いオブジェクトの例（最大 10 件）。
-- scope: 辿ったもの（ページ、/Annots の注釈、ページのリソースの XObject）と、辿っていないもの（どのページからも参照されないオブジェクト、注釈の外観ストリーム）。
-数だけを返す。ファイルが正しいかどうかは言わない。その判定は pdf-verify-mcp が行う。
-構造ツリーを読めなかったとき（鍵を導けない暗号化文書、またはカタログが読めない文書）は、structTreeRoot と各数が null になり、note が理由を述べる。タグ付きでない PDF では structTreeRoot が false になる。
+- parentTree: nodes, leaves, depth, entries, least and greatest key, /ParentTreeNextKey, and a record of places that depart from the number-tree rules.
+- holders: how many pages carry StructParents, how many annotations and XObjects carry StructParent / StructParents, and for each kind how many of those keys are not in the parent tree.
+- keysHeldByMoreThanOneObject, and up to 10 examples of objects whose key is not in the parent tree.
+- scope: what was walked (pages, annotations in /Annots, XObjects in page resources) and what was not (objects no page refers to, annotation appearance streams), and scope.structParents: { status: "read" } when everything to be walked was found.
+When the file is cut short (no readable cross-reference table) and a page, annotation, XObject or parent tree node to be walked is not in the file, the counts are null and scope.structParents is { status: "failed", code: "INVALID_PDF", reason, missingObjects }: this is not a document without those links.
+Counts only. It does not say whether the file is correct: that judgement is pdf-verify-mcp's.
+When the structure tree could not be read (encrypted with a key that cannot be derived, or an unreadable catalog) structTreeRoot and the counts are null and a note says why; an untagged PDF has structTreeRoot false.
 
 ## inspect_fonts
 
