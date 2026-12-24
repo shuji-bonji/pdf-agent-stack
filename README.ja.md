@@ -52,17 +52,17 @@ graph LR
 
 <!-- stack:begin — scripts/generate-stack.mjs が生成。手で編集しない -->
 
-> 版は実測（2026-12-23 時点の `npm view`）。
+> 版は実測（2026-12-24 時点の `npm view`）。
 
 | リポジトリ | 役割 | 配布形態 | 版 | npm |
 | --- | --- | --- | --- | --- |
 | [pdf-spec-mcp](https://github.com/shuji-bonji/pdf-spec-mcp) | canon | mcp-server | 0.15.0 | `@shuji-bonji/pdf-spec-mcp` |
-| [pdf-reader-mcp](https://github.com/shuji-bonji/pdf-reader-mcp) | structure | mcp-server | 0.47.0 | `@shuji-bonji/pdf-reader-mcp` |
+| [pdf-reader-mcp](https://github.com/shuji-bonji/pdf-reader-mcp) | structure | mcp-server | 0.47.1 | `@shuji-bonji/pdf-reader-mcp` |
 | [pdf-verify-mcp](https://github.com/shuji-bonji/pdf-verify-mcp) | judgment | mcp-server | 0.46.1 | `@shuji-bonji/pdf-verify-mcp` |
 | [pdf-writer-mcp](https://github.com/shuji-bonji/pdf-writer-mcp) | action | mcp-server | 0.42.2 | `@shuji-bonji/pdf-writer-mcp` |
-| [pdf-constraints](https://github.com/shuji-bonji/pdf-constraints) | judgment | library | 0.9.0 | `@shuji-bonji/pdf-constraints` |
+| [pdf-constraints](https://github.com/shuji-bonji/pdf-constraints) | judgment | library | 0.10.0 | `@shuji-bonji/pdf-constraints` |
 | [normativepdf](https://github.com/shuji-bonji/normativepdf) | action | library | 0.14.0 | `normativepdf` |
-| [pdf-trust-skill](https://github.com/shuji-bonji/pdf-trust-skill) | procedure | skill | 0.10.3 | — |
+| [pdf-trust-skill](https://github.com/shuji-bonji/pdf-trust-skill) | procedure | skill | 0.11.0 | — |
 | [pdf-publish-skill](https://github.com/shuji-bonji/pdf-publish-skill) | procedure | skill | 0.10.4 | — |
 | [pdf-read-skill](https://github.com/shuji-bonji/pdf-read-skill) | procedure | skill | 0.3.2 | — |
 | [pdf-specialist-plugin](https://github.com/shuji-bonji/pdf-specialist-plugin) | orchestration | plugin | 0.8.0 | — |
