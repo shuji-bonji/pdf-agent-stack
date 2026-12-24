@@ -67,8 +67,8 @@
   },
   {
     "key": "set_metadata|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -145,8 +145,8 @@
   },
   {
     "key": "add_bookmarks|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -163,8 +163,8 @@
   },
   {
     "key": "add_annotation|param:preserveSignatures",
-    "src": "e276c7e5173fcfc30006b3e2739c7902",
-    "en": "Add the annotation to a signed PDF by appending an incremental update, which leaves the existing bytes unchanged (ISO 32000-2 §12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3.",
+    "src": "f9780dc71e267837b21533129daff693",
+    "en": "Add the annotation to a signed PDF by appending an incremental update, which leaves the existing bytes unchanged (ISO 32000-2 §12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file. In tagged PDFs the enclosure in an Annot structure element rides the same update, preserving PDF/UA conformance. Under a certification signature (DocMDP), allowed only at P=3. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, and only when its permissions (/P) set bit 6 (and bit 4 in a tagged PDF); the annotation is encrypted with the key of the document.",
     "stale": true
   },
   {
@@ -181,8 +181,8 @@
   },
   {
     "key": "stamp_page_numbers|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -199,8 +199,8 @@
   },
   {
     "key": "add_watermark|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -241,8 +241,8 @@
   },
   {
     "key": "tag_form_fields|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -259,8 +259,8 @@
   },
   {
     "key": "ensure_tagged|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -277,8 +277,8 @@
   },
   {
     "key": "ensure_pdfa|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
@@ -295,8 +295,8 @@
   },
   {
     "key": "attach_file|param:preserveSignatures",
-    "src": "19d69935c791caaf799fdc282ad82a40",
-    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures.",
+    "src": "d386492cf7d30b20697f9cd6025fae0c",
+    "en": "Edit a signed PDF by appending an incremental update (ISO 32000-2 §7.5.6), which leaves the existing bytes unchanged (§12.8.1 NOTE 1). Default false. Refused when no /ByteRange array fits this file (it was rewritten after signing). Changes beyond the certification (DocMDP) permission level are refused. To check the signatures, use pdf-verify-mcp verify_signatures. An encrypted PDF (Standard handler, V 5, R 6, AESV3, empty user password) is edited only with this flag, signed or not: the added strings and streams are encrypted with the key of the document, and an edit that its permissions (/P) do not allow is refused with ENCRYPTION_PERMISSION_DENIED. ensure_pdfa refuses encrypted files.",
     "stale": true
   },
   {
