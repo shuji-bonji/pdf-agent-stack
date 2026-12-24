@@ -6,7 +6,7 @@
     "layer = 役割 / form = 配布形態（誰が起動するか）。2 軸で見ると、同じ役割を違う形態で",
     "実装したもの（pdf-specialist = plugin / pdf-agent-pipeline = app）が並べて見える。"
   ],
-  "generatedAt": "2026-12-24T03:19:02.253Z",
+  "generatedAt": "2026-12-24T05:18:53.850Z",
   "generatedBy": "scripts/generate-stack.mjs",
   "npmScope": "@shuji-bonji",
   "repos": [
@@ -113,16 +113,16 @@
       "form": "library",
       "public": true,
       "note": "段階 0（COS + パーサ）。verify 0.15.0 が第 1 消費者 = revision-diff の歩行層",
-      "published": "0.14.0",
+      "published": "0.15.0",
       "local": {
-        "version": "0.14.0",
-        "tag": "v0.14.0",
+        "version": "0.15.0",
+        "tag": "v0.15.0",
         "dirty": false,
         "unpushedCommits": 0
       },
       "consistency": {
         "status": "match",
-        "detail": "0.14.0"
+        "detail": "0.15.0"
       }
     },
     {
