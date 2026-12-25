@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.49.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.50.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.49.0 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.49.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.50.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -167,6 +167,7 @@ Extract text content from a PDF document with Y-coordinate-based reading order p
 ### Returns
 
 `{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Extract all text: { filePath: "/path/to/doc.pdf" }
@@ -237,6 +238,7 @@ Search for text within a PDF document. Returns matching locations with surroundi
 ### Returns
 
 Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: "could not search" and "searched and found nothing" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Search entire PDF: { filePath: "/path/to/doc.pdf", query: "digital signature" }
@@ -385,6 +387,7 @@ Generate a quick overview report of a PDF document.
 Summary including: page count, PDF version, file size, tagged/encrypted/signature flags, text presence, per-document text extractability, the pages that are not fully extractable, image count, a text preview from page 1, and the `next` suggestions.
 
 Five separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `""`: "not read" and "read and found nothing" are different answers, and `next` stays silent about any premise that was not observed.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Quick overview: { filePath: "/path/to/doc.pdf" }
@@ -460,6 +463,7 @@ Object statistics report three separate counts:
 - byDocType: the /Type of each dictionary (Catalog, Pages, Page, Font, ObjStm, XRef, ...)
 - unreadable: objects the cross-reference table names but that could not be read.
   This is counted apart from totalObjects: 0 means "every object was read", not "nothing was checked".
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Examine document catalog for structural features
@@ -631,6 +635,7 @@ List all fonts used in a PDF document with their properties.
 ### Returns
 
 Font name, type (TrueType, Type1, CIDFont, etc.), encoding, embedded/subset status, and pages where each font is used.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. If an object the font resources refer to is not in such a file, fonts and the three counts are null and scope.fonts is { status: "failed", code: "INVALID_PDF", reason, missingObjects }: this is not a document without fonts.
 
 Examples:
 - Check if all fonts are embedded (required for PDF/A, PDF/X)
@@ -1098,6 +1103,7 @@ Limits (observations, not judgements):
 - Narrowing a content stream to the paragraph that moved needs a content-stream walk with graphics state; this tool does not do it and says so rather than inventing a rectangle.
 - An object that does not exist (freed by a later revision) is returned with found: false — not as "no coordinates".
 - In an encrypted document, coordinates and types are still reliable (numbers and names are not encrypted, ISO 32000-1 §7.6.2) but field names are reported as null instead of mojibake.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. An object number not found in such a file is reported with found: false and a reason that says the file may be cut short, not that the object was freed.
 
 Examples:
 - Turn verify_integrity's "obj 27 was added after signing" into a page and rectangle

@@ -85,8 +85,8 @@
   },
   {
     "key": "read_text|returns",
-    "src": "0f2909cd8ac691bcd67ebd18a5cbdf14",
-    "en": "`{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.\n\nExamples:\n- Extract all text: { filePath: \"/path/to/doc.pdf\" }\n- Untagged 新旧対照表: { filePath: \"/path/to/older-shinkyu.pdf\", splitColumns: 2 }\n- Japanese form template: { filePath: \"/path/to/form.pdf\", compactWhitespace: true }",
+    "src": "8c93168fe7ffe87878cd743d87a737a6",
+    "en": "`{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.\n\nExamples:\n- Extract all text: { filePath: \"/path/to/doc.pdf\" }\n- Untagged 新旧対照表: { filePath: \"/path/to/older-shinkyu.pdf\", splitColumns: 2 }\n- Japanese form template: { filePath: \"/path/to/form.pdf\", compactWhitespace: true }",
     "stale": true
   },
   {
@@ -97,8 +97,8 @@
   },
   {
     "key": "search_text|returns",
-    "src": "601e42157ec8d9074dc760ad31cdde90",
-    "en": "Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: \"could not search\" and \"searched and found nothing\" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.\n\nExamples:\n- Search entire PDF: { filePath: \"/path/to/doc.pdf\", query: \"digital signature\" }\n- Search specific pages: { filePath: \"/path/to/doc.pdf\", query: \"error\", pages: \"1-10\" }",
+    "src": "7b852b62e87543a160dd1ae5515d7529",
+    "en": "Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: \"could not search\" and \"searched and found nothing\" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.\n\nExamples:\n- Search entire PDF: { filePath: \"/path/to/doc.pdf\", query: \"digital signature\" }\n- Search specific pages: { filePath: \"/path/to/doc.pdf\", query: \"error\", pages: \"1-10\" }",
     "stale": true
   },
   {
@@ -126,10 +126,22 @@
     "stale": false
   },
   {
+    "key": "summarize|returns",
+    "src": "dcaacd1664b9529fae692ddc776e19bd",
+    "en": "Summary including: page count, PDF version, file size, tagged/encrypted/signature flags, text presence, per-document text extractability, the pages that are not fully extractable, image count, a text preview from page 1, and the `next` suggestions.\n\nFive separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `\"\"`: \"not read\" and \"read and found nothing\" are different answers, and `next` stays silent about any premise that was not observed.\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.\n\nExamples:\n- Quick overview: { filePath: \"/path/to/doc.pdf\" }\n- Machine-readable: { filePath: \"/path/to/doc.pdf\", responseFormat: \"json\" }",
+    "stale": true
+  },
+  {
     "key": "summarize|param:allowLargeFile",
     "src": "a05cdeeddc8840238cc4f848ab3fddce",
     "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
     "stale": false
+  },
+  {
+    "key": "inspect_structure|returns",
+    "src": "01a80ea3a85dd4d0f7c6d9c75dcf2ad0",
+    "en": "Catalog entries (keys and COS types), page tree info (page count, MediaBox samples), object statistics, and encryption status.\n\nObject statistics report three separate counts:\n- byType: the COS type of each indirect object (ISO 32000-2 §7.3) — one of\n  dict, stream, array, name, string, integer, real, boolean, null, ref\n- byDocType: the /Type of each dictionary (Catalog, Pages, Page, Font, ObjStm, XRef, ...)\n- unreadable: objects the cross-reference table names but that could not be read.\n  This is counted apart from totalObjects: 0 means \"every object was read\", not \"nothing was checked\".\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.\n\nExamples:\n- Examine document catalog for structural features\n- Count PDF objects and streams\n- Check page dimensions across the document",
+    "stale": true
   },
   {
     "key": "inspect_structure|param:allowLargeFile",
@@ -166,6 +178,12 @@
     "src": "a05cdeeddc8840238cc4f848ab3fddce",
     "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
     "stale": false
+  },
+  {
+    "key": "inspect_fonts|returns",
+    "src": "8a36329dcf61195292eb95a7794ccdf8",
+    "en": "Font name, type (TrueType, Type1, CIDFont, etc.), encoding, embedded/subset status, and pages where each font is used.\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. If an object the font resources refer to is not in such a file, fonts and the three counts are null and scope.fonts is { status: \"failed\", code: \"INVALID_PDF\", reason, missingObjects }: this is not a document without fonts.\n\nExamples:\n- Check if all fonts are embedded (required for PDF/A, PDF/X)\n- Identify font types and encodings\n- Find which pages use specific fonts",
+    "stale": true
   },
   {
     "key": "inspect_fonts|param:allowLargeFile",
@@ -238,6 +256,12 @@
     "src": "a05cdeeddc8840238cc4f848ab3fddce",
     "en": "true reads a file over the size limit (PDF_READER_MAX_FILE_SIZE_MB) in this call only, up to the ceiling (PDF_READER_MAX_FILE_SIZE_CEILING_MB, default 1024 MiB). Memory grows with the file. Ask the user first. Default false.",
     "stale": false
+  },
+  {
+    "key": "locate_objects|returns",
+    "src": "29e23d3e2f0d29a5ce832168ecde46db",
+    "en": "Per object: whether it exists, its /Type and /Subtype, and the places it occupies, each with the basis the coordinates rest on:\n- annotation-rect — the object's own /Rect. Exact.\n- page-box — the object is a page; the rectangle is its crop/media box.\n- page-content-stream — the object draws the page; the rectangle is the WHOLE page, not the part that changed.\n- page-resource — a font, image or colour space used by the page. No rectangle exists for it.\n\nLimits (observations, not judgements):\n- Narrowing a content stream to the paragraph that moved needs a content-stream walk with graphics state; this tool does not do it and says so rather than inventing a rectangle.\n- An object that does not exist (freed by a later revision) is returned with found: false — not as \"no coordinates\".\n- In an encrypted document, coordinates and types are still reliable (numbers and names are not encrypted, ISO 32000-1 §7.6.2) but field names are reported as null instead of mojibake.\nWhen the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: \"rebuilt\", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. An object number not found in such a file is reported with found: false and a reason that says the file may be cut short, not that the object was freed.\n\nExamples:\n- Turn verify_integrity's \"obj 27 was added after signing\" into a page and rectangle\n- Find which page a changed form field widget is on before annotating it",
+    "stale": true
   },
   {
     "key": "locate_objects|param:allowLargeFile",

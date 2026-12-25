@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.49.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.50.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.49.0 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.49.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.50.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -162,6 +162,7 @@ Extract text content from a PDF document with Y-coordinate-based reading order p
 ### 戻り値
 
 `{ scope, pages }`. `scope.actualText.method` says how structure-element /ActualText was looked up: `parentTree` (only the pages asked for), `fullWalk` (whole structure tree; `reason` says why when `pages` was given) or `none`. `pages` is the extracted text organized by page number, preceded by the extractability tally. With `splitColumns >= 2`, columns are separated by a blank line so a downstream LLM can tell them apart.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Extract all text: { filePath: "/path/to/doc.pdf" }
@@ -232,6 +233,7 @@ Search for text within a PDF document. Returns matching locations with surroundi
 ### 戻り値
 
 Search matches with page number, matched text, and surrounding context, plus `scope` — which of the two readings behind the answer were done: searching the characters on the page, and observing whether those characters have a route to Unicode (ISO 32000-2 §9.10.1). When the search itself could not run, `totalMatches` and `matches` are `null` rather than `0` and `[]`: "could not search" and "searched and found nothing" are different answers. `scope.actualText` says how structure-element /ActualText was looked up, as in read_text.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
 Examples:
 - Search entire PDF: { filePath: "/path/to/doc.pdf", query: "digital signature" }
@@ -377,13 +379,14 @@ Generate a quick overview report of a PDF document.
 
 ### 戻り値
 
-要約の内容: ページ数・PDF バージョン・ファイルサイズ・タグ付き/暗号化/署名フラグ・テキスト有無・文書全体のテキスト抽出可能性・完全には抽出できないページ一覧・画像数・1 ページ目のテキストプレビュー・`next` の提案。
+Summary including: page count, PDF version, file size, tagged/encrypted/signature flags, text presence, per-document text extractability, the pages that are not fully extractable, image count, a text preview from page 1, and the `next` suggestions.
 
-この要約は 5 つの別々の読みから作られる —— 文書情報・1 ページ目のテキスト・画像数・抽出可能性の観測・XMP の宣言 —— で、どれも単独で失敗しうる。どれが行われたかは `scope` が言う。読みが行われなかった項目は `null` であり、`0` でも `false` でも `""` でもない。「読んでいない」と「読んで無かった」は別の答えである。`next` も、観測できなかった前提については何も述べない。
+Five separate readings produce that summary — the document information, the text of page 1, the image count, the extractability observation, and the XMP declarations — and any of them can fail on its own. `scope` says which were done. A field whose reading did not happen is `null`, never `0`, `false` or `""`: "not read" and "read and found nothing" are different answers, and `next` stays silent about any premise that was not observed.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
-例:
-- 概観を手早く: { filePath: "/path/to/doc.pdf" }
-- 機械可読で: { filePath: "/path/to/doc.pdf", responseFormat: "json" }
+Examples:
+- Quick overview: { filePath: "/path/to/doc.pdf" }
+- Machine-readable: { filePath: "/path/to/doc.pdf", responseFormat: "json" }
 
 ::: details 呼び出し例 — 「この PDF の概要を見せて」
 - 実測: v0.15.0
@@ -447,19 +450,20 @@ Generate a quick overview report of a PDF document.
 
 ### 戻り値
 
-カタログのエントリ（キーと COS の型）・ページツリー情報（ページ数・MediaBox のサンプル）・オブジェクト統計・暗号化状態。
+Catalog entries (keys and COS types), page tree info (page count, MediaBox samples), object statistics, and encryption status.
 
-オブジェクト統計は 3 つの数を別々に返す:
-- byType: 各間接オブジェクトの COS の型（ISO 32000-2 §7.3）。dict / stream / array / name /
-  string / integer / real / boolean / null / ref のいずれか
-- byDocType: 各辞書の /Type（Catalog, Pages, Page, Font, ObjStm, XRef, ...）
-- unreadable: 相互参照表が名指ししているが読めなかったオブジェクトの数。
-  totalObjects とは別に数える —— 0 は「全部読めた」であって「何も見ていない」ではない。
+Object statistics report three separate counts:
+- byType: the COS type of each indirect object (ISO 32000-2 §7.3) — one of
+  dict, stream, array, name, string, integer, real, boolean, null, ref
+- byDocType: the /Type of each dictionary (Catalog, Pages, Page, Font, ObjStm, XRef, ...)
+- unreadable: objects the cross-reference table names but that could not be read.
+  This is counted apart from totalObjects: 0 means "every object was read", not "nothing was checked".
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written.
 
-例:
-- 構造的特徴を見るためにカタログを調べる
-- PDF のオブジェクトとストリームを数える
-- 文書全体のページ寸法を確認する
+Examples:
+- Examine document catalog for structural features
+- Count PDF objects and streams
+- Check page dimensions across the document
 
 ::: details 呼び出し例 — 「カタログに何があるか」
 - 実測: v0.15.0
@@ -625,12 +629,13 @@ PDF 文書で使われている全フォントをプロパティ付きで一覧�
 
 ### 戻り値
 
-フォント名・型（TrueType, Type1, CIDFont 等）・エンコーディング・埋め込み/サブセット状況・使用ページ。
+Font name, type (TrueType, Type1, CIDFont, etc.), encoding, embedded/subset status, and pages where each font is used.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. If an object the font resources refer to is not in such a file, fonts and the three counts are null and scope.fonts is { status: "failed", code: "INVALID_PDF", reason, missingObjects }: this is not a document without fonts.
 
-例:
-- 全フォント埋め込みか確認（PDF/A・PDF/X の前提）
-- フォントの型とエンコーディングを特定
-- 特定フォントを使うページを探す
+Examples:
+- Check if all fonts are embedded (required for PDF/A, PDF/X)
+- Identify font types and encodings
+- Find which pages use specific fonts
 
 ::: details 呼び出し例 — 「どんなフォントが埋め込まれている？」
 - 実測: v0.15.0
@@ -1083,20 +1088,21 @@ Report where the given objects sit on the page.
 
 ### 戻り値
 
-オブジェクトごとに: 存在の有無・/Type と /Subtype・占める場所。各場所には座標の根拠（basis）が付く:
-- annotation-rect — オブジェクト自身の /Rect。正確。
-- page-box — オブジェクトはページで、矩形はその crop/media box。
-- page-content-stream — オブジェクトはページを描く。矩形はページ全体であり、変わった部分ではない。
-- page-resource — ページが使うフォント・画像・色空間。矩形は存在しない。
+Per object: whether it exists, its /Type and /Subtype, and the places it occupies, each with the basis the coordinates rest on:
+- annotation-rect — the object's own /Rect. Exact.
+- page-box — the object is a page; the rectangle is its crop/media box.
+- page-content-stream — the object draws the page; the rectangle is the WHOLE page, not the part that changed.
+- page-resource — a font, image or colour space used by the page. No rectangle exists for it.
 
-限界（観測であり判定ではない）:
-- コンテンツストリームを移動した段落まで絞り込むにはグラフィックス状態付きのストリーム走査が要る。本ツールはそれを行わず、矩形を発明する代わりにそう言う。
-- 存在しないオブジェクト（後のリビジョンで解放）は found: false で返る —「座標なし」としてではなく。
-- 暗号化文書でも座標と型は信頼できる（数値と名前は暗号化されない。ISO 32000-1 §7.6.2）が、フィールド名は文字化けの代わりに null で報告される。
+Limits (observations, not judgements):
+- Narrowing a content stream to the paragraph that moved needs a content-stream walk with graphics state; this tool does not do it and says so rather than inventing a rectangle.
+- An object that does not exist (freed by a later revision) is returned with found: false — not as "no coordinates".
+- In an encrypted document, coordinates and types are still reliable (numbers and names are not encrypted, ISO 32000-1 §7.6.2) but field names are reported as null instead of mojibake.
+When the cross-reference table could not be read and was rebuilt from the objects found in the file (for example the file is cut short), scope.crossReference is { status: "rebuilt", reason } and the result covers only the objects that are in the file. scope.crossReference is absent for a file read as written. An object number not found in such a file is reported with found: false and a reason that says the file may be cut short, not that the object was freed.
 
-例:
-- verify_integrity の「obj 27 が署名後に追加された」をページと矩形に変換する
-- 変更されたフォームフィールドの Widget がどのページにあるか、注釈を付ける前に特定する
+Examples:
+- Turn verify_integrity's "obj 27 was added after signing" into a page and rectangle
+- Find which page a changed form field widget is on before annotating it
 
 ::: details 呼び出し例 — 「オブジェクト 7 と 9 と 4 はどこか」
 - 実測: v0.15.0
