@@ -1,5 +1,5 @@
 ---
-description: "pdf-reader-mcp v0.48.1 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-reader-mcp v0.49.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-reader-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-reader-mcp v0.48.1 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.48.1** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.49.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-reader)へ。
@@ -539,6 +539,7 @@ List a PDF's attachments (embedded files: name, MIME type, size, /AFRelationship
 Whether the PDF is tagged, the structure tree hierarchy with roles, max nesting depth, total element count, and role distribution (e.g., Document, P, H1, Table, Figure).
 For an encrypted PDF whose key cannot be derived from the empty user password, isTagged and the counts are null and a note says why: the structure tree could not be read, which is not the same answer as "not tagged".
 scope.structureTree is { status: "read" }, or { status: "failed", code, reason } when the structure tree could not be read.
+When the file is cut short (no readable cross-reference table) and an object the structure tree refers to is not in the file, rootTag and the counts are null and scope.structureTree is { status: "failed", code: "INVALID_PDF", reason, missingObjects }: this is not a document without structure elements.
 
 Examples:
 - Check if a PDF is tagged for accessibility (PDF/UA)
@@ -833,19 +834,30 @@ optionally rendered as Markdown tables.
 
 ### 戻り値
 
-Markdown — `# Extracted Tables` の要約ブロックに続き、表ごとに GFM 表付きの `## Table N — Page(s) …` 節。
+Markdown — `# Extracted Tables` summary block followed by one
+`## Table N — Page(s) …` section per table with a GFM table.
 
-JSON — `{ isTagged, tables: [{ pages, index, headerRows, bodyRows, footerRows }], totalTables, pagesScanned, note? }`。`index` は文書全体の論理コンテンツ順での 1 始まりの位置。
+JSON — `{ isTagged, tables: [{ pages, index, headerRows, bodyRows, footerRows }],
+totalTables, pagesScanned, note? }`. `index` is the table's 1-based position
+in logical content order, document-wide.
 
-制限:
-- タグなし PDF は空の結果と `note` を返す。
-- 暗号化 PDF で、空の利用者パスワードから鍵を導けないときは、`isTagged`・`tables`・`totalTables` を `null` にして `note` を付ける: 構造ツリーを読めなかったということで、「タグ付きでない」とは別の答えである。
-- colspan/rowspan は反映されない（セルはソース順に列挙）。
-- 入れ子の表は個別に出力されない（テキストは外側のセルに現れる）。
+Limitations:
+- Untagged PDFs return an empty result and a `note`.
+- An encrypted PDF whose key cannot be derived from the empty user password returns
+  `isTagged`, `tables` and `totalTables` as `null` with a `note`: the structure
+  tree could not be read, which is not the same answer as "not tagged".
+- A file that is cut short (no readable cross-reference table) and lacks an object the
+  structure tree refers to returns `tables` and `totalTables` as `null` with a `note`:
+  this is not a document without tables.
+- A JSON response cut at the length limit lists every page that has a table not returned in
+  `truncation.omittedPages`, including a page that is partly returned
+  (`truncation.partlyReturnedPages`); passing it as `pages` reaches all remaining tables.
+- colspan/rowspan are not honoured (cells are listed in source order).
+- Nested tables are not emitted separately (their text appears in the outer cell).
 
-例:
-- 改正通達 PDF から新旧対照表を取り出して差分を取る
-- 帳票（様式）の表を構造化データに変換する
+Examples:
+- Pull 新旧対照表 from a kaisei tsutatsu PDF for diffing
+- Convert 帳票 (form template) tables into structured data
 
 ::: details 呼び出し例 — 「この表を構造化して」
 - 実測: v0.15.0
@@ -920,42 +932,74 @@ Extract a tagged PDF's text in logical content order, with each piece labelled b
 
 ### 戻り値
 
-isTagged・文書の言語・論理コンテンツ順の要素のフラットなリスト。
-各要素は role・depth（ネスト。トップレベルは 0）・text・pages と、必要に応じて alt / label / rows / boxes / boxNote を持つ。
+isTagged, the document language, and a flat list of elements in logical content order.
+Each element has: role, depth (nesting; top level is 0), text, pages, and optionally
+alt / label / rows / boxes / boxNote.
 
-`scope` は、この答えの背後にある 2 つの読みのどちらが行われたかを言う —— 構造ツリーを読むことと、その下の文字が Unicode に変換できるかを観測すること（ISO 32000-2 §9.10.1）である。構造ツリーを読めなかったときは、`isTagged` と `elements` が `false` と `[]` ではなく `null` になる。「読んでいない」と「読んでタグが無かった」は別の答えである。
+`scope` says which of the two readings behind that answer were done — reading the structure tree, and observing whether the characters under it have a route to Unicode (ISO 32000-2 §9.10.1). When the structure tree could not be read, `isTagged` and `elements` are `null` rather than `false` and `[]`: "not read" and "read and found no tags" are different answers. The same holds for a file that is cut short (no readable cross-reference table) and lacks an object the structure tree refers to. A JSON response cut at the length limit lists every page that has an element not returned in `truncation.omittedPages`, including a page that is partly returned (`truncation.partlyReturnedPages`), and returns `extractability` only for the pages of the returned elements.
 
-リストは入れ子ではなく depth フィールド付きのフラット構造である — 深さ優先の行きがけ順 + depth で木は正確に符号化され、失われるものはない。例外は Table で、rows を持つ。表は二次元であり、depth では「2 行目の 3 列目」を表せないからである。
+The list is flat with a depth field rather than nested — a depth-first pre-order plus
+depth encodes the tree exactly, so nothing is lost. Table is the exception and carries
+rows, because a table is two-dimensional and depth cannot express "row 2, column 3".
 
-主な性質:
-- 順序は文書の構造ツリーの深さ優先走査で、ISO 32000-2 §14.8.2.5 が定義する論理コンテンツ順そのものである。
-- ページをまたぐ要素は 1 つの要素のまま（pages は配列）。改ページで分かれた段落は 2 つではなく 1 つの段落として返る。
-- ActualText があればグリフを置き換える（§14.9.4:「説明ではなく置換」）。Alt は alt に分けて報告され、text には決して入らない — テキストを持たない内容の説明であり（§14.9.3）、本文に漏れてはならない。
-- Lbl（リストの行頭記号や番号）は label に報告され、text には混ざらない。
-- 項目の中の入れ子のリストは、親の項目の直後に独自の L・LI の要素として返り、項目の text には決して畳まれない。項目の LBody の中にあるとき（ISO 32000-1 Table 336）は、LBody 自体を返さないので LI の 1 段下に置かれる。親の L の直接の子のとき（ISO 32000-2 §14.8.4.8.2）は LI と同じ段に置かれる。どちらの場合も、項目の pages と boxes は text と同じく、その項目自身のラベルと本文だけを覆う。入れ子の項目を覆うのは、入れ子の L 自身の pages と boxes である。
-- アーティファクト（ページ番号・柱）は除外される: §14.8.2.5 NOTE 3 が論理コンテンツ順の外に置いている。
+Key properties:
+- Order is a depth-first traversal of the document's structure tree, which is how
+  ISO 32000-2 §14.8.2.5 defines logical content order.
+- An element that spans pages stays ONE element (pages is an array). A paragraph
+  split across a page break is returned as one paragraph, not two.
+- ActualText replaces the glyphs when present (§14.9.4: "a replacement, not a
+  description"). Alt is reported separately in alt and never as text — it describes
+  content that has no text (§14.9.3), so it must not leak into the body.
+- Lbl (a list bullet or number) is reported in label, not mixed into text.
+- A list nested in an item is returned as its own L and LI elements right after the
+  parent item, never folded into the item's text. Inside the item's LBody (ISO 32000-1
+  Table 336) it sits one level below the LI, since LBody itself is not returned; as a
+  direct child of the parent L (ISO 32000-2 §14.8.4.8.2) it sits at the LI's level.
+  Either way the item's pages and boxes cover its own label and body only, like its text;
+  the nested L's own pages and boxes cover the nested items.
+- Artifacts (page numbers, running heads) are excluded: §14.8.2.5 NOTE 3 puts them
+  outside the logical content order.
 
-include_bbox 付き（「この段落はどこにあるか」に答え、注釈を置けるようにする）:
-各要素に boxes が付く — ページごとに 1 矩形。ページをまたぐ要素に単一の矩形は無いからである。各矩形は PDF 既定ユーザー空間（原点は左下・pt・正規化済み）の { page, rect: {x1,y1,x2,y2}, basis } で、pdf-writer-mcp の add_annotation がそのまま受け取る形 — 途中で座標系を解釈し直す必要はない。/Rotate やずれた /CropBox の影響も受けない。
+With includeBbox (answers "where is this paragraph?", so an annotation can be placed on it):
+Each element gains boxes — ONE RECTANGLE PER PAGE, because an element that spans pages
+has no single rectangle. Each is { page, rect: {x1,y1,x2,y2}, basis } in PDF default user
+space (origin bottom-left, pt, already normalised), which is exactly what pdf-writer-mcp
+add_annotation takes: no coordinate system has to be reinterpreted in between. /Rotate and
+a shifted /CropBox do not affect it.
 
-basis は主張の強さを示し、両者は同じ種類の主張ではない:
-  - layout-attribute-bbox — ファイルが要素について宣言する /BBox（ISO 32000-2 Table 379）。生成者による自己申告の幾何で、そのまま報告される。テキストを持たない内容ではこれが唯一の情報源。
-  - text-extent — 要素が持つテキストから実測した値: ベースライン原点とフォントの ascent/descent。つまり行ボックスであり、グリフの輪郭ではない。画像やベクター描画は寄与しない。
+basis says how strong the claim is, and the two are not the same kind of claim:
+  - layout-attribute-bbox — the /BBox the file DECLARES for the element (ISO 32000-2
+    Table 379). A statement by the producer about its own geometry, reported as-is.
+    This is the only source for content that has no text.
+  - text-extent — MEASURED from the text the element owns: baseline origin plus the
+    font's ascent/descent. That is the line box, not the glyph outlines. Images and
+    vector drawings contribute nothing to it.
 
-宣言された /BBox が中で実測されたテキストを覆わない場合、その食い違いは均されず boxNote で報告される。
+When a declared /BBox does not cover the text measured inside it, that disagreement is
+reported in boxNote rather than smoothed over.
 
-矩形を持たない要素は boxes を持たず、理由を述べる boxNote が付く — 画像 1 つを持つ Figure が典型である（§14.8.4.8.5: そのような要素は「BBox 属性を持つべき」）。「無い」は「大きさゼロ」ではなく、推測もしない。
+An element with no rectangle has no boxes and carries boxNote saying why — a Figure
+holding one image is the usual case (§14.8.4.8.5: such an element "should have a BBox
+attribute"). Absent is not zero-sized, and neither is guessed at.
 
-pages も渡したときは、boxes は範囲のページの分だけで、そのページの内容から測る。範囲の外にも続く要素（文書全体にわたる Document や Sect、次のページに続く段落）は、矩形を測らなかったページを boxesOmittedPages に pages の形で書く。その矩形が要るときは、それを pages に渡す。
+With pages as well, boxes cover the pages of the range only, measured from the content on
+those pages. An element that reaches past the range (a Document or Sect spanning the whole
+document, a paragraph continuing on the next page) lists the pages it was not measured on in
+boxesOmittedPages, in the form pages takes; pass them as pages to get those rectangles.
 
-タグなし PDF は理由付きの isTagged: false を返し、要素は返さない。座標からの推測は行わない — §14.8.2.5 NOTE 1 はページ順が論理順と一致するとは限らないと明記しており、推測は信頼できないからである。構造の足場を足すには pdf-writer-mcp の ensure_tagged を使って再試行すること。
+Untagged PDFs return isTagged: false with a reason and no elements. Nothing is guessed
+from coordinates — §14.8.2.5 NOTE 1 is explicit that page order need not match logical
+order, so a guess could not be trusted. To add a structure scaffold, use pdf-writer-mcp
+ensure_tagged and retry.
 
-例:
-- 文書のアウトラインを抽出: { filePath: "/doc.pdf", roles: ["H1","H2","H3"] }
-- リフロー/変換用に構造を保ったまま内容を取得: { filePath: "/doc.pdf" }
-- 特定の節のページのテキストを読む: { filePath: "/doc.pdf", pages: "4-6" }
-- 注釈を置く場所を探す:
-  { filePath: "/doc.pdf", roles: ["P"], includeBbox: true } → 矩形をそのまま pdf-writer-mcp の add_annotation へ。逆方向（差分が報告したオブジェクト番号 → 矩形）は locate_objects を使う。
+Examples:
+- Extract a document outline: { filePath: "/doc.pdf", roles: ["H1","H2","H3"] }
+- Get content for reflow / conversion, structure preserved: { filePath: "/doc.pdf" }
+- Read the text of a specific section's pages: { filePath: "/doc.pdf", pages: "4-6" }
+- Find where to put an annotation:
+  { filePath: "/doc.pdf", roles: ["P"], includeBbox: true } → hand a box straight to
+  pdf-writer-mcp add_annotation. To go the other way, from an object number a diff
+  reported to a rectangle, use locate_objects.
 
 ::: details 呼び出し例 — 「見出しと段落を論理読み順で、位置付きで」
 - 実測: v0.15.0

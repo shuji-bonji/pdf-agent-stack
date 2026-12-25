@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-reader-mcp v0.48.1 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-reader-mcp v0.49.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-reader-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-reader-mcp v0.48.1 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.48.1** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.49.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-reader).
@@ -544,6 +544,7 @@ Analyze the Tagged PDF structure tree for accessibility assessment.
 Whether the PDF is tagged, the structure tree hierarchy with roles, max nesting depth, total element count, and role distribution (e.g., Document, P, H1, Table, Figure).
 For an encrypted PDF whose key cannot be derived from the empty user password, isTagged and the counts are null and a note says why: the structure tree could not be read, which is not the same answer as "not tagged".
 scope.structureTree is { status: "read" }, or { status: "failed", code, reason } when the structure tree could not be read.
+When the file is cut short (no readable cross-reference table) and an object the structure tree refers to is not in the file, rootTag and the counts are null and scope.structureTree is { status: "failed", code: "INVALID_PDF", reason, missingObjects }: this is not a document without structure elements.
 
 Examples:
 - Check if a PDF is tagged for accessibility (PDF/UA)
@@ -850,6 +851,12 @@ Limitations:
 - An encrypted PDF whose key cannot be derived from the empty user password returns
   `isTagged`, `tables` and `totalTables` as `null` with a `note`: the structure
   tree could not be read, which is not the same answer as "not tagged".
+- A file that is cut short (no readable cross-reference table) and lacks an object the
+  structure tree refers to returns `tables` and `totalTables` as `null` with a `note`:
+  this is not a document without tables.
+- A JSON response cut at the length limit lists every page that has a table not returned in
+  `truncation.omittedPages`, including a page that is partly returned
+  (`truncation.partlyReturnedPages`); passing it as `pages` reaches all remaining tables.
 - colspan/rowspan are not honoured (cells are listed in source order).
 - Nested tables are not emitted separately (their text appears in the outer cell).
 
@@ -934,7 +941,7 @@ isTagged, the document language, and a flat list of elements in logical content 
 Each element has: role, depth (nesting; top level is 0), text, pages, and optionally
 alt / label / rows / boxes / boxNote.
 
-`scope` says which of the two readings behind that answer were done — reading the structure tree, and observing whether the characters under it have a route to Unicode (ISO 32000-2 §9.10.1). When the structure tree could not be read, `isTagged` and `elements` are `null` rather than `false` and `[]`: "not read" and "read and found no tags" are different answers.
+`scope` says which of the two readings behind that answer were done — reading the structure tree, and observing whether the characters under it have a route to Unicode (ISO 32000-2 §9.10.1). When the structure tree could not be read, `isTagged` and `elements` are `null` rather than `false` and `[]`: "not read" and "read and found no tags" are different answers. The same holds for a file that is cut short (no readable cross-reference table) and lacks an object the structure tree refers to. A JSON response cut at the length limit lists every page that has an element not returned in `truncation.omittedPages`, including a page that is partly returned (`truncation.partlyReturnedPages`), and returns `extractability` only for the pages of the returned elements.
 
 The list is flat with a depth field rather than nested — a depth-first pre-order plus
 depth encodes the tree exactly, so nothing is lost. Table is the exception and carries
