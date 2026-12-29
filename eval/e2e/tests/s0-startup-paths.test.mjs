@@ -3,14 +3,15 @@
  *
  * 各 OS で、4 サーバーが stdio で起動し、tools/list が inputSchema 付きのツールを返すことを確かめる。
  * あわせて、空白と日本語を含むフォルダー・ファイル名のパスを writer → reader → verify に渡す。
+ * 3 サーバーには、作業フォルダーを出力先（`PDF_OUTPUT_DIR`）として渡す。
  * Windows では、同じファイルを区切りを `/` にした書き方（`C:/...`）でも渡す。LLM がこの形で
  * パスを書くことがあるため。
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { SERVERS, serverVersion, start, WRITER_ENV, workDir } from '../lib.mjs';
+import { locations, SERVERS, serverVersion, start, startAll, WRITER_ENV, workDir } from '../lib.mjs';
 
 for (const key of Object.keys(SERVERS)) {
   test(`S0-${key} 起動して tools/list が inputSchema 付きのツールを返す`, async () => {
@@ -31,8 +32,9 @@ let reader;
 let verify;
 let work;
 before(async () => {
-  [writer, reader, verify] = await Promise.all([start('writer', WRITER_ENV), start('reader'), start('verify')]);
   work = workDir('s0');
+  const loc = locations(work.dir);
+  ({ writer, reader, verify } = await startAll({ writer: { ...WRITER_ENV, ...loc }, reader: loc, verify: loc }));
 });
 after(async () => {
   await Promise.all([writer?.close(), reader?.close(), verify?.close()]);
@@ -40,14 +42,22 @@ after(async () => {
 });
 
 test('S0-paths 空白と日本語を含むパスを、writer → reader → verify が同じファイルとして扱う', async () => {
-  const dir = join(work.dir, 'with space', '日本語 フォルダー');
-  mkdirSync(dir, { recursive: true });
-  const src = join(dir, '入力 ファイル.pdf');
-  const out = join(dir, '出力 ファイル.pdf');
-  const created = await writer.call('create_text_pdf', { text: 'spaced path', title: 'Before', outputPath: src });
+  // writer の outputFile は出力先（PDF_OUTPUT_DIR = work.dir）からの相対パス。無いフォルダーは writer が作る
+  const folder = 'with space/日本語 フォルダー';
+  const src = join(work.dir, 'with space', '日本語 フォルダー', '入力 ファイル.pdf');
+  const out = join(work.dir, 'with space', '日本語 フォルダー', '出力 ファイル.pdf');
+  const created = await writer.call('create_text_pdf', {
+    text: 'spaced path',
+    title: 'Before',
+    outputFile: `${folder}/入力 ファイル.pdf`,
+  });
   assert.equal(created.isError, false, created.text);
 
-  const written = await writer.call('set_metadata', { inputPath: src, outputPath: out, title: 'Spaced Path' });
+  const written = await writer.call('set_metadata', {
+    inputPath: src,
+    outputFile: `${folder}/出力 ファイル.pdf`,
+    title: 'Spaced Path',
+  });
   assert.equal(written.isError, false, written.text);
 
   const forms = [out];

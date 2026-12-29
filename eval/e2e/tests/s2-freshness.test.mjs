@@ -7,15 +7,16 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { checkFreshness } from '../freshness.mjs';
-import { start, WRITER_ENV, workDir } from '../lib.mjs';
+import { locations, startAll, WRITER_ENV, workDir } from '../lib.mjs';
 
 let writer;
 let reader;
 let verify;
 let work;
 before(async () => {
-  [writer, reader, verify] = await Promise.all([start('writer', WRITER_ENV), start('reader'), start('verify')]);
   work = workDir('s2');
+  const loc = locations(work.dir);
+  ({ writer, reader, verify } = await startAll({ writer: { ...WRITER_ENV, ...loc }, reader: loc, verify: loc }));
 });
 after(async () => {
   await Promise.all([writer?.close(), reader?.close(), verify?.close()]);

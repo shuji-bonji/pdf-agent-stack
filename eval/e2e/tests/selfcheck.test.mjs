@@ -8,17 +8,19 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { checkFreshness, staleProxy } from '../freshness.mjs';
-import { start, WRITER_ENV, workDir } from '../lib.mjs';
+import { locations, startAll, WRITER_ENV, workDir } from '../lib.mjs';
 
 let writer;
 let reader;
 let verify;
 let work;
 before(async () => {
-  writer = await start('writer', WRITER_ENV);
-  reader = staleProxy(await start('reader'));
-  verify = staleProxy(await start('verify'));
   work = workDir('self');
+  const loc = locations(work.dir);
+  const conns = await startAll({ writer: { ...WRITER_ENV, ...loc }, reader: loc, verify: loc });
+  writer = conns.writer;
+  reader = staleProxy(conns.reader);
+  verify = staleProxy(conns.verify);
 });
 after(async () => {
   await Promise.all([writer?.close(), reader?.close(), verify?.close()]);

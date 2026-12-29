@@ -7,7 +7,7 @@
  * - `PDF_E2E_<KEY>_DIR=<dir>`: そのサーバーだけ別の置き場（dist と node_modules を持つ dir）
  *   KEY は READER / WRITER / VERIFY / SPEC
  */
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -40,21 +40,63 @@ export function serverVersion(key) {
 }
 
 /**
+ * どのサーバーにも渡す環境変数。テストを動かす人の設定がテストに混ざらないようにする。
+ *
+ * reader・verify・writer は、読み書きしてよいフォルダーを `PDF_INPUT_DIRS`・`PDF_OUTPUT_DIR` か
+ * 設定ファイル（既定は `~/.config/pdf-agent-stack/config.json`）から読む（writer 0.35.0・
+ * reader 0.36.0・verify 0.36.0 から）。手元にその設定ファイルがあると結果が変わるので、
+ * 設定ファイルの場所を存在しないパスに向け、フォルダーはテストごとに `locations(dir)` で渡す。
+ */
+const ISOLATED_ENV = {
+  PDF_AGENT_STACK_CONFIG: join(HERE, 'no-such-config', 'config.json'),
+  PDF_INPUT_DIRS: undefined,
+  PDF_OUTPUT_DIR: undefined,
+  PDF_WRITER_ALLOWED_DIRS: undefined,
+  PDF_READER_PRIVATE_HOSTS: undefined,
+  PDF_VERIFY_PRIVATE_HOSTS: undefined,
+};
+
+/**
+ * `dir` を出力先（`PDF_OUTPUT_DIR`）にする環境変数。writer はここに書き、reader・verify・writer は
+ * ここを読める。`start(key, locations(work.dir))` のように渡す。
+ */
+export function locations(dir) {
+  return { PDF_OUTPUT_DIR: dir };
+}
+
+/**
  * サーバーを stdio で起動し、`call(name, args)` を持つ接続を返す。
  * `call` は `{ isError, text, json }` を返す（json は本文が JSON のときだけ）。
+ * 起動できなかったときは、置き場とサーバーの標準エラー出力を書いた例外を投げる。
  */
 export async function start(key, env = {}) {
+  const entry = join(serverDir(key), 'dist', 'index.js');
+  if (!existsSync(entry)) {
+    const how = process.env.PDF_E2E_LOCAL || process.env[`PDF_E2E_${key.toUpperCase()}_DIR`]
+      ? 'そのフォルダーでサーバーをビルドしてください。'
+      : 'eval/e2e で `npm run setup` を実行してください。`npm ci`（`npm install`）だけではサーバーは入りません。';
+    throw new Error(`${SERVERS[key]} が入っていません（${entry} が無い）。${how}`);
+  }
   const client = new Client({ name: 'pdf-agent-stack-e2e', version: '0' });
-  const merged = { ...process.env, ...env };
+  const merged = { ...process.env, ...ISOLATED_ENV, ...env };
   for (const [k, v] of Object.entries(merged)) if (v === undefined) delete merged[k];
-  await client.connect(
-    new StdioClientTransport({
-      command: process.execPath,
-      args: [join(serverDir(key), 'dist', 'index.js')],
-      env: merged,
-      stderr: 'ignore',
-    }),
-  );
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [entry],
+    env: merged,
+    stderr: 'pipe',
+  });
+  // 標準エラー出力は読み続けて末尾だけ持つ（読まないと、出力の多いサーバーが止まる）
+  let stderrTail = '';
+  transport.stderr?.on('data', (chunk) => {
+    stderrTail = (stderrTail + chunk.toString('utf8')).slice(-4000);
+  });
+  try {
+    await client.connect(transport);
+  } catch (e) {
+    const detail = stderrTail.trim() === '' ? '（出力なし）' : `\n${stderrTail.trim()}`;
+    throw new Error(`${SERVERS[key]} が起動しませんでした（${entry}）: ${e.message}\nサーバーの標準エラー出力: ${detail}`, { cause: e });
+  }
   return {
     async call(name, args) {
       const result = await client.callTool({ name, arguments: args });
@@ -80,9 +122,26 @@ export async function start(key, env = {}) {
   };
 }
 
-/** 使い捨ての作業フォルダー。`done()` で消す */
+/**
+ * 複数のサーバーを並べて起動する。`startAll({ writer: env, reader: env })` は `{ writer, reader }` を返す。
+ * 1 つでも起動できなければ、起動できた分を閉じてから例外を投げる（閉じないと、残った子プロセスが
+ * テストのプロセスを終わらせず、`node --test` が止まったままになる）。
+ */
+export async function startAll(envs) {
+  const keys = Object.keys(envs);
+  const settled = await Promise.allSettled(keys.map((key) => start(key, envs[key])));
+  const failed = settled.find((r) => r.status === 'rejected');
+  if (failed) {
+    await Promise.all(settled.map((r) => (r.status === 'fulfilled' ? r.value.close() : undefined)));
+    throw failed.reason;
+  }
+  return Object.fromEntries(keys.map((key, i) => [key, settled[i].value]));
+}
+
+/** 使い捨ての作業フォルダー（実際のパス）。`done()` で消す */
 export function workDir(prefix) {
-  const dir = mkdtempSync(join(tmpdir(), `pdf-e2e-${prefix}-`));
+  // サーバーはリンクを解いた実際のパスで答える（macOS の /var → /private/var）ので、こちらも解いておく
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `pdf-e2e-${prefix}-`)));
   return { dir, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 

@@ -9,15 +9,16 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { start, WRITER_ENV, workDir } from '../lib.mjs';
+import { locations, startAll, WRITER_ENV, workDir } from '../lib.mjs';
 
 let writer;
 let reader;
 let verify;
 let work;
 before(async () => {
-  [writer, reader, verify] = await Promise.all([start('writer', WRITER_ENV), start('reader'), start('verify')]);
   work = workDir('s1');
+  const loc = locations(work.dir);
+  ({ writer, reader, verify } = await startAll({ writer: { ...WRITER_ENV, ...loc }, reader: loc, verify: loc }));
 });
 after(async () => {
   await Promise.all([writer?.close(), reader?.close(), verify?.close()]);
@@ -33,7 +34,7 @@ test('S1 書く → 読み戻す → 採点する → 同じパスに書き直�
     title: 'Invoice',
     tagged: true,
     lang: 'en',
-    outputPath: out,
+    outputFile: 'published.pdf',
   });
   assert.equal(created.isError, false, created.text);
 
@@ -56,7 +57,12 @@ test('S1 書く → 読み戻す → 採点する → 同じパスに書き直�
   assert.equal(scored1.isError, false, scored1.text);
 
   // Phase 4: 同じパスに書き直す
-  const rewritten = await writer.call('set_metadata', { inputPath: out, outputPath: out, title: 'Invoice (rev 2)' });
+  const rewritten = await writer.call('set_metadata', {
+    inputPath: out,
+    outputFile: 'published.pdf',
+    overwrite: true,
+    title: 'Invoice (rev 2)',
+  });
   assert.equal(rewritten.isError, false, rewritten.text);
   const size = statSync(out).size;
 

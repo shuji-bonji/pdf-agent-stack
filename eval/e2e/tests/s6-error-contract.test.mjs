@@ -15,8 +15,12 @@
  *
  * SDK が前段で落とす入力検証の失敗（宣言に無いキーなど）は、この形の対象外（§2.11、
  * 2026-08-27 決定・2026-11-04 再確認）。そのため「SDK の文言のまま返る」ことを確かめる。
- * 失敗の入力が SDK の前段で落ちた場合（`Input validation error` で始まる）は、
- * ハンドラの失敗ではないので、その旨を出力して形の検査はしない。
+ * ファイルの失敗の入力は、宣言どおりの引数だけで作る。それが SDK の前段で落ちた場合
+ * （`Input validation error` で始まる）は、テストの引数がサーバーの宣言より古いので、テストを落とす
+ * （writer 0.35.0 で `outputPath` が外れた後、writer の 4 件が前段で落ちたまま通っていた）。
+ *
+ * reader・verify・writer には、作業フォルダーを出力先（`PDF_OUTPUT_DIR`）として渡す
+ * （writer 0.35.0・reader 0.35.0・verify 0.36.0 から、設定したフォルダーの中だけを読み書きする）。
  */
 import assert from 'node:assert/strict';
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,7 +30,7 @@ import { createServer as createNetServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { start, WRITER_ENV, workDir } from '../lib.mjs';
+import { locations, start, startAll, WRITER_ENV, workDir } from '../lib.mjs';
 
 /** family の共通語彙（§2.3） */
 const COMMON = new Set([
@@ -96,7 +100,9 @@ export function contractViolations(server, res) {
 }
 
 let work;
+let outside;
 let conns;
+let unset;
 let files;
 let specStartError;
 
@@ -114,8 +120,19 @@ before(async () => {
   };
   writeFileSync(files.notPdf, 'This is a text file, not a PDF.\n');
   writeFileSync(files.empty, '');
-  const [reader, writer, verify] = await Promise.all([start('reader'), start('writer', WRITER_ENV), start('verify')]);
-  conns = { reader, writer, verify };
+  // 設定したフォルダーの外にある、実在する PDF でないファイル
+  outside = workDir('s6-outside');
+  files.outside = join(outside.dir, 'outside.pdf');
+  writeFileSync(files.outside, 'outside the folders\n');
+  const loc = locations(work.dir);
+  conns = await startAll({
+    // read_url は公開のアドレスにだけつなぐ（reader 0.33.0）。127.0.0.1 に立てたサーバーを使うので許す
+    reader: { ...loc, PDF_READER_PRIVATE_HOSTS: '127.0.0.1' },
+    writer: { ...WRITER_ENV, ...loc },
+    verify: loc,
+  });
+  // フォルダーを設定していないサーバー（lib.mjs が設定ファイルも読ませない）
+  unset = await startAll({ reader: {}, writer: WRITER_ENV, verify: {} });
   // spec が起動できないとき（ネイティブ部品の無い環境など）でも、ほかの 3 サーバーは測る。
   // spec のテストは、起動の失敗をそのまま落ちる理由として返す
   try {
@@ -126,40 +143,52 @@ before(async () => {
   }
 });
 after(async () => {
-  await Promise.all(Object.values(conns ?? {}).map((c) => c?.close()));
+  await Promise.all([...Object.values(conns ?? {}), ...Object.values(unset ?? {})].map((c) => c?.close()));
   work?.done();
+  outside?.done();
 });
 
 /** ファイルを 1 つ受け取るツールを、サーバーごとに 1 つ */
 const FILE_TOOL = {
   reader: (p) => ['get_page_count', { filePath: p }],
   verify: (p) => ['identify_conformance', { filePath: p, responseFormat: 'json' }],
-  writer: (p) => ['rotate_pages', { inputPath: p, rotation: 90, outputPath: join(work.dir, 'rotated.pdf') }],
+  writer: (p) => ['rotate_pages', { inputPath: p, rotation: 90, outputFile: 'rotated.pdf' }],
 };
 
-/** 同じ状況に返すべき共通語彙のコード */
+/**
+ * 同じ状況に返すべき共通語彙のコードと、場所の検査で断ったときの `detail.reason`。
+ * 相対パスは、設定したフォルダーを基準に探す（見つからなければ `DOC_NOT_FOUND`）。
+ * 0.34 系までは相対パスそのものを `INVALID_ARGUMENT` で断っていた。
+ */
 const FILE_CASES = [
-  ['missing', 'DOC_NOT_FOUND', '存在しないパス'],
-  ['notPdf', 'INVALID_PDF', 'PDF でないファイル'],
-  ['empty', 'INVALID_PDF', '0 バイトのファイル'],
-  ['relative', 'INVALID_ARGUMENT', '相対パス'],
+  ['missing', 'DOC_NOT_FOUND', '存在しないパス', undefined],
+  ['notPdf', 'INVALID_PDF', 'PDF でないファイル', undefined],
+  ['empty', 'INVALID_PDF', '0 バイトのファイル', undefined],
+  ['relative', 'DOC_NOT_FOUND', 'どのフォルダーにも無い相対パス', 'NOT_FOUND_IN_LOCATIONS'],
+  ['outside', 'INVALID_ARGUMENT', '設定したフォルダーの外のパス', 'OUTSIDE_LOCATIONS'],
 ];
 
+async function checkFileCase(server, connection, file, expected, label, reason) {
+  const [tool, args] = FILE_TOOL[server](files[file]);
+  const res = await connection.call(tool, args);
+  assert.doesNotMatch(
+    res.text,
+    SDK_STAGE,
+    `${server} ${tool} ${label}: SDK の入力検証で落ちた。テストの引数がサーバーの宣言と合っていない`,
+  );
+  const violations = contractViolations(server, res);
+  if (res.json?.code !== expected) violations.push(`code が \`${res.json?.code}\`（同じ状況の共通語彙は \`${expected}\`）`);
+  if (reason !== undefined && res.json?.detail?.reason !== reason)
+    violations.push(`detail.reason が ${res.json?.detail?.reason}（${reason} を期待）`);
+  assert.deepEqual(violations, [], `${server} ${tool} ${label}\n本文: ${res.text.slice(0, 400)}`);
+}
+
 for (const server of Object.keys(FILE_TOOL)) {
-  for (const [file, expected, label] of FILE_CASES) {
-    test(`S6-${server} ${label} → ${expected}`, async () => {
-      const [tool, args] = FILE_TOOL[server](files[file]);
-      const res = await conn(server).call(tool, args);
-      if (SDK_STAGE.test(res.text)) {
-        console.log(`${server} ${tool} ${label}: SDK の入力検証で落ちた（§2.3 の対象外）: ${res.text.slice(0, 160)}`);
-        assert.equal(res.isError, true);
-        return;
-      }
-      const violations = contractViolations(server, res);
-      if (res.json?.code !== expected) violations.push(`code が \`${res.json?.code}\`（同じ状況の共通語彙は \`${expected}\`）`);
-      assert.deepEqual(violations, [], `${server} ${tool} ${label}\n本文: ${res.text.slice(0, 400)}`);
-    });
+  for (const [file, expected, label, reason] of FILE_CASES) {
+    test(`S6-${server} ${label} → ${expected}`, () => checkFileCase(server, conn(server), file, expected, label, reason));
   }
+  test(`S6-${server} フォルダーを設定していない → INVALID_ARGUMENT（LOCATIONS_NOT_SET）`, () =>
+    checkFileCase(server, unset[server], 'missing', 'INVALID_ARGUMENT', 'フォルダーを設定していない', 'LOCATIONS_NOT_SET'));
 }
 
 /**
@@ -279,12 +308,12 @@ test('S6-reader 読み取り権限の無いファイル → INVALID_ARGUMENT（P
 
 test('S6-writer 出力のフォルダーの位置にファイルがある → INVALID_ARGUMENT で出力のパスを名指す', async () => {
   const input = join(work.dir, 'writer-input.pdf');
-  const made = await conn('writer').call('create_text_pdf', { text: 'S6', outputPath: input });
+  const made = await conn('writer').call('create_text_pdf', { text: 'S6', outputFile: 'writer-input.pdf' });
   assert.equal(made.isError, false, made.text);
   const blocker = join(work.dir, 'a-file.txt');
   writeFileSync(blocker, 'not a folder\n');
   const outputPath = join(blocker, 'out.pdf');
-  const res = await conn('writer').call('rotate_pages', { inputPath: input, rotation: 90, outputPath });
+  const res = await conn('writer').call('rotate_pages', { inputPath: input, rotation: 90, outputFile: 'a-file.txt/out.pdf' });
   const violations = contractViolations('writer', res);
   if (res.json?.code !== 'INVALID_ARGUMENT') violations.push(`code が \`${res.json?.code}\`（INVALID_ARGUMENT を期待）`);
   if (res.json?.retryable !== true) violations.push(`retryable が ${res.json?.retryable}（true を期待）`);
@@ -321,7 +350,7 @@ test('S6-spec 知らない spec の id → INVALID_ARGUMENT（retryable: true）
 const UNKNOWN_KEY = {
   reader: ['get_page_count', { filePath: '/tmp/x.pdf', no_such_arg: 1 }],
   verify: ['identify_conformance', { filePath: '/tmp/x.pdf', no_such_arg: 1 }],
-  writer: ['rotate_pages', { inputPath: '/tmp/x.pdf', rotation: 90, outputPath: '/tmp/y.pdf', no_such_arg: 1 }],
+  writer: ['rotate_pages', { inputPath: '/tmp/x.pdf', rotation: 90, outputFile: 'y.pdf', no_such_arg: 1 }],
   spec: ['get_section', { section: '7.1', no_such_arg: 1 }],
 };
 for (const [server, [tool, args]] of Object.entries(UNKNOWN_KEY)) {

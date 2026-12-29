@@ -1,7 +1,8 @@
 /**
  * S2（鮮度）の検査の本体。selfcheck からも使うので、テストと分けて置く。
  *
- * 1 回読んだ PDF を writer で同じパスに 3 回書き直し（メタデータ → 注釈 → 結合）、
+ * `dir` は 3 サーバーの出力先（`PDF_OUTPUT_DIR`）であること。
+ * 1 回読んだ PDF を writer で同じパスに 3 回書き直し（メタデータ → 注釈 → 結合。`overwrite: true`）、
  * 同じ reader / verify のプロセスで読み直す。2 回目の答えが書き直した後の内容で
  * なければ、その食い違いを 1 行ずつ返す（空の配列 = 問題なし）。
  */
@@ -13,8 +14,12 @@ export async function checkFreshness({ writer, reader, verify, dir }) {
   const b = join(dir, 'b.pdf');
   const problems = [];
 
-  await writer.call('create_text_pdf', { text: 'freshness round 1', title: 'Round 1', outputPath: a });
-  await writer.call('create_text_pdf', { text: 'second document page', title: 'B', outputPath: b });
+  const c1 = await writer.call('create_text_pdf', { text: 'freshness round 1', title: 'Round 1', outputFile: 'a.pdf' });
+  const c2 = await writer.call('create_text_pdf', { text: 'second document page', title: 'B', outputFile: 'b.pdf' });
+  for (const c of [c1, c2]) {
+    // 検体を作れなければ、後の検査は何も示さない。食い違いの報告と混ぜずに止める
+    if (c.isError) throw new Error(`writer の create_text_pdf が失敗した: ${c.text.slice(0, 300)}`);
+  }
 
   const meta1 = (await reader.call('get_metadata', { filePath: a, responseFormat: 'json' })).json;
   const ann1 = (await reader.call('inspect_annotations', { filePath: a, responseFormat: 'json' }))
@@ -25,16 +30,17 @@ export async function checkFreshness({ writer, reader, verify, dir }) {
   }
   if (ann1?.totalAnnotations !== 0) problems.push('1 回目の注釈が 0 でない');
 
-  const w1 = await writer.call('set_metadata', { inputPath: a, outputPath: a, title: 'Round 2' });
+  const w1 = await writer.call('set_metadata', { inputPath: a, outputFile: 'a.pdf', overwrite: true, title: 'Round 2' });
   const w2 = await writer.call('add_annotation', {
     inputPath: a,
-    outputPath: a,
+    outputFile: 'a.pdf',
+    overwrite: true,
     page: 1,
     type: 'text',
     rect: { x1: 100, y1: 700, x2: 120, y2: 720 },
     contents: 'added after first read',
   });
-  const w3 = await writer.call('merge_pdfs', { inputPaths: [a, b], outputPath: a });
+  const w3 = await writer.call('merge_pdfs', { inputPaths: [a, b], outputFile: 'a.pdf', overwrite: true });
   for (const [name, w] of [
     ['set_metadata', w1],
     ['add_annotation', w2],

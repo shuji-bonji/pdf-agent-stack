@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { pdfiumDir, start, workDir, writeMinimalPdf } from '../lib.mjs';
+import { locations, pdfiumDir, start, workDir, writeMinimalPdf } from '../lib.mjs';
 
 const pdfium = pdfiumDir();
 
@@ -21,7 +21,7 @@ test('S3 部品が無い状態で render_page を呼んだ後に部品を入れ�
   renameSync(pdfium, aside);
   let reader;
   try {
-    reader = await start('reader');
+    reader = await start('reader', locations(work.dir));
     const first = await reader.call('render_page', { filePath: pdf, pages: '1' });
     assert.equal(first.isError, true, '部品を外したのに描画した（外し方が効いていない）');
     assert.match(first.text, /@hyzyla\/pdfium/);

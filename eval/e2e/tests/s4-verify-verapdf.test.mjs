@@ -10,14 +10,14 @@ import assert from 'node:assert/strict';
 import { chmodSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { start, workDir, writeMinimalPdf } from '../lib.mjs';
+import { locations, start, workDir, writeMinimalPdf } from '../lib.mjs';
 
 test('S4 veraPDF が無い状態で validate_conformance を呼んだ後に置くと、同じプロセスの次の呼び出しで見つける', { skip: process.platform === 'win32' }, async () => {
   const work = workDir('s4');
   const pdf = join(work.dir, 'doc.pdf');
   const exe = join(work.dir, 'verapdf');
   writeMinimalPdf(pdf, 1);
-  const verify = await start('verify', { PDF_VERIFY_VERAPDF: exe });
+  const verify = await start('verify', { ...locations(work.dir), PDF_VERIFY_VERAPDF: exe });
   try {
     const args = { filePath: pdf, flavour: 'pdfa-2b', responseFormat: 'json' };
     const first = await verify.call('validate_conformance', args);
