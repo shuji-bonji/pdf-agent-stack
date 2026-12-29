@@ -12,13 +12,17 @@ name: E2E OS matrix (trial 2026-11 E5)
 
 on:
   workflow_dispatch:
+    inputs:
+      node-version:
+        description: Node.js の版（22・24・26 など）。Node.js の版で結果が変わった例は e2e.yml の冒頭にある
+        default: '22'
 
 permissions:
   contents: read
 
 jobs:
   e2e:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }} / Node.js ${{ inputs.node-version }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -39,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ inputs.node-version }}
       - run: npm ci --no-audit --no-fund
 
       - run: npm run setup

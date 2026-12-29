@@ -3,6 +3,10 @@ name: E2E (write-then-read)
 # 4 サーバーを stdio で起動し、「書いてから読む」と「起動中に環境を変える」を確かめる（#44）。
 # 起動するのは stack.json の公開版（eval/e2e/setup.mjs が入れる）。
 # 期待値は緩めない。直っていない不具合は、落ちるテストのまま残す。
+#
+# Node.js は 22・24・26 で回す。Node.js の版で結果が変わった例がある: pdf-reader-mcp 0.53.0 までは、
+# 起動中に入れた描画の部品を Node.js 24 以降で見つけず、S3 が落ちた（Node.js 22 だけで回していた間は
+# 緑のままだった。shuji-bonji/pdf-reader-mcp#157）。落ちた版は落ちたまま残す（fail-fast: false）。
 
 on:
   schedule:
@@ -14,7 +18,12 @@ permissions:
 
 jobs:
   e2e:
+    name: Node.js ${{ matrix.node-version }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
     defaults:
       run:
         working-directory: eval/e2e
@@ -22,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
       - run: npm ci
       - run: npm run setup
       - run: npm test

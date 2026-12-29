@@ -65,6 +65,10 @@ S6 の writer の 4 件（存在しないパスなど）は、`outputPath` が S
 
 公開版（reader 0.53.0・writer 0.44.1・verify 0.50.0・spec 0.15.0）で、linux-x64・Node.js 22 の 45 件のうち 44 件が通り、1 件（読み取り権限の無いファイル。root では `chmod 000` が読み取りを止めない）を飛ばしました。
 
+### Node.js の版で S3 の結果が変わる（2026-12-29）
+
+同じ公開版（reader 0.53.0）でも、Node.js 24.24.0・25.9.0・26.15.1 では S3 が落ちます（22.24.0 では通ります）。Node.js 24 以降は、パッケージが無かったことをスレッドごとに覚えるので、reader が起動中に入れた `@hyzyla/pdfium` を見つけません。reader の修正は [pdf-reader-mcp の PR 157](https://github.com/shuji-bonji/pdf-reader-mcp/pull/157) です。CI が Node.js 22 だけだったので緑のままでした。`e2e.yml` を Node.js 22・24・26 で回すようにし、`e2e-os-matrix.yml` は起動するときに Node.js の版を選べるようにしました。
+
 ## 2026-11-06 の結果（S6）
 
 9 件の Issue を直した公開版（reader 0.21.0・writer 0.23.3 → 0.24.0・verify 0.35.0・spec 0.14.0）に向けて、S6 に 3 件を足しました。ファイルシステムのエラー（reader の読み取り権限の無いファイル、writer の書けない出力先）と、spec の知らない `spec` の id です。公開版では 26 件すべて通りました。足した 3 件は、前の版（reader 0.20.1・writer 0.23.3・spec 0.13.0。`PDF_E2E_<KEY>_DIR`）に向けると 3 件とも落ち、残りの 23 件は通りました。reader の件は、Windows と root では `chmod 000` が読み取りを止めないので飛ばします。同じ日に S0・S1・S2・S5 も公開版で 10 件すべて通りました。
