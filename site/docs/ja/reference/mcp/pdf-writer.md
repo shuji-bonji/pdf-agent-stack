@@ -1,5 +1,5 @@
 ---
-description: "pdf-writer-mcp v0.44.1 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
+description: "pdf-writer-mcp v0.45.0 の全 20 ツールの引数・型・既定値・戻り値（tools/list から自動生成）"
 ---
 
 # pdf-writer-mcp — ツールリファレンス
@@ -7,7 +7,7 @@ description: "pdf-writer-mcp v0.44.1 の全 20 ツールの引数・型・既定
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-**v0.44.1** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
+**v0.45.0** の `tools/list` ハンドシェイクから自動生成（20 ツール）。手で編集しない — 再生成は `node scripts/generate-reference.mjs`。日本語訳は翻訳メモリ（scripts/i18n）から適用され、原文が更新された項目は同期されるまで英語で表示される。
 :::
 
 **このページは自動生成リファレンス** — 全ツールの引数・型・既定値・戻り値を `tools/list`（正典 = サーバー実装）から写したもの。責務・設計思想・使いどころの解説は[解説ページ](/ja/mcp/pdf-writer)へ。
@@ -236,7 +236,7 @@ Info 辞書だけを変えて XMP と食い違わないようにします。`tit
 
 **Merge PDFs**
 
-Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -300,7 +300,7 @@ XMP の pdfaid / pdfuaid はコピーせず落とします。名乗ったまま�
 
 **Split PDF**
 
-Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -326,7 +326,7 @@ Split a PDF into multiple files by page range. Each element of ranges becomes on
 
 **Extract Pages**
 
-Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -387,7 +387,7 @@ Create a new PDF containing only the given pages. The given order is preserved, 
 
 **Delete Pages**
 
-Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 
@@ -417,7 +417,7 @@ Create a new PDF with the given pages removed. Deleting every page is an error. 
 
 **Reorder Pages**
 
-Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### 引数
 

@@ -7,32 +7,32 @@
   },
   {
     "key": "merge_pdfs|prose",
-    "src": "1d0baf3a722e37c4617ab0db0fa967d1",
-    "en": "Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — \"2.0\" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.",
+    "src": "2de797d91f9848d466e636b32ea9f5cf",
+    "en": "Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — \"2.0\" is an explicit conversion, and versions are never lowered. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.",
     "stale": true
   },
   {
     "key": "split_pdf|prose",
-    "src": "89719d3a9f04d673013107de0d4c7244",
-    "en": "Split a PDF into multiple files by page range. Each element of ranges becomes one file, named \"<prefix>1.pdf\", \"<prefix>2.pdf\", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.",
+    "src": "878e3c4a13a1e278816ac4be7c69777e",
+    "en": "Split a PDF into multiple files by page range. Each element of ranges becomes one file, named \"<prefix>1.pdf\", \"<prefix>2.pdf\", and so on. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.",
     "stale": true
   },
   {
     "key": "extract_pages|prose",
-    "src": "8151d9623d91093e87f929ef9f8a1395",
-    "en": "Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.",
+    "src": "190eeecee7b697a282cddf1caa9ab014",
+    "en": "Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.",
     "stale": true
   },
   {
     "key": "delete_pages|prose",
-    "src": "a4fccaa3df7b555d057843b840eda3c1",
-    "en": "Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.",
+    "src": "f204b7997e5e6bdababd0906312c4017",
+    "en": "Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.",
     "stale": true
   },
   {
     "key": "reorder_pages|prose",
-    "src": "198e2215123b11645fe2eccd9b361dfc",
-    "en": "Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.",
+    "src": "890e8d5a09514b3b3e6a2978b7d8e701",
+    "en": "Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.",
     "stale": true
   },
   {

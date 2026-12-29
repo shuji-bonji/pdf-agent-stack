@@ -1,5 +1,5 @@
 ---
-description: "Tools reference for pdf-writer-mcp v0.44.1 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
+description: "Tools reference for pdf-writer-mcp v0.45.0 — parameters, types, defaults and returns of all 20 tools, generated from the server's tools/list."
 ---
 
 # pdf-writer-mcp — Tools Reference
@@ -7,7 +7,7 @@ description: "Tools reference for pdf-writer-mcp v0.44.1 — parameters, types, 
 <!-- GENERATED FILE — do not edit. Parameters and returns: the server. Worked examples: scripts/reference-examples/. -->
 
 ::: info
-Auto-generated from the `tools/list` handshake of **v0.44.1** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
+Auto-generated from the `tools/list` handshake of **v0.45.0** (20 tools). Do not edit by hand — regenerate with `node scripts/generate-reference.mjs`.
 :::
 
 **This page is the generated reference** — every tool's parameters, types, defaults and returns, transcribed from the server's `tools/list` (the source of truth is the server itself). For the server's responsibilities, boundaries and how to use it, see the [guide page](/mcp/pdf-writer).
@@ -236,7 +236,7 @@ To keep signatures, pass `preserveSignatures: true` (incremental update). Set `a
 
 **Merge PDFs**
 
-Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Merge multiple PDFs into one, in the given order. Document metadata is carried over from the first file. The output keeps the version of the inputs; when they mix PDF 2.0 and PDF 1.x the call is refused unless pdfVersion is given — "2.0" is an explicit conversion, and versions are never lowered. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -300,7 +300,7 @@ pdfaid / pdfuaid in XMP is dropped rather than copied. A file that still claims 
 
 **Split PDF**
 
-Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Split a PDF into multiple files by page range. Each element of ranges becomes one file, named "`<prefix>`1.pdf", "`<prefix>`2.pdf", and so on. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -326,7 +326,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Extract Pages**
 
-Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Create a new PDF containing only the given pages. The given order is preserved, so extraction doubles as reordering. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -387,7 +387,7 @@ Omitting it returns the whole PDF as base64 and will overflow the chat. `outputF
 
 **Delete Pages**
 
-Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Create a new PDF with the given pages removed. Deleting every page is an error. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
@@ -417,7 +417,7 @@ This is not a signature-preserving operation. Set `allowBreakingSignatures: true
 
 **Reorder Pages**
 
-Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document, so document-level information (tagged structure, XMP, attachments, AcroForm, bookmarks, etc.) is not carried over. Anything lost is reported in warnings, together with how to restore it.
+Reorder pages. order must list every page exactly once, in the new order. Pages are copied into a new document. Attachments, /Lang, /ViewerPreferences and /OutputIntents are carried over; the tagged structure, AcroForm, bookmarks and page labels are not. Anything lost is reported in warnings, together with how to restore it.
 
 ### Parameters
 
