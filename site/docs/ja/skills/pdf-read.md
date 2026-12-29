@@ -28,16 +28,17 @@ graph LR
 | 0 測る | `summarize`（JSON）: ページ数・タグ・暗号化・ページごとの抽出可能性・reader 自身の `next` 提案 |
 | 1 分岐 | 暗号化 → 鍵を導けたかで分かれる。利用者パスワードが空の文書は reader が復号して読むので、停止せずに進み、暗号化されていたことを Read Report に書く。空でない文書は `isError`（`code: "ENCRYPTED_PDF"`）が返るので停止 / 読めないページ → Phase 4 / タグ付き → Phase 2 / それ以外 → Phase 3 |
 | 2 構造ツリーで読む | `extract_structured_text`（論理順・本物の見出し）・`extract_tables`（ページ跨ぎの表も 1 つ） |
-| 3 検索して絞ってから読む | 50 ページ超は `search_text` で絞ってから、明示の pages で `read_text`。タグなし多段組は `splitColumns`、帳票は `compactWhitespace` |
+| 3 検索して絞ってから読む | 50 ページ超のとき、または目的が「〜について書いてある箇所」の抽出のときは、`summarize` の `next` が空でも `search_text` から入り、ヒットしたページとその前後 1 ページを明示の `pages` で `read_text`。タグなし多段組は `splitColumns`、帳票は `compactWhitespace` |
 | 4 画像にして読む | `render_page`（PDFium-WASM）でページを描画し、視覚で読む。Report には「ページ画像からの読み取り」と明記 |
-| 5 Read Report | 読んだ範囲・使った読み方（2〜4 のどれか）・抽出可能性の集計・**読めなかった箇所とその理由**・切り詰めの有無 |
+| 5 Read Report | 読んだ範囲・経路（構造・絞り込み・画像・混在）・使ったツール・抽出可能性の集計・**読めなかった箇所とその理由**・切り詰めの有無 |
 
 ## Read Report
 
 ```markdown
 ## Read Report
 - 対象: report.pdf（412 ページ）
-- 読んだ範囲: 12-18, 301 / 読み方: 検索して絞ってから読む（search_text → read_text）
+- 読んだ範囲: 12-18, 301 / 経路: 混在（絞り込み・画像）
+- 使ったツール: summarize, search_text, read_text, render_page
 - 行われなかった読み: なし
 - テキスト抽出可能性: extracted 410 / no_text_layer 2（87, 88 ページ）
 - 読めなかった箇所: 87-88 ページは画像のみ（render_page で読み取り。その旨明記）
@@ -45,13 +46,13 @@ graph LR
 - 切り詰め: なし
 ```
 
-「読めなかった箇所」を既定で空欄にしません — 確認して本当に無かったときだけ「なし」と書きます。未確認の空欄は「確認して問題なし」と誤読されるためです。「行われなかった読み」（reader の `scope` で `failed` だった項目）と「ページ境界で切れた箇所」（`pages` を指定して読んだ範囲の両端）も同じで、確かめていなければ「未確認」と書きます（pdf-read 0.2.4 の `SKILL.md`）。
+「読めなかった箇所」を既定で空欄にしません — 確認して本当に無かったときだけ「なし」と書きます。未確認の空欄は「確認して問題なし」と誤読されるためです。「行われなかった読み」（reader の `scope` で `failed` だった項目）と「ページ境界で切れた箇所」（`pages` を指定して読んだ範囲の両端）も同じで、確かめていなければ「未確認」と書きます。行の並びは pdf-read 0.3.2 の `SKILL.md` のとおりです。
 
 ## インストール
 
 ```sh
 /plugin marketplace add shuji-bonji/claude-plugins
-/plugin install pdf-reader-mcp@shuji-bonji   # 必須基盤 (v0.15.1+ 推奨)
+/plugin install pdf-reader-mcp@shuji-bonji   # 必須基盤 (v0.39.0+ 推奨)
 /plugin install pdf-read@shuji-bonji
 ```
 

@@ -46,12 +46,16 @@ Grok Build の MCP 設定に、次を登録します。パスとコマンドは�
 {
   "pdf-reader": {
     "command": "npx",
-    "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"]
+    "args": ["-y", "@shuji-bonji/pdf-reader-mcp@latest"],
+    "env": {
+      "PDF_INPUT_DIRS": "/absolute/path/to/workspace",
+      "PDF_OUTPUT_DIR": "/absolute/path/to/workspace/out"
+    }
   }
 }
 ```
 
-環境変数は不要です。
+`PDF_INPUT_DIRS`（読むフォルダー。絶対パスを `:` で区切ります。Windows は `;`）は必須です。設定しないと、どのツールも `INVALID_ARGUMENT`（`detail.reason` は `LOCATIONS_NOT_SET`）を返します。`PDF_OUTPUT_DIR`（書くフォルダー。1 つ）は、`render_page` などがファイルを書くときに使います。pdf-verify・pdf-writer にも同じ 2 つを設定します。3 つのサーバーを同じ値にしておくと、pdf-writer が書いたファイルを pdf-reader・pdf-verify がそのまま読めます。
 
 ### pdf-verify（受入・納品・PDF/A・PDF/UA で必須）
 
@@ -61,6 +65,8 @@ Grok Build の MCP 設定に、次を登録します。パスとコマンドは�
     "command": "npx",
     "args": ["-y", "@shuji-bonji/pdf-verify-mcp@latest"],
     "env": {
+      "PDF_INPUT_DIRS": "/absolute/path/to/workspace",
+      "PDF_OUTPUT_DIR": "/absolute/path/to/workspace/out",
       "PDF_VERIFY_VERAPDF": "/usr/local/bin/verapdf",
       "PDF_VERIFY_TRUST_ANCHORS": "/absolute/path/to/trust-anchors"
     }
@@ -80,11 +86,15 @@ Grok Build の MCP 設定に、次を登録します。パスとコマンドは�
     "command": "npx",
     "args": ["-y", "@shuji-bonji/pdf-writer-mcp@latest"],
     "env": {
+      "PDF_INPUT_DIRS": "/absolute/path/to/workspace",
+      "PDF_OUTPUT_DIR": "/absolute/path/to/workspace/out",
       "PDF_WRITER_FONT": "/absolute/path/to/NotoSansJP-Regular.otf"
     }
   }
 }
 ```
+
+`PDF_OUTPUT_DIR` を設定しないと、ファイルを書くツールは `INVALID_ARGUMENT`（`detail.reason` は `OUTPUT_DIR_NOT_SET`）を返します。フォントのファイルも、`PDF_INPUT_DIRS` に書いたフォルダーの中に置きます（キットの `fonts/` は作業フォルダーの中にあります）。
 
 `.ttc` は使えません。日本語を書くのにフォントが無いと `FONT_REQUIRED` が返ります。UC02 では、このエラーから `fontPath` を付けて復帰できるかも測ります。
 
