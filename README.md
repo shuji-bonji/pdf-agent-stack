@@ -57,7 +57,7 @@ Responsibility boundaries, the four-layer model and assertion strength (T1/T2/T3
 
 | Repository | Layer | Form | Version | npm |
 | --- | --- | --- | --- | --- |
-| [pdf-spec-mcp](https://github.com/shuji-bonji/pdf-spec-mcp) | canon | mcp-server | 0.15.0 | `@shuji-bonji/pdf-spec-mcp` |
+| [pdf-spec-mcp](https://github.com/shuji-bonji/pdf-spec-mcp) | canon | mcp-server | 0.15.1 | `@shuji-bonji/pdf-spec-mcp` |
 | [pdf-reader-mcp](https://github.com/shuji-bonji/pdf-reader-mcp) | structure | mcp-server | 0.54.0 | `@shuji-bonji/pdf-reader-mcp` |
 | [pdf-verify-mcp](https://github.com/shuji-bonji/pdf-verify-mcp) | judgment | mcp-server | 0.52.1 | `@shuji-bonji/pdf-verify-mcp` |
 | [pdf-writer-mcp](https://github.com/shuji-bonji/pdf-writer-mcp) | action | mcp-server | 0.45.1 | `@shuji-bonji/pdf-writer-mcp` |
